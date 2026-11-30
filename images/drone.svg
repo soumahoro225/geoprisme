@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" role="img" aria-label="Illustration : drone de cartographie survolant un terrain">
 <rect width="300" height="150" fill="#2a3d78"/>
-<path d="M20 132 L280 132 L300 150 L0 150 Z" fill="#1f3266"/>
-<g stroke="#8a97c0" stroke-width="1.5" fill="none"><path d="M40 132 L20 150 M100 132 L95 150 M160 132 L165 150 M220 132 L235 150"/></g>
-<path d="M150 70 L110 132 L190 132 Z" fill="#c92a80" opacity="0.3"/>
-<g stroke="#ffffff" stroke-width="4" stroke-linecap="round"><line x1="122" y1="50" x2="178" y2="62"/><line x1="122" y1="62" x2="178" y2="50"/></g>
-<rect x="136" y="48" width="28" height="18" rx="6" fill="#ffffff"/>
-<circle cx="150" cy="70" r="4" fill="#c92a80"/>
-<g fill="#ff9fd0"><ellipse cx="118" cy="46" rx="16" ry="3"/><ellipse cx="182" cy="46" rx="16" ry="3"/><ellipse cx="118" cy="66" rx="16" ry="3"/><ellipse cx="182" cy="66" rx="16" ry="3"/></g>
+<path d="M0 132 H300" stroke="#3c5296" stroke-width="2"/>
+<g stroke="#ff9fd0" stroke-width="2" stroke-dasharray="6 5" fill="none">
+<line x1="150" y1="64" x2="104" y2="130"/><line x1="150" y1="64" x2="196" y2="130"/>
+</g>
+<g fill="#c92a80"><circle cx="112" cy="132" r="3"/><circle cx="131" cy="132" r="3"/><circle cx="150" cy="132" r="3"/><circle cx="169" cy="132" r="3"/><circle cx="188" cy="132" r="3"/></g>
+<g stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none">
+<line x1="132" y1="44" x2="100" y2="36"/><line x1="168" y1="44" x2="200" y2="36"/>
+<line x1="100" y1="36" x2="100" y2="28"/><line x1="200" y1="36" x2="200" y2="28"/>
+</g>
+<g fill="#ffffff"><rect x="78" y="24" width="44" height="5" rx="2.5"/><rect x="178" y="24" width="44" height="5" rx="2.5"/></g>
+<rect x="128" y="36" width="44" height="18" rx="8" fill="#ffffff"/>
+<line x1="150" y1="54" x2="150" y2="58" stroke="#ffffff" stroke-width="3"/>
+<circle cx="150" cy="62" r="6" fill="#ffffff"/>
+<circle cx="150" cy="62" r="3" fill="#c92a80"/>
 </svg>
