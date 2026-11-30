@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Signature e-mail – GéoPrisme Ingénierie</title>
+<style>
+body{margin:0;background:#f8f8fb;font-family:Arial,Helvetica,sans-serif;color:#16202a}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px}
+h1{font-size:22px;color:#1f3266;margin:0 0 8px}
+p.help{font-size:15px;line-height:1.6;color:#44505b;margin:0 0 20px}
+.card{background:#ffffff;border:1px solid #e6e5ee;border-radius:14px;padding:28px;margin-bottom:20px;overflow-x:auto}
+button{background:#c92a80;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:700;cursor:pointer}
+#msg{margin-left:12px;font-size:14px;color:#1f3266}
+ol{font-size:15px;line-height:1.7;color:#44505b;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Signature e-mail GéoPrisme</h1>
+<p class="help">Cliquez sur le bouton pour copier la signature, puis collez-la dans Gmail.</p>
+
+<div class="card">
+<div id="signature">
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#16202a;">
+<tr>
+<td style="padding:0 18px 0 0;vertical-align:middle;">
+<a href="https://soumahoro225.github.io/geoprisme/" style="text-decoration:none;"><img src="https://soumahoro225.github.io/geoprisme/images/logo-signature.png" alt="GéoPrisme" width="80" style="display:block;width:80px;height:auto;border:0;"></a>
+</td>
+<td style="padding:0 0 0 18px;border-left:3px solid #c92a80;vertical-align:middle;">
+<div style="font-size:18px;font-weight:bold;color:#1f3266;line-height:22px;">GéoPrisme Ingénierie</div>
+<div style="font-size:12px;color:#c92a80;font-style:italic;line-height:18px;padding-bottom:10px;">L'ingénierie du territoire, du terrain au plan.</div>
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:13px;line-height:20px;">
+<tr><td style="color:#c92a80;font-weight:bold;padding-right:8px;">T</td><td><a href="https://wa.me/2250748341906" style="color:#16202a;text-decoration:none;">+225 07 48 34 19 06</a> <span style="color:#8a97c0;">(WhatsApp)</span></td></tr>
+<tr><td style="color:#c92a80;font-weight:bold;padding-right:8px;">E</td><td><a href="mailto:contact@geoprisme.com" style="color:#16202a;text-decoration:none;">contact@geoprisme.com</a></td></tr>
+<tr><td style="color:#c92a80;font-weight:bold;padding-right:8px;">W</td><td><a href="https://soumahoro225.github.io/geoprisme/" style="color:#1f3266;text-decoration:none;font-weight:bold;">geoprisme.com</a></td></tr>
+<tr><td style="color:#c92a80;font-weight:bold;padding-right:8px;">A</td><td style="color:#44505b;">Cocody, route d'Abatta – Abidjan, Côte d'Ivoire</td></tr>
+</table>
+</td>
+</tr>
+<tr>
+<td colspan="2" style="padding-top:14px;">
+<div style="background:#1f3266;color:#ffffff;font-size:11px;letter-spacing:0.5px;padding:7px 12px;border-radius:4px;">TOPOGRAPHIE &nbsp;·&nbsp; GÉOMATIQUE &nbsp;·&nbsp; FONCIER &nbsp;·&nbsp; DRONE &nbsp;·&nbsp; IMPRESSION A0/A1</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+
+<p><button type="button" id="copy">Copier la signature</button><span id="msg" role="status"></span></p>
+
+<ol>
+<li>Dans Gmail sur ordinateur : Paramètres › Voir tous les paramètres › Général › Signature.</li>
+<li>Sélectionnez la signature « GéoPrisme » (ou créez-la), effacez son contenu, puis collez (Ctrl + V).</li>
+<li>Dans « Paramètres par défaut des signatures », choisissez contact@geoprisme.com et la signature GéoPrisme pour les nouveaux messages et les réponses.</li>
+<li>Cliquez sur « Enregistrer les modifications » tout en bas de la page.</li>
+</ol>
+</div>
+<script>
+document.getElementById('copy').addEventListener('click', async function () {
+  var el = document.getElementById('signature');
+  var msg = document.getElementById('msg');
+  try {
+    var html = el.innerHTML;
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], {type: 'text/html'}),
+      'text/plain': new Blob([el.innerText], {type: 'text/plain'})
+    })]);
+    msg.textContent = 'Copiée ! Collez-la dans Gmail.';
+  } catch (e) {
+    var r = document.createRange(); r.selectNodeContents(el);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    try { document.execCommand('copy'); msg.textContent = 'Copiée ! Collez-la dans Gmail.'; }
+    catch (e2) { msg.textContent = 'Signature sélectionnée : faites Ctrl + C.'; }
+  }
+});
+</script>
+</body>
+</html>
