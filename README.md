@@ -8,7 +8,6 @@ Site vitrine de GéoPrisme Ingénierie (topographie, géomatique, impression de 
 
 ## À compléter avant la mise en ligne
 Rechercher `[` dans `index.html` et remplacer :
-- `[du lundi au samedi, 8 h – 18 h]` : horaires
 - les emplacements `[Photo …]` : à remplacer par des balises `<img src="images/...">`
 
 ## Publication avec GitHub Pages
