@@ -8,8 +8,6 @@ Site vitrine de GéoPrisme Ingénierie (topographie, géomatique, impression de 
 
 ## À compléter avant la mise en ligne
 Rechercher `[` dans `index.html` et remplacer :
-- `225XXXXXXXXXX` : numéro WhatsApp au format international, sans + ni espaces (ex. 2250700000000)
-- `[+225 XX XX XX XX XX]` : le même numéro, affiché
 - `[du lundi au samedi, 8 h – 18 h]` : horaires
 - `RCCM [à compléter]`
 - les emplacements `[Photo …]` : à remplacer par des balises `<img src="images/...">`
