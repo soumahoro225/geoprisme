@@ -12,3 +12,4 @@ Rechercher `[` dans `index.html` et remplacer :
 
 ## Publication avec GitHub Pages
 Settings › Pages › Source : « Deploy from a branch », branche `main`, dossier `/ (root)`.
+Domaine personnalisé : geoprisme.com (fichier `CNAME`). DNS gérés chez Cloudflare.
