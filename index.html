@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="images/logo.png">
 <meta property="og:title" content="GéoPrisme Ingénierie">
 <meta property="og:description" content="L'ingénierie du territoire, du terrain au plan. Mesurer juste, construire sûr.">
-<meta property="og:image" content="images/logo.png">
+<meta property="og:image" content="https://geoprisme.com/images/abidjan-aerien-mobile.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -17,6 +17,14 @@ body{margin:0}
 html{scroll-behavior:smooth}
 a{color:#1f3266}a:hover{color:#18284f}
 img{max-width:100%}
+.hero{background-color:#1f3266;background-image:linear-gradient(90deg,rgba(21,31,72,0.92) 0%,rgba(31,50,102,0.72) 45%,rgba(31,50,102,0.25) 100%),url("images/abidjan-aerien.jpg");background-size:cover;background-position:center 40%}
+
+.materiel-band{background-color:#1f3266;background-image:linear-gradient(180deg,rgba(21,31,72,0.86) 0%,rgba(31,50,102,0.9) 100%),url("images/abidjan-pont.jpg");background-size:cover;background-position:center 35%}
+@media (max-width:640px){.materiel-band{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.9)),url("images/abidjan-pont-mobile.jpg")}}
+.zones-band{margin-top:80px;background-color:#1f3266;background-image:linear-gradient(90deg,rgba(21,31,72,0.9) 0%,rgba(31,50,102,0.7) 50%,rgba(31,50,102,0.45) 100%),url("images/abidjan-lagune.jpg");background-size:cover;background-position:center 60%}
+@media (max-width:640px){.zones-band{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.8)),url("images/abidjan-lagune-mobile.jpg")}}
+@media (max-width:640px){.hero{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.78)),url("images/abidjan-aerien-mobile.jpg")}}
+
 @media (max-width:640px){
   .hero-title{font-size:32px !important}
   h2{font-size:28px !important}
@@ -47,15 +55,14 @@ img{max-width:100%}
 </div>
 </header>
 
-<section id="accueil" style="background: #1f3266; color: #ffffff;">
-<div style="max-width: 1200px; margin: 0 auto; padding: 64px 24px 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px;">
-<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px;">
+<section id="accueil" class="hero" style="color: #ffffff; position: relative;">
+<div style="max-width: 1200px; margin: 0 auto; padding: 120px 24px 130px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px;">
+<div style="flex: 0 1 680px; min-width: 0; display: flex; flex-direction: column; gap: 22px;">
 <span style="font-family: Montserrat, Inter, sans-serif; font-weight: 700; font-size: 16px; color: #ffd6ec;">Mesurer juste, construire sûr.</span>
-<h1 class="hero-title" style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 46px; line-height: 1.12;">L'ingénierie du territoire, du terrain au plan.</h1>
+<h1 class="hero-title" style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 54px; line-height: 1.1; text-shadow: 0 2px 18px rgba(10,16,40,0.45);">L'ingénierie du territoire, du terrain au plan.</h1>
 <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #eef0f7; max-width: 520px;">Topographie, géomatique, relevés par drone et impression de plans, partout en Côte d'Ivoire, pour le BTP, les promoteurs et les particuliers.</p>
 <a href="https://wa.me/2250748341906" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; background: #c92a80; color: #ffffff; text-decoration: none; padding: 16px 26px; border-radius: 999px; font-weight: 700; font-size: 17px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>Demander un devis sur WhatsApp</a>
 </div>
-<img src="images/hero.svg" alt="Illustration d'un levé topographique GNSS sur un terrain loti" style="flex: 1 1 420px; min-width: 0; width: 100%; height: 400px; object-fit: cover; border-radius: 24px; display: block;">
 </div>
 </section>
 
@@ -112,7 +119,7 @@ img{max-width:100%}
 </div>
 </section>
 
-<section id="materiel" style="background: #1f3266; color: #ffffff;">
+<section id="materiel" class="materiel-band" style="color: #ffffff;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 32px;">
 <div style="display: flex; flex-direction: column; gap: 10px; max-width: 640px;">
 <h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 34px;">Notre matériel</h2>
@@ -195,10 +202,11 @@ img{max-width:100%}
 </div>
 </section>
 
-<section id="zones" style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
+<section id="zones" class="zones-band">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
 <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
-<h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 34px; color: #1f3266;">Où nous intervenons</h2>
-<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44505b;">Basés à Abidjan, nous intervenons dans tout le Grand Abidjan et à l'intérieur du pays.</p>
+<h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 34px; color: #ffffff;">Où nous intervenons</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #eef0f7;">Basés à Abidjan, nous intervenons dans tout le Grand Abidjan et à l'intérieur du pays.</p>
 </div>
 <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px;">
 <span style="background: #e7eaf3; color: #1f3266; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px;">Cocody</span>
@@ -219,6 +227,7 @@ img{max-width:100%}
 <span style="background: #e7eaf3; color: #1f3266; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px;">Daloa</span>
 <span style="background: #e7eaf3; color: #1f3266; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px;">Korhogo</span>
 <span style="background: #fbe4f0; color: #a8226a; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px;">Toute la Côte d'Ivoire</span>
+</div>
 </div>
 </section>
 
