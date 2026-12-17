@@ -1,6 +1,6 @@
 /* Assistant guidé GéoPrisme : réponses fixes, puis passage sur WhatsApp. */
 (function () {
-  var WA = '2250748341906';
+  var WA = '2250779020540';
 
   var css = [
     '.gp-launch{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:10px;height:60px;padding:0 22px 0 18px;border:0;border-radius:999px;background:#c92a80;color:#fff;font:700 16px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(22,21,31,.25);cursor:pointer}',
