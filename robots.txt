@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /signature.html
+
+Sitemap: https://geoprisme.com/sitemap.xml
