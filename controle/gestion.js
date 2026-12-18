@@ -88,7 +88,7 @@
       var em = $('gUser').value.trim(); if (!em) { gateMsg('Saisissez d\u2019abord votre e-mail, puis cliquez à nouveau.'); return; }
       sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function (r) { gateMsg(r.error ? 'Envoi impossible : ' + r.error.message : 'Si ce compte existe, un e-mail de réinitialisation vient d\u2019être envoyé.'); });
     });
-    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') openPwd(true); });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { mdpForce = true; openPwd(true); } });
   }
   function enter(user, fresh) {
     sb.from('profils').select('*').eq('id', user.id).single().then(function (r) {
@@ -469,16 +469,59 @@
   // ---------- team ----------
   function renderTeam() {
     if (me.role !== 'admin') return;
-    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Comptoir</th><th>Facturation</th><th>Lecture seule</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
+    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Comptoir</th><th>Facturation</th><th>Lecture seule</th><th>Affaires en cours</th><th>Connexion</th></tr></thead><tbody>' + team.map(function (p) {
       var n = dossiers.filter(function (d) { return d.technicien_id === p.id && d.statut !== 'livre' && d.statut !== 'annule'; }).length;
-      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_comptoir"' + (p.acces_comptoir || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Location et impressions"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_facturation"' + (p.acces_facturation || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Devis et factures"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="lecture_seule"' + (p.lecture_seule ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Lecture seule"></td><td>' + n + '</td></tr>';
+      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom" style="min-width:160px"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_comptoir"' + (p.acces_comptoir || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Location et impressions"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_facturation"' + (p.acces_facturation || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Devis et factures"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="lecture_seule"' + (p.lecture_seule ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Lecture seule"></td><td>' + n + '</td><td><button class="btn small sec" type="button" data-lien="' + esc(p.id) + '" title="Lien pour choisir ou réinitialiser le mot de passe">Lien de connexion</button></td></tr>';
     }).join('') + '</tbody></table>';
+    Array.prototype.forEach.call($('teamList').querySelectorAll('[data-lien]'), function (b) {
+      b.addEventListener('click', function () {
+        var p = team.filter(function (x) { return x.id === b.dataset.lien; })[0]; b.disabled = true;
+        equipeFn({ action: 'lien', id: b.dataset.lien }).then(function (r) { b.disabled = false; if (r.erreur) { toast(r.erreur); return; } montrerLien(p ? p.nom : '', r.email, r.lien, false); });
+      });
+    });
     Array.prototype.forEach.call($('teamList').querySelectorAll('[data-p]'), function (el) {
       el.addEventListener('change', function () {
         var o = {}; o[el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value.trim();
         sb.from('profils').update(o).eq('id', el.dataset.p).then(function (r) { toast(r.error ? 'Modification refusée.' : 'Équipe mise à jour.'); if (!r.error) loadAll(); });
       });
     });
+  }
+
+  // ---------- nouveau membre (fonction serveur « equipe », réservée aux admins) ----------
+  function equipeFn(body) {
+    return sb.functions.invoke('equipe', { body: body }).then(function (r) {
+      if (r.error) {
+        var c = r.error.context;
+        if (c && typeof c.json === 'function') return c.json().then(function (j) { return { erreur: j.erreur || r.error.message }; }, function () { return { erreur: r.error.message }; });
+        return { erreur: r.error.message };
+      }
+      return r.data || { erreur: 'Réponse vide.' };
+    }, function (e) { return { erreur: e.message }; });
+  }
+  function montrerLien(nom, email, lien, nouveau) {
+    var txt = 'Bonjour ' + (nom || '').split(' ')[0] + ', ' + (nouveau ? 'votre compte GéoPrisme est créé (identifiant : ' + email + '). ' : '') + 'ouvrez ce lien pour choisir votre mot de passe, puis connectez-vous sur geoprisme.com/controle : ' + lien;
+    $('tmRes').classList.remove('hide');
+    $('tmResT').textContent = (nouveau ? 'Compte créé pour ' : 'Lien de connexion pour ') + (nom || email) + ' (' + email + ')';
+    $('tmLienV').value = lien; $('tmMsg').value = txt;
+    $('tmRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function ajouterMembre(e) {
+    e.preventDefault();
+    var v = { action: 'creer', nom: $('tmNom').value.trim(), email: $('tmMail').value.trim(), initiales: $('tmIni').value.trim(), role: $('tmRole').value, acces_dossiers: $('tmAD').checked, outils_metier: $('tmOM').checked, acces_comptoir: $('tmCO').checked, acces_facturation: $('tmFA').checked, acces_archives: $('tmAR').checked };
+    if (!v.nom || !v.email) { $('tmErr').textContent = 'Indiquez le nom et l’e-mail.'; return; }
+    $('tmErr').textContent = ''; $('tmGo').disabled = true; $('tmGo').textContent = 'Création…';
+    equipeFn(v).then(function (r) {
+      $('tmGo').disabled = false; $('tmGo').textContent = 'Créer le compte';
+      if (r.erreur) { $('tmErr').textContent = r.erreur; return; }
+      $('tmForm').reset(); $('tmAD').checked = true; $('tmOM').checked = true;
+      montrerLien(v.nom, r.email, r.lien, true); toast('Compte créé.'); loadAll();
+    });
+  }
+  function suggestion() {
+    if ($('tmMail').dataset.touche) return;
+    var n = $('tmNom').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z\s-]/g, '').split(/\s+/).filter(Boolean);
+    $('tmMail').value = n.length > 1 ? n[0] + '.' + n.slice(1).join('') + '@geoprisme.com' : n.length ? n[0] + '@geoprisme.com' : '';
+    $('tmIni').value = n.map(function (x) { return x[0]; }).join('').toUpperCase().slice(0, 3);
   }
 
   // ---------- password change ----------
@@ -521,6 +564,12 @@
   $('clT').addEventListener('change', function (e) { clFilt.t = e.target.value; renderClients(); });
   $('btnPwd').addEventListener('click', function () { openPwd(false); });
   $('pwdForm').addEventListener('submit', savePwd);
+  $('tmForm').addEventListener('submit', ajouterMembre);
+  $('tmNom').addEventListener('input', suggestion);
+  $('tmMail').addEventListener('input', function () { $('tmMail').dataset.touche = '1'; });
+  $('tmCopy').addEventListener('click', function () { $('tmMsg').select(); (navigator.clipboard ? navigator.clipboard.writeText($('tmMsg').value) : Promise.reject()).then(function () { toast('Message copié.'); }, function () { document.execCommand('copy'); toast('Message copié.'); }); });
+  $('tmWa').addEventListener('click', function () { var n = $('tmTel').value.replace(/\D/g, ''); if (n.length === 10) n = '225' + n; window.open('https://wa.me/' + n + '?text=' + encodeURIComponent($('tmMsg').value), '_blank', 'noopener'); });
+  $('tmMailto').addEventListener('click', function () { var em = ($('tmResT').textContent.match(/\(([^)]+@[^)]+)\)/) || [])[1] || ''; location.href = 'mailto:' + encodeURIComponent(em) + '?subject=' + encodeURIComponent('Votre accès à l’espace GéoPrisme') + '&body=' + encodeURIComponent($('tmMsg').value); });
   $('pwdCancel').addEventListener('click', function () { if (!mdpForce) $('pwdDlg').classList.add('hide'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('dlg').classList.add('hide'); if (!mdpForce) $('pwdDlg').classList.add('hide'); } });
   init();
