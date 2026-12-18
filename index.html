@@ -29,6 +29,22 @@ img{max-width:100%}
 @media (max-width:640px){.materiel-band{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.9)),url("images/abidjan-pont-mobile.jpg")}}
 .xp-card{transition:transform .2s,box-shadow .2s}.xp-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(31,50,102,0.12)}
 @media (prefers-reduced-motion:reduce){.xp-card{transition:none}.xp-card:hover{transform:none}}
+.gp-map-card{background:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(10,20,50,.25)}
+.gp-map-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.gp-map-filters{display:flex;flex-wrap:wrap;gap:8px}
+.gp-map-filters button{font:600 14px Inter,sans-serif;border:1.5px solid #1f3266;background:#fff;color:#1f3266;padding:8px 14px;border-radius:999px;cursor:pointer}
+.gp-map-filters button[aria-pressed=true]{background:#1f3266;color:#fff}
+#gp-map{height:520px;border-radius:16px;overflow:hidden;background:#e7eaf3;position:relative;z-index:0}
+.gp-map-wait{margin:0;padding:24px;color:#44505b}
+.gp-map-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#34404b}
+.gp-map-legend span{display:inline-flex;align-items:center;gap:8px}
+.gp-map-legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.gp-pop{font-family:Inter,sans-serif;min-width:200px}
+.gp-pop b{display:block;font-family:Montserrat,Inter,sans-serif;font-size:16px;color:#1f3266;margin-bottom:2px}
+.gp-pop .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin:4px 0 6px}
+.gp-pop p{margin:0 0 8px;font-size:13px;line-height:1.5;color:#34404b}
+.gp-pop a.btn{display:inline-block;background:#c92a80;color:#fff !important;text-decoration:none;font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px}
+@media(max-width:640px){#gp-map{height:440px}.gp-map-card{padding:14px;border-radius:18px}}
 .zones-band{margin-top:80px;background-color:#1f3266;background-image:linear-gradient(90deg,rgba(21,31,72,0.9) 0%,rgba(31,50,102,0.7) 50%,rgba(31,50,102,0.45) 100%),url("images/abidjan-lagune.jpg");background-size:cover;background-position:center 60%}
 @media (max-width:640px){.zones-band{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.8)),url("images/abidjan-lagune-mobile.jpg")}}
 @media (max-width:640px){.hero{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.78)),url("images/abidjan-aerien-mobile.jpg")}}
@@ -323,7 +339,7 @@ img{max-width:100%}
 </section>
 
 <section id="zones" class="zones-band">
-<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px 40px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
 <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
 <h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 34px; color: #ffffff;">Où nous intervenons</h2>
 <p style="margin: 0; font-size: 17px; line-height: 1.6; color: #eef0f7;">Basés à Abidjan, nous intervenons dans tout le Grand Abidjan et à l'intérieur du pays.</p>
@@ -347,6 +363,20 @@ img{max-width:100%}
 <span style="background: #e7eaf3; color: #1f3266; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px;">Daloa</span>
 <span style="background: #e7eaf3; color: #1f3266; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px;">Korhogo</span>
 <span style="background: #fbe4f0; color: #a8226a; font-weight: 600; font-size: 15px; padding: 10px 16px; border-radius: 999px;">Toute la Côte d'Ivoire</span>
+</div>
+</div>
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px 96px;">
+<div class="gp-map-card">
+<div class="gp-map-head">
+<div><h3 style="margin:0;font-family:Montserrat,Inter,sans-serif;font-weight:800;font-size:22px;color:#1f3266">Carte de nos interventions</h3><p style="margin:4px 0 0;font-size:14px;color:#44505b">Cliquez sur un point pour en savoir plus.</p></div>
+<div class="gp-map-filters" role="group" aria-label="Filtrer la carte">
+<button type="button" data-f="tout" aria-pressed="true">Tout</button>
+<button type="button" data-f="real" aria-pressed="false">Nos réalisations</button>
+<button type="button" data-f="zone" aria-pressed="false">Zones d'intervention</button>
+</div>
+</div>
+<div id="gp-map" role="region" aria-label="Carte interactive de la Côte d'Ivoire"><p class="gp-map-wait">Chargement de la carte…</p></div>
+<div class="gp-map-legend"><span><i style="background:#1f3266;border:2px solid #fff;box-shadow:0 0 0 2px #1f3266"></i>Notre bureau</span><span><i style="background:#c92a80"></i>Réalisation e-cadastre</span><span><i style="background:#4f6bb5"></i>Zone d'intervention</span><span><i style="background:rgba(31,50,102,.18);border:1px dashed #1f3266;border-radius:4px"></i>Grand Abidjan</span></div>
 </div>
 </div>
 </section>
@@ -455,5 +485,68 @@ document.getElementById('nav-video').addEventListener('click', function () {
 
 </div>
 <!-- Cloudflare Web Analytics --><script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc5d27a64bcf4ca48c4815567005878e"}'></script><!-- End Cloudflare Web Analytics -->
+<script>
+(function () {
+  var el = document.getElementById('gp-map'); if (!el) return;
+  var WA = 'https://wa.me/2250779020540?text=';
+  var real = [
+    ['Agou', 'Région de la Mé', 5.9833, -3.9431],
+    ['Adzopé', 'Région de la Mé', 6.1067, -3.8603],
+    ['Bin-Houyé', 'Région du Tonkpi', 6.7878, -8.3171],
+    ['Ebilassokro', "Région de l'Indénié-Djuablin", 6.3792, -3.3472]
+  ];
+  var abj = [['Cocody', 5.3600, -3.9900], ['Riviera', 5.3650, -3.9600], ['Bingerville', 5.3550, -3.8853], ['Plateau', 5.3237, -4.0227], ['Marcory', 5.3020, -3.9830], ['Koumassi', 5.2968, -3.9480], ['Port-Bouët', 5.2560, -3.9260], ['Yopougon', 5.3367, -4.0889], ['Abobo', 5.4189, -4.0203], ['Anyama', 5.4946, -4.0518], ['Songon', 5.3196, -4.2547], ['Grand-Bassam', 5.2118, -3.7388]];
+  var villes = [['Yamoussoukro', 6.8276, -5.2893], ['Bouaké', 7.6906, -5.0303], ['San-Pédro', 4.7485, -6.6363], ['Daloa', 6.8774, -6.4502], ['Korhogo', 9.4580, -5.6296]];
+  function devis(lieu) { return '<a class="btn" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Bonjour GéoPrisme, je souhaite un devis pour une intervention à ' + lieu + '.') + '">Demander un devis</a>'; }
+  function load(cb) {
+    var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
+    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = cb;
+    s.onerror = function () { el.innerHTML = '<p class="gp-map-wait">La carte n\u2019a pas pu se charger. Rechargez la page.</p>'; };
+    document.head.appendChild(s);
+  }
+  function build() {
+    el.innerHTML = '';
+    var CI = L.latLngBounds([4.25, -8.7], [10.8, -2.4]);
+    var map = L.map(el, { scrollWheelZoom: false, minZoom: 6, maxBounds: CI.pad(0.4), zoomSnap: 0.25 });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(map);
+    map.fitBounds(CI);
+    map.on('click', function () { map.scrollWheelZoom.enable(); });
+    el.addEventListener('mouseleave', function () { map.scrollWheelZoom.disable(); });
+    var gReal = L.layerGroup(), gZone = L.layerGroup(), gBase = L.layerGroup().addTo(map);
+    L.circle([5.345, -3.99], { radius: 26000, color: '#1f3266', weight: 1.5, dashArray: '6 6', fillColor: '#1f3266', fillOpacity: 0.12 })
+      .bindPopup('<div class="gp-pop"><b>Grand Abidjan</b><span class="tag" style="background:#e7eaf3;color:#1f3266">Zone d\u2019intervention</span><p>Cocody, Riviera, Bingerville, Plateau, Marcory, Koumassi, Port-Bouët, Yopougon, Abobo, Anyama, Songon, Grand-Bassam.</p>' + devis('Abidjan') + '</div>').addTo(gZone);
+    abj.forEach(function (v) {
+      L.circleMarker([v[1], v[2]], { radius: 5, color: '#fff', weight: 1.5, fillColor: '#4f6bb5', fillOpacity: 1 })
+        .bindTooltip(v[0]).bindPopup('<div class="gp-pop"><b>' + v[0] + '</b><span class="tag" style="background:#e7eaf3;color:#1f3266">Grand Abidjan</span><p>Levés, implantations, bornage et plans.</p>' + devis(v[0]) + '</div>').addTo(gZone);
+    });
+    villes.forEach(function (v) {
+      L.circleMarker([v[1], v[2]], { radius: 8, color: '#fff', weight: 2, fillColor: '#4f6bb5', fillOpacity: 1 })
+        .bindTooltip(v[0]).bindPopup('<div class="gp-pop"><b>' + v[0] + '</b><span class="tag" style="background:#e7eaf3;color:#1f3266">Zone d\u2019intervention</span><p>Nous nous déplaçons avec notre matériel. Frais de déplacement indiqués sur le devis.</p>' + devis(v[0]) + '</div>').addTo(gZone);
+    });
+    real.forEach(function (v) {
+      L.circleMarker([v[2], v[3]], { radius: 11, color: '#fff', weight: 3, fillColor: '#c92a80', fillOpacity: 1 })
+        .bindTooltip(v[0] + ' · e-cadastre').bindPopup('<div class="gp-pop"><b>' + v[0] + '</b><span class="tag" style="background:#fbe4f0;color:#a8226a">Réalisation · En cours</span><p><strong>Programme national e-cadastre</strong> (sous-traitance), ' + v[1] + '.<br>Levés de terrain, relevé du parcellaire et données géographiques numériques.</p><a class="btn" href="#realisations" style="background:#1f3266">Voir nos réalisations</a></div>').addTo(gReal);
+    });
+    L.marker([5.3481917, -3.9235797], { zIndexOffset: 1000, icon: L.divIcon({ className: '', iconSize: [34, 44], iconAnchor: [17, 42], popupAnchor: [0, -38], html: '<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43s15-14.5 15-26A15 15 0 0 0 2 17c0 11.5 15 26 15 26z" fill="#1f3266" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="17" r="6" fill="#c92a80"/></svg>' }) })
+      .bindTooltip('GéoPrisme Ingénierie').bindPopup('<div class="gp-pop"><b>GéoPrisme Ingénierie</b><span class="tag" style="background:#1f3266;color:#fff">Notre bureau</span><p>Cocody, route d\u2019Abatta, Abidjan<br>Lundi–vendredi, 9 h–18 h</p><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=5.3481917,-3.9235797">Itinéraire</a></div>').addTo(gBase);
+    gZone.addTo(map); gReal.addTo(map);
+    var btns = document.querySelectorAll('.gp-map-filters button');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.dataset.f;
+        btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        [[gReal, f !== 'zone'], [gZone, f !== 'real']].forEach(function (p) { if (p[1]) p[0].addTo(map); else map.removeLayer(p[0]); });
+        map.closePopup();
+        if (f === 'real') map.flyToBounds(L.latLngBounds(real.map(function (v) { return [v[2], v[3]]; })).extend([5.3482, -3.9236]).pad(0.25), { duration: 0.8 });
+        else map.flyToBounds(CI, { duration: 0.8 });
+      });
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); load(build); } }, { rootMargin: '400px' });
+    io.observe(el);
+  } else load(build);
+})();
+</script>
 </body>
 </html>
