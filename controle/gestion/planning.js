@@ -10,14 +10,21 @@ export { MOTIF };
 function lundi(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
 function semaineISO(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
 
-let debut = lundi(new Date()), cell = null;
+let debut = lundi(new Date()), cell = null, filtre = '';
+try { filtre = localStorage.getItem('gp-plan-agent') || ''; } catch (e) {}
 
 function render() {
   const G = window.gpG; if (!G) return;
   const jours = [...Array(7)].map((_, i) => { const d = new Date(debut); d.setDate(d.getDate() + i); return d; });
   const fin = jours[6], auj = iso(new Date());
-  $('plWeek').textContent = 'Semaine ' + semaineISO(debut) + ' · du ' + debut.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' au ' + fin.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  const agents = G.isAdmin() ? G.team.filter(p => p.actif !== false) : G.team.filter(p => p.id === G.me.id);
+  $('plWeek').textContent = (filtre && G.isAdmin() ? G.techName(filtre) + ' · ' : '') + 'Semaine ' + semaineISO(debut) + ' · du ' + debut.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' au ' + fin.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const actifs = G.team.filter(p => p.actif !== false), sel = $('plAgent');
+  if (G.isAdmin()) {
+    const opts = '<option value="">Tous les agents</option>' + actifs.map(p => '<option value="' + esc(p.id) + '">' + esc(p.nom || '—') + '</option>').join('');
+    if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; sel.value = actifs.some(p => p.id === filtre) ? filtre : ''; }
+  }
+  if (filtre && !actifs.some(p => p.id === filtre)) filtre = '';
+  const agents = G.isAdmin() ? actifs.filter(p => !filtre || p.id === filtre) : G.team.filter(p => p.id === G.me.id);
   const ivs = G.interv.filter(i => i.statut !== 'annulee' && i.jour >= iso(debut) && i.jour <= iso(fin));
   const abs = G.absences.filter(a => a.au >= iso(debut) && a.du <= iso(fin));
   let h = '<table class="plg"><thead><tr><th style="width:150px">Agent</th>' + jours.map((d, k) => '<th class="' + (iso(d) === auj ? 'td' : '') + '">' + JOURS[k] + '<br><span class="muted" style="font-weight:400">' + d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + '</span></th>').join('') + '</tr></thead><tbody>';
@@ -41,7 +48,7 @@ function render() {
   h += '</tbody></table>';
   $('plGrid').innerHTML = agents.length ? h : '<p class="muted">Aucun agent.</p>';
   const tot = stats.reduce((s, x) => s + x[1], 0);
-  $('plKpi').innerHTML = '<div class="kpi"><strong>' + tot + '</strong><span>Interventions de la semaine</span></div>' + stats.filter(x => G.isAdmin()).map(x => '<div class="kpi"><strong>' + x[1] + '</strong><span>' + esc(x[0].nom) + ' · ' + x[2] + ' terrain' + (x[3] ? ' · ' + x[3] + ' j. absent' : '') + '</span></div>').join('');
+  $('plKpi').innerHTML = '<div class="kpi"><strong>' + tot + '</strong><span>Interventions de la semaine</span></div>' + stats.filter(x => G.isAdmin() && !filtre).map(x => '<div class="kpi"><strong>' + x[1] + '</strong><span>' + esc(x[0].nom) + ' · ' + x[2] + ' terrain' + (x[3] ? ' · ' + x[3] + ' j. absent' : '') + '</span></div>').join('');
   $('plGrid').querySelectorAll('[data-dos]').forEach(el => { const go = () => G.openDossier(+el.dataset.dos); el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); });
   $('plGrid').querySelectorAll('.plus').forEach(b => b.addEventListener('click', () => ouvrir(b.dataset.ag, b.dataset.j)));
   $('plGrid').querySelectorAll('[data-abs]').forEach(l => l.addEventListener('click', async e => {
@@ -88,6 +95,7 @@ $('plForm').addEventListener('submit', async e => {
 $('plPrev').addEventListener('click', () => { debut.setDate(debut.getDate() - 7); render(); });
 $('plNext').addEventListener('click', () => { debut.setDate(debut.getDate() + 7); render(); });
 $('plToday').addEventListener('click', () => { debut = lundi(new Date()); render(); });
+$('plAgent').addEventListener('change', () => { filtre = $('plAgent').value; try { localStorage.setItem('gp-plan-agent', filtre); } catch (e) {} render(); });
 $('plPrint').addEventListener('click', () => window.print());
 addEventListener('gp-data', render);
 if (window.gpG) render();

@@ -383,7 +383,7 @@ body.is-admin .tech-only{display:none!important}
 <section class="card">
 <div class="row" style="justify-content:space-between;align-items:flex-start">
 <div><h2>Planning de la semaine</h2><p class="sub admin-only">Tous les agents, jour par jour : interventions sur les affaires, matériel emporté, absences. Cliquez sur « + » dans une case pour planifier.</p><p class="sub tech-only">Votre planning personnel de la semaine.</p></div>
-<div class="row noprint"><button class="btn small sec" type="button" id="plPrev" aria-label="Semaine précédente">◀</button><button class="btn small sec" type="button" id="plToday">Cette semaine</button><button class="btn small sec" type="button" id="plNext" aria-label="Semaine suivante">▶</button><button class="btn small sec" type="button" id="plPrint">Imprimer</button></div>
+<div class="row noprint"><label class="lbl admin-only" for="plAgent" style="margin:0;align-self:center">Agent</label><select id="plAgent" class="admin-only" style="max-width:200px" aria-label="Filtrer par agent"><option value="">Tous les agents</option></select><button class="btn small sec" type="button" id="plPrev" aria-label="Semaine précédente">◀</button><button class="btn small sec" type="button" id="plToday">Cette semaine</button><button class="btn small sec" type="button" id="plNext" aria-label="Semaine suivante">▶</button><button class="btn small sec" type="button" id="plPrint">Imprimer</button></div>
 </div>
 <h3 id="plWeek" style="margin:12px 0 0;color:var(--navy);font-size:17px"></h3>
 <div class="tw" id="plGrid" style="margin-top:10px"></div>
@@ -1519,7 +1519,7 @@ $('btnDemo').addEventListener('click', function () {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="gestion.js?v=14"></script>
-<script type="module" src="gestion/planning.js?v=1"></script>
+<script type="module" src="gestion/planning.js?v=2"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
 <script type="module" src="gestion/securite.js?v=5"></script>
