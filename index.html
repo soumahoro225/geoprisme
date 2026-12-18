@@ -40,7 +40,18 @@ img{max-width:100%}
   .rdv-frame{height:1150px !important}
   .hero-title{font-size:32px !important}
   h2{font-size:28px !important}
+}
+.nav-toggle{display:none;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid #d9dce8;border-radius:12px;background:#ffffff;color:#1f3266;cursor:pointer}
+.nav-toggle .ic-close{display:none}
+.nav-toggle[aria-expanded="true"] .ic-open{display:none}
+.nav-toggle[aria-expanded="true"] .ic-close{display:block}
+@media (max-width:1000px){
+  .nav-toggle{display:flex}
   .main-nav{display:none !important}
+  .main-nav.open{display:flex !important;flex-direction:column;align-items:stretch !important;flex-basis:100%;width:100%;gap:0 !important;font-size:17px !important;padding-bottom:8px}
+  .main-nav.open a{padding:14px 4px;border-top:1px solid #e6e5ee}
+  .main-nav.open .nav-long{display:inline}
+  .main-nav.open a[href^="https://wa.me"]{justify-content:center;margin-top:12px;border-top:0;padding:14px 18px !important}
 }
 </style>
 </head>
@@ -56,7 +67,8 @@ img{max-width:100%}
 <span style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #a8226a; font-weight: 600;">Ingénierie</span>
 </span>
 </a>
-<nav class="main-nav" aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; font-weight: 500;">
+<button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Ouvrir le menu"><svg class="ic-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="ic-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<nav class="main-nav" id="main-nav" aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: 15px; font-weight: 500;">
 <a href="#services" style="color: #16202a; text-decoration: none;">Domaines</a>
 <a href="#materiel" style="color: #16202a; text-decoration: none;">Matériel</a>
 <a href="#realisations" style="color: #16202a; text-decoration: none;">Réalisations</a>
@@ -336,6 +348,15 @@ document.getElementById('nav-video').addEventListener('click', function () {
 </div>
 </footer>
 
+<script>
+(function () {
+  var t = document.querySelector('.nav-toggle'), n = document.getElementById('main-nav');
+  function set(open) { n.classList.toggle('open', open); t.setAttribute('aria-expanded', open ? 'true' : 'false'); t.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu'); }
+  t.addEventListener('click', function () { set(!n.classList.contains('open')); });
+  n.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); t.focus(); } });
+})();
+</script>
 <script src="assistant.js?v=4" defer></script>
 
 </div>
