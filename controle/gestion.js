@@ -57,6 +57,7 @@
       var sansDos = me.role !== 'admin' && me.acces_dossiers === false;
       document.body.classList.toggle('sans-dossiers', sansDos && me.outils_metier !== false);
       dispatchEvent(new Event('gp-acces'));
+      window.gpSB = sb; window.gpMe = me; dispatchEvent(new Event('gp-session'));
       if (sansDos && me.outils_metier === false) { document.querySelector('main').innerHTML = '<p class="msg" style="margin:40px auto;max-width:600px">Aucun accès n\u2019est encore ouvert pour ce compte. Contactez la direction.</p>'; return; }
       if (sansDos) return;
       loadAll();
