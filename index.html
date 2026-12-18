@@ -33,6 +33,8 @@ img{max-width:100%}
 @media (max-width:640px){.zones-band{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.8)),url("images/abidjan-lagune-mobile.jpg")}}
 @media (max-width:640px){.hero{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.78)),url("images/abidjan-aerien-mobile.jpg")}}
 
+@media (max-width:1240px){.nav-long{display:none}.main-nav{gap:18px !important}}
+@media (max-width:1100px){.main-nav{gap:14px !important;font-size:14px !important}}
 @media (max-width:640px){
   .hero-title{font-size:32px !important}
   h2{font-size:28px !important}
@@ -59,6 +61,7 @@ img{max-width:100%}
 <a href="#zones" style="color: #16202a; text-decoration: none;">Zones</a>
 <a href="#faq" style="color: #16202a; text-decoration: none;">FAQ</a>
 <a href="#contact" style="color: #16202a; text-decoration: none;">Contact</a>
+<a href="#video" id="nav-video" style="color: #a8226a; text-decoration: none; font-weight: 700; white-space: nowrap;">Découvrir<span class="nav-long"> GéoPrisme Ingénierie</span></a>
 <a href="https://wa.me/2250779020540" style="display: inline-flex; align-items: center; gap: 8px; background: #c92a80; color: #ffffff; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 600;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp</a>
 </nav>
 </div>
@@ -282,6 +285,9 @@ document.getElementById('yt-play').addEventListener('click', function () {
   f.allowFullscreen = true;
   f.style.cssText = 'display:block;width:100%;height:100%;border:0';
   this.replaceWith(f);
+});
+document.getElementById('nav-video').addEventListener('click', function () {
+  var b = document.getElementById('yt-play'); if (b) b.click();
 });
 </script>
 </div>
