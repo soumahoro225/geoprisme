@@ -1,5 +1,5 @@
 // GéoPrisme – Dossier technique : interface (onglet Foncier)
-import * as D from './dt-core.js?v=1';
+import * as D from './dt-core.js?v=2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -8,7 +8,7 @@ const col = c => ACI[c] || '#4a5160';
 
 const S = {
   M: null, name: '', org: [0, 0], paths: null,
-  roles: { show: new Set(), lots: new Set(), ilots: new Set(), lotTxt: new Set(), ilotTxt: new Set() },
+  roles: { show: new Set(), cal: new Set(), lots: new Set(), ilots: new Set(), lotTxt: new Set(), ilotTxt: new Set() },
   idxLots: null, idxIlots: null,
   view: { s: 1, cx: 0, cy: 0 }, mode: 'lot',
   clicks: [], parcel: null, ilot: null, ilotKeep: [], bornes: [], ilotSrc: null
@@ -54,7 +54,9 @@ async function load(f) {
     const txtLayers = [...new Set(M.texts.map(t => t.l))];
     S.roles.show = new Set(Object.keys(M.layers).filter(l => M.polys.some(p => p.l === l) || M.texts.some(t => t.l === l) || M.circles.some(c => c.l === l)));
     S.roles.lots = new Set(g.lots); S.roles.ilots = new Set(g.ilots);
-    S.roles.lotTxt = new Set(txtLayers.filter(l => !/ILOT|ÎLOT/i.test(l)));
+    const lt = txtLayers.filter(l => !/ILOT|ÎLOT/i.test(l) && /LOT|PARC|NUM/i.test(l));
+    S.roles.lotTxt = new Set(lt.length ? lt : txtLayers.filter(l => !/ILOT|ÎLOT|MAT|ALT|COD|TOPO/i.test(l)));
+    S.roles.cal = new Set([...g.lots, ...g.ilots, ...Object.keys(M.layers).filter(l => /VOIE|ROUTE|RUE|PISTE/i.test(l) && M.polys.some(p => p.l === l))]);
     S.roles.ilotTxt = new Set(txtLayers.filter(l => /ILOT|ÎLOT/i.test(l)));
     buildPaths(); rebuildIdx(); renderLayers(); clearSel();
     $('dtViewer').classList.remove('hide'); drop.classList.add('has');
@@ -72,14 +74,18 @@ function renderLayers() {
   const used = names.filter(n => cnt[n] || tc[n] || M.circles.some(c => c.l === n));
   $('dtLayCount').textContent = used.length;
   const cb = (role, n, dis) => `<input type="checkbox" data-role="${role}" data-l="${esc(n)}"${S.roles[role].has(n) ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="${role} ${esc(n)}">`;
-  $('dtLayers').innerHTML = '<tr><th>Calque</th><th>Traits</th><th>Textes</th><th>Afficher</th><th>Lots</th><th>Îlots</th><th>N° lots</th><th>N° îlots</th></tr>' + used.map(n => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col(M.layers[n].color)};margin-right:6px"></span>${esc(n)}</td><td>${cnt[n] || ''}</td><td>${tc[n] || ''}</td><td>${cb('show', n)}</td><td>${cb('lots', n, !cnt[n])}</td><td>${cb('ilots', n, !cnt[n])}</td><td>${cb('lotTxt', n, !tc[n])}</td><td>${cb('ilotTxt', n, !tc[n])}</td></tr>`).join('');
+  $('dtLayers').innerHTML = '<tr><th>Calque</th><th>Traits</th><th>Textes</th><th>Afficher</th><th>Sur le calque</th><th>Lots</th><th>Îlots</th><th>N° lots</th><th>N° îlots</th></tr>' + used.map(n => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col(M.layers[n].color)};margin-right:6px"></span>${esc(n)}</td><td>${cnt[n] || ''}</td><td>${tc[n] || ''}</td><td>${cb('show', n)}</td><td>${cb('cal', n, !cnt[n])}</td><td>${cb('lots', n, !cnt[n])}</td><td>${cb('ilots', n, !cnt[n])}</td><td>${cb('lotTxt', n, !tc[n])}</td><td>${cb('ilotTxt', n, !tc[n])}</td></tr>`).join('');
   $('dtLayers').querySelectorAll('input').forEach(i => i.addEventListener('change', () => {
     const set = S.roles[i.dataset.role]; if (i.checked) set.add(i.dataset.l); else set.delete(i.dataset.l);
-    if (i.dataset.role === 'show') buildPaths(); else rebuildIdx();
+    if (i.dataset.role === 'show') buildPaths(); else if (i.dataset.role !== 'cal') rebuildIdx();
     draw();
   }));
 }
-function rebuildIdx() { S.idxLots = D.segIndex(S.M, S.roles.lots); S.idxIlots = S.roles.ilots.size ? D.segIndex(S.M, S.roles.ilots) : null; }
+function rebuildIdx() {
+  // les limites d'îlots ferment souvent les lots : on les inclut dans la recherche des parcelles
+  S.idxLots = D.segIndex(S.M, new Set([...S.roles.lots, ...S.roles.ilots]), S.roles.lots);
+  S.idxIlots = S.roles.ilots.size ? D.segIndex(S.M, S.roles.ilots, S.roles.ilots) : null;
+}
 
 // ------------------------------------------------------------ dessin
 const cv = $('dtCanvas'); const ctx = cv && cv.getContext('2d');
@@ -197,8 +203,14 @@ function makeBornes() {
   let P = D.orderCW(S.parcel); if (S.rev) { P = P.slice(0, 1).concat(P.slice(1).reverse()); }
   const k = ((S.ord % P.length) + P.length) % P.length; P = P.slice(k).concat(P.slice(0, k));
   const old = new Map(S.bornes.map(b => [D.f3(b.x) + ',' + D.f3(b.y), b]));
-  S.bornes = P.map((p, i) => { const o = old.get(D.f3(p[0]) + ',' + D.f3(p[1])); return { nom: 'B' + (i + 1), x: p[0], y: p[1], mat: o ? o.mat : '', obs: o ? o.obs : '' }; });
+  S.bornes = P.map((p, i) => { const o = old.get(D.f3(p[0]) + ',' + D.f3(p[1])); return { nom: 'B' + (i + 1), x: p[0], y: p[1], mat: o ? o.mat : matNear(p), obs: o ? o.obs : '' }; });
   renderBornes();
+}
+// Matricule d'un point levé (bloc avec attribut MAT, ou texte de matricule) à moins de 5 cm de la borne
+function matNear(p) {
+  let best = null, bd = 0.05;
+  for (const q of S.M.points || []) { const d = Math.hypot(q.x - p[0], q.y - p[1]); if (d < bd) { const v = q.a.MAT || q.a.MATRICULE || q.a.NUM || q.a.POINT || q.a.PT || q.a.NOM; if (v) { bd = d; best = v; } } }
+  return best ? String(best).replace(/^\s*(pt|p|point)\.?\s*/i, '').trim() : '';
 }
 function showSel(r, ms) {
   const C = D.compute(S.bornes.map(b => [b.x, b.y]));
@@ -262,8 +274,8 @@ $('dtForm') && $('dtForm').addEventListener('submit', async e => {
   const ech = +$('dt_ech').value || 0, echSit = +$('dt_echSit').value || 5000;
   const cal = D.buildCalque(d, S.M, {
     echelle: ech, echelleSit: echSit,
-    layersPlan: S.roles.show, layersSit: new Set([...S.roles.lots].filter(l => S.roles.show.has(l))), layersIlot: new Set([...S.roles.ilots].filter(l => S.roles.show.has(l))),
-    lotTextFilter: l => S.roles.lotTxt.has(l) && S.roles.show.has(l), ilotTextFilter: l => S.roles.ilotTxt.has(l) && S.roles.show.has(l)
+    layersPlan: S.roles.cal, layersSit: new Set([...S.roles.lots].filter(l => S.roles.cal.has(l))), layersIlot: new Set([...S.roles.ilots].filter(l => S.roles.cal.has(l))),
+    lotTextFilter: l => S.roles.lotTxt.has(l), ilotTextFilter: l => S.roles.ilotTxt.has(l)
   });
   files.push([fn('CALQUE', 'dxf'), D.toDXF(cal), 'application/dxf']);
   urls.splice(0).forEach(u => URL.revokeObjectURL(u));

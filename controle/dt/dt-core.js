@@ -8,7 +8,7 @@ const TAU = Math.PI * 2;
 
 // ---------------------------------------------------------------- modèle de dessin
 // { layers: {nom:{color}}, polys:[{l, pts:[[x,y]..], closed}], texts:[{l,x,y,h,s,rot}], circles:[{l,x,y,r}] }
-function emptyModel() { return { layers: {}, polys: [], texts: [], circles: [] }; }
+function emptyModel() { return { layers: {}, polys: [], texts: [], circles: [], points: [] }; }
 
 function arcPts(cx, cy, r, a0, a1, ccw = true) {
   // a0,a1 en radians ; sens trigonométrique
@@ -111,7 +111,7 @@ export function parseDXF(buf) {
       case 'TEXT': case 'ATTRIB': {
         const h72 = parseInt(G[72] || 0, 10), v73 = parseInt(G[73] || G[74] || 0, 10);
         const useAlign = (h72 || v73) && G[11] !== undefined;
-        return { type: 'TEXT', layer: L, p: useAlign ? [n(11), n(21)] : [n(10), n(20)], h: n(40), s: decodeU(G[1] || ''), rot: n(50) * Math.PI / 180 };
+        return { type: 'TEXT', layer: L, p: useAlign ? [n(11), n(21)] : [n(10), n(20)], h: n(40), s: decodeU(G[1] || ''), rot: n(50) * Math.PI / 180, tag: e.type === 'ATTRIB' ? (G[2] || '') : '' };
       }
       case 'MTEXT': { const s = (multi[3] || []).join('') + (G[1] || ''); return { type: 'TEXT', layer: L, p: [n(10), n(20)], h: n(40), s: cleanMText(decodeU(s)), rot: G[50] !== undefined ? n(50) * Math.PI / 180 : (G[11] !== undefined ? Math.atan2(n(21), n(11)) : 0) }; }
       case 'INSERT': return { type: 'INSERT', layer: L, name: G[2], p: [n(10), n(20)], sx: G[41] !== undefined ? n(41) : 1, sy: G[42] !== undefined ? n(42) : 1, rot: n(50) * Math.PI / 180, attribs: (e.attribs || []).map(conv).filter(Boolean) };
@@ -140,7 +140,12 @@ export function fromLibreDwg(db) {
       case 'POLYLINE2D': case 'POLYLINE3D': return { type: 'PL', layer: L, verts: (e.vertices || []).map(v => { const q = v.point || v; return { x: q.x, y: q.y, b: v.bulge || 0 }; }), closed: (e.flag & 1) === 1 };
       case 'ARC': return { type: 'ARC', layer: L, c: P(e.center), r: e.radius, a0: e.startAngle, a1: e.endAngle };
       case 'CIRCLE': return { type: 'CIRCLE', layer: L, c: P(e.center), r: e.radius };
-      case 'TEXT': case 'ATTRIB': { const al = (e.halign || e.valign) && e.endPoint && (e.endPoint.x || e.endPoint.y); return { type: 'TEXT', layer: L, p: al ? P(e.endPoint) : P(e.startPoint || e.insertionPoint), h: e.textHeight || 1, s: e.text || '', rot: e.rotation || 0 }; }
+      case 'TEXT': case 'ATTRIB': {
+        const t = (e.text && typeof e.text === 'object') ? Object.assign({}, e.text, { tag: e.tag }) : e;
+        if (e.type === 'ATTRIB' && e.mtext && typeof e.mtext.text === 'string' && e.mtext.text) return { type: 'TEXT', layer: L, p: P(e.mtext.insertionPoint), h: e.mtext.textHeight || 1, s: cleanMText(e.mtext.text), rot: e.mtext.rotation || 0, tag: e.tag };
+        const al = (t.halign || t.valign) && t.endPoint && (t.endPoint.x || t.endPoint.y);
+        return { type: 'TEXT', layer: L, p: al ? P(t.endPoint) : P(t.startPoint || t.insertionPoint), h: t.textHeight || 1, s: typeof t.text === 'string' ? t.text : '', rot: t.rotation || 0, tag: e.tag };
+      }
       case 'MTEXT': return { type: 'TEXT', layer: L, p: P(e.insertionPoint), h: e.textHeight || 1, s: cleanMText(e.text), rot: e.rotation || (e.direction ? Math.atan2(e.direction.y, e.direction.x) : 0) };
       case 'INSERT': return { type: 'INSERT', layer: L, name: e.name, p: P(e.insertionPoint), sx: e.xScale || 1, sy: e.yScale || 1, rot: e.rotation || 0, attribs: (e.attribs || []).map(conv).filter(Boolean) };
       case 'SPLINE': { const pts = (e.fitPoints && e.fitPoints.length > 1) ? e.fitPoints : (e.controlPoints || []); return { type: 'PL', layer: L, verts: pts.map(q => ({ x: q.x, y: q.y, b: 0 })), closed: !!(e.flag & 1) }; }
@@ -167,7 +172,7 @@ function buildModel(c) {
       case 'PL': { if (e.verts.length < 2) break; const pts = polyWithBulges(e.verts, e.closed).map(tp); M.polys.push({ l: L, pts, closed: e.closed }); break; }
       case 'ARC': M.polys.push({ l: L, pts: arcPts(e.c[0], e.c[1], e.r, e.a0, e.a1, true).map(tp), closed: false }); break;
       case 'CIRCLE': { const c0 = tp(e.c), c1 = tp([e.c[0] + e.r, e.c[1]]); M.circles.push({ l: L, x: c0[0], y: c0[1], r: Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) }); break; }
-      case 'TEXT': { if (!e.s) break; const p0 = tp(e.p), p1 = tp([e.p[0] + Math.cos(e.rot), e.p[1] + Math.sin(e.rot)]), ph = tp([e.p[0], e.p[1] + e.h]); M.texts.push({ l: L, x: p0[0], y: p0[1], h: Math.hypot(ph[0] - p0[0], ph[1] - p0[1]), s: e.s, rot: Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) }); break; }
+      case 'TEXT': { if (!e.s) break; const p0 = tp(e.p), p1 = tp([e.p[0] + Math.cos(e.rot), e.p[1] + Math.sin(e.rot)]), ph = tp([e.p[0], e.p[1] + e.h]); M.texts.push({ l: L, x: p0[0], y: p0[1], h: Math.hypot(ph[0] - p0[0], ph[1] - p0[1]), s: String(e.s), rot: Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), tag: e.tag || '' }); break; }
       case 'INSERT': {
         if (depth > 8) break; const b = c.blocks[e.name];
         if (b) {
@@ -176,12 +181,15 @@ function buildModel(c) {
           for (const x of b.ents) emit(x, T2, L, depth + 1);
         }
         for (const a of e.attribs || []) emit(a, T, L, depth + 1);
+        if ((e.attribs || []).length) { const q = T(e.p), at = {}; for (const a of e.attribs) if (a.tag) at[String(a.tag).toUpperCase()] = a.s; M.points.push({ x: q[0], y: q[1], a: at }); }
         break;
       }
     }
   }
   const I = p => [p[0], p[1]];
   for (const e of c.entities) emit(e, I, null, 0);
+  // doublons (attributs présents à la fois dans le bloc et à part)
+  const seen = new Set(); M.texts = M.texts.filter(t => { const k = t.l + '|' + t.s + '|' + t.x.toFixed(3) + '|' + t.y.toFixed(3); if (seen.has(k)) return false; seen.add(k); return true; });
   return M;
 }
 
@@ -215,11 +223,12 @@ export function guessLayers(M) {
 }
 
 // ---------------------------------------------------------------- index spatial des segments
-export function segIndex(M, layerSet) {
+export function segIndex(M, layerSet, closeOpen) {
+  // closeOpen : ferme les polylignes ouvertes de 3 sommets et plus (contours de lots tracés sans « clore »)
   const segs = [];
   for (const p of M.polys) {
     if (!layerSet.has(p.l)) continue;
-    const n = p.pts.length, m = p.closed ? n : n - 1;
+    const n = p.pts.length, m = (p.closed || (closeOpen && closeOpen.has(p.l) && n >= 3)) ? n : n - 1;
     for (let i = 0; i < m; i++) { const a = p.pts[i], b = p.pts[(i + 1) % n]; if (a[0] !== b[0] || a[1] !== b[1]) segs.push([a[0], a[1], b[0], b[1]]); }
   }
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -409,7 +418,8 @@ export function textsInside(M, P, layerFilter) {
 }
 export function guessNumber(texts) {
   const c = texts.map(t => t.s.replace(/^\s*(lot|ilot|îlot|n°|no)\s*[:.]?\s*/i, '').trim()).filter(s => /^[A-Za-z]?\d+[A-Za-z]?(\s*(&|-|\/)\s*\d+)*$/.test(s));
-  return c[0] || '';
+  const u = [...new Set(c)]; u.sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+  return u.join('&');
 }
 
 // ---------------------------------------------------------------- ordre des sommets et calculs
@@ -659,7 +669,7 @@ export function buildCalque(d, M, opts) {
   if (opts.layersIlot && opts.layersIlot.size) segsIn(opts.layersIlot, W1, toSit, 'ILOTVOISIN2');
   PL('LOT', P.map(toSit), true);
   for (const t of M.texts) {
-    if (!opts.ilotTextFilter(t.l)) continue; const s = toSit([t.x, t.y]);
+    if (!opts.ilotTextFilter(t.l) || !/^[A-Za-z]?\d+[A-Za-z]?$/.test(t.s.trim())) continue; const s = toSit([t.x, t.y]);
     if (s[0] < W1[0] + 0.35 || s[0] > W1[2] - 0.35 || s[1] < W1[1] + 0.35 || s[1] > W1[3] - 0.35) continue;
     T('NUMILOTVOISIN', s[0], s[1], 0.22, t.s.trim(), { al: 'm' }); C('CERCLE', s[0], s[1], 0.33);
   }
