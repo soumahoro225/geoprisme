@@ -54,7 +54,11 @@
       $('userBox').classList.remove('hide');
       document.body.classList.toggle('is-admin', me.role === 'admin');
       document.body.classList.toggle('dossiers-seul', me.role !== 'admin' && me.outils_metier === false);
+      var sansDos = me.role !== 'admin' && me.acces_dossiers === false;
+      document.body.classList.toggle('sans-dossiers', sansDos && me.outils_metier !== false);
       dispatchEvent(new Event('gp-acces'));
+      if (sansDos && me.outils_metier === false) { document.querySelector('main').innerHTML = '<p class="msg" style="margin:40px auto;max-width:600px">Aucun accès n\u2019est encore ouvert pour ce compte. Contactez la direction.</p>'; return; }
+      if (sansDos) return;
       loadAll();
     });
   }
@@ -207,9 +211,9 @@
   // ---------- team ----------
   function renderTeam() {
     var box = $('teamCard'); box.classList.toggle('hide', me.role !== 'admin'); if (me.role !== 'admin') return;
-    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Outils métier</th><th>Dossiers en cours</th></tr></thead><tbody>' + team.map(function (p) {
+    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Dossiers en cours</th></tr></thead><tbody>' + team.map(function (p) {
       var n = dossiers.filter(function (d) { return d.technicien_id === p.id && d.statut !== 'livre' && d.statut !== 'annule'; }).length;
-      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td>' + n + '</td></tr>';
+      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td>' + n + '</td></tr>';
     }).join('') + '</tbody></table>';
     Array.prototype.forEach.call($('teamList').querySelectorAll('[data-p]'), function (el) {
       el.addEventListener('change', function () {
