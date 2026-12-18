@@ -21,7 +21,7 @@ main{max-width:1200px;margin:0 auto;padding:24px;display:flex;flex-direction:col
 .card .sub{margin:0 0 14px;color:var(--muted);font-size:14px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
 label.lbl{display:block;font-weight:600;font-size:13px;margin:10px 0 4px;color:#34404b}
-input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;font:14px Inter,system-ui,sans-serif;border:1px solid #c9cbd8;border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;font:14px Inter,system-ui,sans-serif;border:1px solid #c9cbd8;border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
 textarea{min-height:96px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .drop{border:2px dashed #b9bfd6;border-radius:14px;padding:18px;text-align:center;color:var(--muted);background:#fafbff;cursor:pointer}
 .drop.has{border-color:var(--navy);color:var(--ink);background:#eef1fa}
@@ -66,6 +66,20 @@ button.mod{cursor:pointer}
 .soon{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--na-bg);color:var(--na)}
 .live{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
 .plan li{margin:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.kpi{background:#f3f5fa;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column}
+.kpi strong{font-size:24px;color:var(--navy)}.kpi span{font-size:13px;color:var(--muted)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.dRow{cursor:pointer}.dRow:hover td{background:#f6f8fd}.dRow:focus{outline:2px solid var(--navy)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.task input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.log{list-style:none;padding:0;margin:10px 0 0;max-height:320px;overflow:auto}.log li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(10,16,40,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-in{background:#fff;border-radius:16px;padding:24px;max-width:460px;width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:95;font-size:14px}
+body:not(.is-admin) .admin-only{display:none!important}
+body.is-admin .tech-only{display:none!important}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 @media print{
   body{background:#fff;font-size:12px}
   header.top{background:#fff;color:var(--ink);border-bottom:2px solid var(--navy)}
@@ -79,30 +93,32 @@ button.mod{cursor:pointer}
 </style>
 </head>
 <body>
-<div id="gate" style="position:fixed;inset:0;z-index:100;background:#1f3266;display:flex;align-items:center;justify-content:center;padding:24px">
+<div id="gate" style="position:fixed;inset:0;z-index:100;background:#1f3266;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto">
 <form id="gateForm" style="background:#fff;border-radius:18px;padding:28px;max-width:400px;width:100%;display:flex;flex-direction:column;gap:6px">
 <img src="../images/logo.png" alt="GéoPrisme Ingénierie" style="height:56px;width:auto;align-self:flex-start">
 <h1 style="margin:8px 0 2px;font-size:22px;color:#1f3266">Espace interne</h1>
-<p class="muted" style="margin:0 0 8px">GéoPrisme Contrôle · réservé à l'équipe</p>
-<label class="lbl" for="gUser">Identifiant</label>
-<input type="text" id="gUser" autocomplete="username" required style="font-size:16px;padding:12px">
+<p class="muted" style="margin:0 0 8px">GéoPrisme · réservé à l'équipe</p>
+<label class="lbl" for="gUser">E-mail</label>
+<input type="email" id="gUser" autocomplete="username" required style="font-size:16px;padding:12px">
 <label class="lbl" for="gPass">Mot de passe</label>
 <input type="password" id="gPass" autocomplete="current-password" required style="font-size:16px;padding:12px">
 <p id="gErr" role="alert" style="color:#b3261e;font-size:14px;margin:6px 0 0;min-height:20px"></p>
 <button class="btn" type="submit" id="gBtn">Se connecter</button>
-<a href="../" style="margin-top:10px;font-size:14px">← Retour au site</a>
+<button type="button" id="gForgot" style="background:none;border:0;color:#1f3266;text-decoration:underline;font:14px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 0;align-self:flex-start">Mot de passe oublié ?</button>
+<a href="../" style="font-size:14px">← Retour au site</a>
 </form>
 </div>
 <header class="top">
 <div class="in">
 <div>
-<h1>GéoPrisme Contrôle <span>· Espace interne</span></h1>
+<h1>GéoPrisme <span>· Espace interne</span></h1>
 <p>Contrôles selon ISO 19157-1 et la norme qualité GéoPrisme. Les fichiers restent sur cet ordinateur : rien n'est envoyé.</p>
 </div>
-<div class="row noprint"><a href="../" style="color:#fff;font-weight:600;text-decoration:none">← geoprisme.com</a></div>
+<div class="row noprint"><span id="userBox" class="row hide" style="gap:8px"><span id="who" style="color:#ffd6ec;font-weight:600"></span><button class="btn small sec" type="button" id="btnPwd">Mot de passe</button><button class="btn small sec" type="button" id="btnLogout">Déconnexion</button></span><a href="../" style="color:#fff;font-weight:600;text-decoration:none">← geoprisme.com</a></div>
 </div>
 <nav class="tabs noprint" aria-label="Métiers">
 <div class="tabs-in" role="tablist">
+<a href="#dossiers" role="tab" data-tab="dossiers">Dossiers</a>
 <a href="#topographie" role="tab" data-tab="topographie">Topographie</a>
 <a href="#foncier" role="tab" data-tab="foncier">Foncier</a>
 <a href="#sig" role="tab" data-tab="sig">SIG</a>
@@ -113,6 +129,77 @@ button.mod{cursor:pointer}
 </header>
 
 <main>
+<div class="tab-panel hide" id="panel-dossiers">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Dossiers</h2><p class="sub admin-only">Créez un dossier, son numéro est attribué automatiquement. Attribuez-le à un technicien et suivez-le jusqu'à la livraison.</p><p class="sub tech-only">Vos dossiers attribués. Faites-les avancer et cochez la préparation.</p></div>
+<div class="row"><button class="btn small sec" type="button" id="btnRefresh">Actualiser</button><button class="btn admin-only" type="button" id="btnNew">+ Nouveau dossier</button></div>
+</div>
+<div class="kpis" id="dKpi"></div>
+<div class="filters">
+<div><label class="lbl" for="fQ">Rechercher</label><input type="text" id="fQ" placeholder="N°, client, commune…"></div>
+<div><label class="lbl" for="fStatut">Statut</label><select id="fStatut"><option value="">Tous</option><option value="encours">En cours (hors livrés et annulés)</option><option value="preparation">Préparation</option><option value="terrain">Terrain</option><option value="traitement">Traitement</option><option value="controle">Contrôle qualité</option><option value="livre">Livré</option><option value="annule">Annulé</option></select></div>
+<div id="fTechWrap"><label class="lbl" for="fTech">Technicien</label><select id="fTech"></select></div>
+</div>
+<div class="tw" id="dList" style="margin-top:12px"><p class="muted">Chargement…</p></div>
+</section>
+
+<section class="card hide" id="formPanel">
+<h2 id="fmTitle">Nouveau dossier</h2>
+<p class="sub">Le numéro (GP-année-001…) est attribué à l'enregistrement, avec la liste de préparation adaptée à la prestation.</p>
+<form id="dForm">
+<input type="hidden" id="fmId">
+<div class="params">
+<div><label class="lbl" for="fmPresta">Prestation</label><select id="fmPresta"><option value="topographie">Topographie</option><option value="foncier">Foncier</option><option value="sig">SIG</option><option value="photogrammetrie">Photogrammétrie</option><option value="copropriete">Étude de copropriété</option><option value="impression">Impression</option><option value="autre">Autre</option></select></div>
+<div><label class="lbl" for="fmObjet">Objet</label><input type="text" id="fmObjet" placeholder="Levé topographique lot 12"></div>
+<div><label class="lbl" for="fmClient">Client *</label><input type="text" id="fmClient" required></div>
+<div><label class="lbl" for="fmTel">Téléphone du client</label><input type="text" id="fmTel" inputmode="tel"></div>
+<div><label class="lbl" for="fmMail">E-mail du client</label><input type="text" id="fmMail" inputmode="email"></div>
+<div><label class="lbl" for="fmCommune">Commune</label><input type="text" id="fmCommune" placeholder="Bingerville"></div>
+<div><label class="lbl" for="fmQuartier">Quartier</label><input type="text" id="fmQuartier"></div>
+<div><label class="lbl" for="fmLoc">Localisation (lien Google Maps ou lat, long)</label><input type="text" id="fmLoc" placeholder="5.3481, -3.9235"></div>
+<div><label class="lbl" for="fmDate">Date prévue d'intervention</label><input type="date" id="fmDate"></div>
+<div><label class="lbl" for="fmTech">Technicien attribué</label><select id="fmTech"></select></div>
+<div><label class="lbl" for="fmPrio">Priorité</label><select id="fmPrio"><option value="normale">Normale</option><option value="urgente">Urgente</option></select></div>
+</div>
+<label class="lbl" for="fmNotes">Notes</label><textarea id="fmNotes" style="min-height:70px;font-family:inherit"></textarea>
+<p id="fmErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>
+<div class="row"><button class="btn" type="submit" id="fmSave">Enregistrer</button><button class="btn sec" type="button" id="fmCancel">Annuler</button></div>
+</form>
+</section>
+
+<section class="card hide" id="detailPanel">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<h2 id="dtTitle" style="font-size:20px"></h2>
+<div class="row"><button class="btn small sec" type="button" id="dtCtl">Contrôle qualité</button><button class="btn small sec admin-only" type="button" id="dtEdit">Modifier</button><button class="btn small sec admin-only" type="button" id="dtDel" style="border-color:#b3261e;color:#b3261e">Supprimer</button><button class="btn small sec" type="button" id="dtClose">Fermer</button></div>
+</div>
+<div class="grid2" style="margin-top:12px">
+<div>
+<dl class="kv" id="dtInfo"></dl>
+<label class="lbl" for="dtStatut" style="margin-top:16px">Statut du dossier</label>
+<select id="dtStatut" style="max-width:280px"></select>
+</div>
+<div>
+<div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:16px;color:var(--navy)">Préparation</h3><span id="dtProg" class="muted"></span></div>
+<div id="dtTasks" style="margin-top:8px"></div>
+</div>
+</div>
+<h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Journal du dossier</h3>
+<form id="dtNoteForm" class="row"><input type="text" id="dtNote" placeholder="Ajouter une note (visite, échange avec le client…)" aria-label="Nouvelle note" style="flex:1 1 260px"><button class="btn small" type="submit">Ajouter</button></form>
+<ul id="dtLog" class="log"></ul>
+</section>
+
+<section class="card hide" id="teamCard">
+<h2>Équipe</h2>
+<p class="sub">Les comptes se créent dans Supabase (Authentication › Users). Ici, vous réglez le nom, les initiales, le rôle et l'activation de chacun.</p>
+<div class="tw" id="teamList"></div>
+</section>
+</div>
+
+<div id="dlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="modal-in"><h3 id="dlgT" style="margin:0 0 8px;color:var(--ko)">Supprimer le dossier ?</h3><p id="dlgText"></p><div class="row"><button class="btn" type="button" id="dlgYes" style="background:#b3261e">Supprimer définitivement</button><button class="btn sec" type="button" id="dlgNo">Annuler</button></div></div></div>
+<div id="pwdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="pwdT"><form class="modal-in" id="pwdForm"><h3 id="pwdT" style="margin:0 0 8px;color:var(--navy)">Changer mon mot de passe</h3><label class="lbl" for="pwd1">Nouveau mot de passe (10 caractères minimum)</label><input type="password" id="pwd1" autocomplete="new-password"><label class="lbl" for="pwd2">Confirmer</label><input type="password" id="pwd2" autocomplete="new-password"><p id="pwdMsg" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p><div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" id="pwdCancel">Annuler</button></div></form></div>
+<div id="toast" class="toast hide" role="status"></div>
+
 <div class="tab-panel" id="panel-topographie">
 <section class="card noprint">
 <h2>Topographie</h2>
@@ -630,34 +717,9 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
 {
-  const USER = 'geoprisme', SALT = 'geoprisme-controle-v1';
-  const HASH = 'e10280cf846bba76d5f73c37b474a0de5acacac0fea84ed8a863c10d87d5fa89';
-  const gate = document.getElementById('gate');
-  let ok = false; try { ok = sessionStorage.getItem('gp-ctl') === HASH && HASH !== ''; } catch (e) {}
-  if (ok) gate.remove();
-  async function derive(pw) {
-    const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: new TextEncoder().encode(SALT), iterations: 300000, hash: 'SHA-256' }, k, 256);
-    return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  const f = document.getElementById('gateForm');
-  if (f) f.addEventListener('submit', async e => {
-    e.preventDefault();
-    const err = document.getElementById('gErr'), btn = document.getElementById('gBtn');
-    if (!HASH) { err.textContent = 'Mot de passe pas encore configuré.'; return; }
-    btn.disabled = true; btn.textContent = 'Vérification…';
-    const u = document.getElementById('gUser').value.trim().toLowerCase(), h = await derive(document.getElementById('gPass').value);
-    btn.disabled = false; btn.textContent = 'Se connecter';
-    if (u === USER && h === HASH) { try { sessionStorage.setItem('gp-ctl', HASH); } catch (x) {} gate.remove(); }
-    else { err.textContent = 'Identifiant ou mot de passe incorrect.'; document.getElementById('gPass').value = ''; }
-  });
-}
-</script>
-<script>
-{
-  const tabs = document.querySelectorAll('.tabs a'), names = ['topographie', 'foncier', 'sig', 'photogrammetrie', 'copropriete'];
+  const tabs = document.querySelectorAll('.tabs a'), names = ['dossiers', 'topographie', 'foncier', 'sig', 'photogrammetrie', 'copropriete'];
   function show() {
-    const h = location.hash.replace('#', ''), cur = names.includes(h) ? h : 'topographie';
+    const h = location.hash.replace('#', ''), cur = names.includes(h) ? h : 'dossiers';
     tabs.forEach(a => a.setAttribute('aria-selected', a.dataset.tab === cur ? 'true' : 'false'));
     names.forEach(n => document.getElementById('panel-' + n).classList.toggle('hide', n !== cur));
     const act = document.querySelector('.tabs a[aria-selected=true]'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -665,5 +727,7 @@ $('btnDemo').addEventListener('click', function () {
   addEventListener('hashchange', show); show();
 }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="gestion.js?v=1"></script>
 </body>
 </html>
