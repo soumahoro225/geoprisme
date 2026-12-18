@@ -199,9 +199,10 @@ export function toKML(titre, layers, crs) {
   });
   return s + '</Document></kml>';
 }
+// CSV pour Excel français : séparateur « ; » et virgule décimale
 export function toCSV(feats) {
   if (!feats.length) return '';
   const keys = Object.keys(feats[0].a);
-  const q = v => { const s = v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v); // Excel français : virgule décimale return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const q = v => { const s = v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   return '\ufeff' + keys.join(';') + '\r\n' + feats.map(f => keys.map(k => q(f.a[k])).join(';')).join('\r\n') + '\r\n';
 }

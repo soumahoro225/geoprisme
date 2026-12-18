@@ -192,6 +192,7 @@
     var t = team.filter(function (p) { return p.id === d.technicien_id; })[0]; if (t) $('dTech').value = t.initiales || t.nom || '';
     if (me) $('dCtrl').value = me.initiales || me.nom || '';
     location.hash = '#topographie';
+    var au = document.querySelector('.subtabs [data-sub=audit]'); if (au) au.click();
   }
 
   // ---------- delete (in-page dialog) ----------

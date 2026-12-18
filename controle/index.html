@@ -58,6 +58,9 @@ th{background:#f3f5fa;color:#34404b;font-weight:700;font-size:12.5px;text-transf
 .tabs a[aria-selected=true]{color:#fff;border-bottom-color:var(--rose)}
 .tab-panel{display:flex;flex-direction:column;gap:20px}
 body.dossiers-seul .tabs a:not([data-tab=dossiers]),body.dossiers-seul #dtCtl,body.sans-dossiers .tabs a[data-tab=dossiers]{display:none}
+.subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+.subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .mod{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit}
 button.mod{cursor:pointer}
@@ -219,15 +222,41 @@ body.is-admin .tech-only{display:none!important}
 <div class="tab-panel" id="panel-topographie">
 <section class="card noprint">
 <h2>Topographie</h2>
-<p class="sub">Choisissez le contrôle à réaliser.</p>
+<div class="subtabs" role="tablist" aria-label="Topographie">
+<button type="button" role="tab" data-sub="audit" aria-selected="true">Audit de données</button>
+<button type="button" role="tab" data-sub="terrain" aria-selected="false">Application terrain</button>
+</div>
+</section>
+
+<div id="sub-terrain" class="subpanel hide">
+<section class="card">
+<h2>Application de levé GéoPrisme</h2>
+<p class="sub">Application de terrain pour téléphone ou tablette Android : connexion Bluetooth au récepteur GNSS (base + mobile G60Pro), levé de points, implantation, plan en fond de carte. Fonctionne sans réseau.</p>
+<div class="row" style="align-items:flex-start;gap:24px">
+<div style="flex:1 1 320px">
+<a class="btn" href="leve/" target="_blank" rel="noopener">Ouvrir l’application</a>
+<h3 class="dt-h">Installer sur le téléphone</h3>
+<ol class="plan"><li>Appairez le mobile GNSS dans les réglages Bluetooth d’Android.</li><li>Sur le téléphone, ouvrez <strong>geoprisme.com/controle/</strong> dans Chrome et connectez-vous une fois.</li><li>Ouvrez l’application (code ci-contre ou bouton), puis menu ⋮ de Chrome › <strong>Ajouter à l’écran d’accueil</strong>.</li></ol>
+<h3 class="dt-h">Sur le terrain</h3>
+<ol class="plan"><li>Onglet <strong>Chantier</strong> › <em>Connecter le récepteur</em>, choisissez le mobile GNSS.</li><li>Si la base n’est pas sur un point connu : <em>Calage sur point connu</em> sur une borne de référence.</li><li>Onglet <strong>Levé</strong> : matricule, code, hauteur d’antenne, <em>Mesurer</em> (FIX obligatoire).</li><li>Onglet <strong>Implanter</strong> : choisissez la cible, suivez la flèche jusqu’à moins de 2 cm.</li><li>Le soir : <em>Exporter › CSV</em>, puis chargez-le dans <strong>Audit de données</strong>.</li></ol>
+</div>
+<div style="flex:0 0 220px;text-align:center"><img src="leve/qr.png" alt="Code QR vers l’application de levé" width="200" height="200" style="border:1px solid var(--line);border-radius:12px"><p class="muted" style="font-size:13px">Scannez avec le téléphone</p></div>
+</div>
+</section>
+</div>
+
+<div id="sub-audit" class="subpanel">
+<section class="card noprint">
+<h2>Audit de données</h2>
+<p class="sub">Contrôle des levés GNSS et des plans DWG / DXF livrés, selon l’ISO 19157-1.</p>
 <div class="mods">
-<a class="mod" href="leve/" style="text-decoration:none;border:2px solid var(--rose)"><span class="live">Nouveau · terrain</span><h3>Application de levé</h3><p>Sur le téléphone Android : connexion Bluetooth au récepteur, levé, implantation, export vers ce contrôle. Ouvrez-la sur le téléphone puis « Ajouter à l’écran d’accueil ».</p></a>
 <button type="button" class="mod on" aria-pressed="true"><span class="live">Disponible</span><h3>Levé GNSS et cohérence du plan</h3><p>Solutions, précisions, points de contrôle, codes, altitudes, comparaison terrain → DXF.</p></button>
 <div class="mod"><span class="soon">En préparation</span><h3>Nivellement</h3><p>Recalcul du carnet, fermeture, équilibre des portées, rattachement.</p></div>
 <div class="mod"><span class="soon">En préparation</span><h3>Implantation</h3><p>Points implantés contre théoriques, écarts en plan et en altitude, distances entre axes.</p></div>
 </div>
 <div class="row" style="margin-top:14px"><button class="btn small sec" id="btnDemo" type="button">Charger l'exemple</button><span class="muted" style="font-size:13px">Un levé fictif avec des erreurs volontaires, pour essayer.</span></div>
 </section>
+
 
 <section class="card noprint">
 <h2>1. Dossier</h2>
@@ -258,10 +287,10 @@ body.is-admin .tech-only{display:none!important}
 </section>
 
 <section class="card">
-<h2>3. Plan livré (DXF) <span class="muted" style="font-weight:400;font-size:14px">· facultatif</span></h2>
+<h2>3. Plan livré (DWG ou DXF) <span class="muted" style="font-weight:400;font-size:14px">· facultatif</span></h2>
 <p class="sub">Pour vérifier que les points du plan sont identiques aux points du terrain. Un DWG s'enregistre en DXF depuis AutoCAD (Enregistrer sous › DXF).</p>
-<div class="drop" id="dropDxf" tabindex="0" role="button" aria-label="Choisir le plan DXF"><strong>Choisir le plan DXF</strong><br>ou le glisser ici</div>
-<input type="file" id="fileDxf" accept=".dxf" class="hide">
+<div class="drop" id="dropDxf" tabindex="0" role="button" aria-label="Choisir le plan DWG ou DXF"><strong>Choisir le plan DWG ou DXF</strong><br>ou le glisser ici</div>
+<input type="file" id="fileDxf" accept=".dxf,.dwg" class="hide">
 <div id="dxfInfo" class="muted" style="margin-top:8px"></div>
 </section>
 </div>
@@ -330,6 +359,7 @@ body.is-admin .tech-only{display:none!important}
 </div>
 </section>
 
+</div>
 </div>
 
 <div class="tab-panel hide" id="panel-foncier">
@@ -542,7 +572,13 @@ function wireDrop(dropId, inputId, cb) {
   d.addEventListener('drop', function (e) { e.preventDefault(); var fl = e.dataTransfer.files[0]; if (fl) readFile(fl, cb); });
   i.addEventListener('change', function () { if (i.files[0]) readFile(i.files[0], cb); });
 }
-function readFile(file, cb) { var r = new FileReader(); r.onload = function () { cb(String(r.result), file.name); }; r.readAsText(file); }
+function readFile(file, cb) {
+  if (cb === loadDxf && /\.dwg$/i.test(file.name)) {
+    $('dxfInfo').textContent = 'Lecture du DWG… (le lecteur se charge la première fois, 8 Mo)';
+    file.arrayBuffer().then(function (buf) { return window.gpDwgAudit(buf); }).then(function (res) { loadDxf(null, file.name, res); }).catch(function (e) { $('dxfInfo').textContent = 'DWG illisible : ' + (e && e.message || e) + '. Enregistrez-le en DXF depuis AutoCAD.'; });
+    return;
+  }
+  var r = new FileReader(); r.onload = function () { cb(String(r.result), file.name); }; r.readAsText(file); }
 wireDrop('dropCsv', 'fileCsv', loadCsv);
 wireDrop('dropDxf', 'fileDxf', loadDxf);
 
@@ -631,8 +667,8 @@ function parseDxf(text) {
   return res;
 }
 var UNITS = { 0: 'non précisées', 1: 'pouces', 2: 'pieds', 4: 'millimètres', 5: 'centimètres', 6: 'mètres', 7: 'kilomètres' };
-function loadDxf(text, name) {
-  try { state.dxf = parseDxf(text); } catch (e) { $('dxfInfo').textContent = 'Lecture impossible : ce fichier ne semble pas être un DXF texte.'; return; }
+function loadDxf(text, name, res) {
+  try { state.dxf = res || parseDxf(text); } catch (e) { $('dxfInfo').textContent = 'Lecture impossible : ce fichier ne semble pas être un DXF texte.'; return; }
   state.dxfName = name;
   var d = $('dropDxf'); d.classList.add('has'); d.dataset.loaded = '1';
   var nExp = state.dxf.pts.filter(function (p) { return p.explicit; }).length;
@@ -864,8 +900,18 @@ $('btnDemo').addEventListener('click', function () {
 }
 </script>
 <script type="module" src="dt/dt-ui.js?v=4"></script>
-<script type="module" src="sig/sig-ui.js?v=1"></script>
+<script type="module" src="sig/sig-ui.js?v=2"></script>
+<script type="module" src="topo/dwg-audit.js?v=1"></script>
+<script>
+(function () {
+  var b = document.querySelectorAll('.subtabs button');
+  function show(k) { b.forEach(function (x) { x.setAttribute('aria-selected', x.dataset.sub === k ? 'true' : 'false'); }); document.querySelectorAll('.subpanel').forEach(function (p) { p.classList.toggle('hide', p.id !== 'sub-' + k); }); try { localStorage.setItem('gp_topo_sub', k); } catch (e) {} }
+  b.forEach(function (x) { x.addEventListener('click', function () { show(x.dataset.sub); }); });
+  var k = 'audit'; try { k = localStorage.getItem('gp_topo_sub') || 'audit'; } catch (e) {}
+  show(k === 'terrain' ? 'terrain' : 'audit');
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=3"></script>
+<script src="gestion.js?v=4"></script>
 </body>
 </html>
