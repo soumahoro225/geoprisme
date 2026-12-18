@@ -107,6 +107,7 @@ button.mod{cursor:pointer}
 <a href="#foncier" role="tab" data-tab="foncier">Foncier</a>
 <a href="#sig" role="tab" data-tab="sig">SIG</a>
 <a href="#photogrammetrie" role="tab" data-tab="photogrammetrie">Photogrammétrie</a>
+<a href="#copropriete" role="tab" data-tab="copropriete">Étude de copropriété</a>
 </div>
 </nav>
 </header>
@@ -256,6 +257,17 @@ button.mod{cursor:pointer}
 <span class="soon">En préparation</span>
 <h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
 <ul class="plan"><li>Système de coordonnées et résolution au sol (GSD) conformes à la commande</li><li>RMSE sur des points de contrôle indépendants</li><li>Couverture complète de l’emprise, sans trou ni zone sans données</li><li>Cohérence du MNT avec des points GNSS au sol</li><li>Rapport de traitement joint, dates de vol et de traitement</li></ul>
+<p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
+</section>
+</div>
+
+<div class="tab-panel hide" id="panel-copropriete">
+<section class="card">
+<h2>Étude de copropriété</h2>
+<p class="sub">Contrôle des plans de division, du tableau des surfaces et de la répartition des quotes-parts avant remise au notaire et au géomètre-expert.</p>
+<span class="soon">En préparation</span>
+<h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
+<ul class="plan"><li>Numérotation des lots unique et continue, sans lot oublié ni en double</li><li>Somme des surfaces des lots privatifs et des parties communes égale à la surface totale de chaque niveau</li><li>Total des quotes-parts (tantièmes ou millièmes) exactement égal à 1&nbsp;000 ou 10&nbsp;000</li><li>Quote-part de chaque lot cohérente avec sa surface et la clé de répartition retenue</li><li>Concordance entre l’état descriptif de division et les plans de niveaux (lots, surfaces, niveaux)</li><li>Plans : contours de lots fermés, sans chevauchement entre lots voisins</li><li>Règle de mesure des surfaces déclarée et appliquée partout de la même façon</li></ul>
 <p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
 </section>
 </div>
@@ -643,11 +655,12 @@ $('btnDemo').addEventListener('click', function () {
 </script>
 <script>
 {
-  const tabs = document.querySelectorAll('.tabs a'), names = ['topographie', 'foncier', 'sig', 'photogrammetrie'];
+  const tabs = document.querySelectorAll('.tabs a'), names = ['topographie', 'foncier', 'sig', 'photogrammetrie', 'copropriete'];
   function show() {
     const h = location.hash.replace('#', ''), cur = names.includes(h) ? h : 'topographie';
     tabs.forEach(a => a.setAttribute('aria-selected', a.dataset.tab === cur ? 'true' : 'false'));
     names.forEach(n => document.getElementById('panel-' + n).classList.toggle('hide', n !== cur));
+    const act = document.querySelector('.tabs a[aria-selected=true]'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   addEventListener('hashchange', show); show();
 }
