@@ -223,12 +223,12 @@ body.is-admin .tech-only{display:none!important}
 <section class="card noprint">
 <h2>Topographie</h2>
 <div class="subtabs" role="tablist" aria-label="Topographie">
-<button type="button" role="tab" data-sub="audit" aria-selected="true">Audit de données</button>
-<button type="button" role="tab" data-sub="terrain" aria-selected="false">Application terrain</button>
+<button type="button" role="tab" data-sub="audit" data-grp="topo" aria-selected="true">Audit de données</button>
+<button type="button" role="tab" data-sub="terrain" data-grp="topo" aria-selected="false">Application terrain</button>
 </div>
 </section>
 
-<div id="sub-terrain" class="subpanel hide">
+<div id="sub-terrain" class="subpanel topo hide">
 <section class="card">
 <h2>Application de levé GéoPrisme</h2>
 <p class="sub">Application de terrain pour téléphone ou tablette Android : connexion Bluetooth au récepteur GNSS (base + mobile G60Pro), levé de points, implantation, plan en fond de carte. Fonctionne sans réseau.</p>
@@ -245,7 +245,7 @@ body.is-admin .tech-only{display:none!important}
 </section>
 </div>
 
-<div id="sub-audit" class="subpanel">
+<div id="sub-audit" class="subpanel topo">
 <section class="card noprint">
 <h2>Audit de données</h2>
 <p class="sub">Contrôle des levés GNSS et des plans DWG / DXF livrés, selon l’ISO 19157-1.</p>
@@ -363,6 +363,24 @@ body.is-admin .tech-only{display:none!important}
 </div>
 
 <div class="tab-panel hide" id="panel-foncier">
+<section class="card noprint">
+<h2>Foncier</h2>
+<div class="subtabs" role="tablist" aria-label="Foncier">
+<button type="button" role="tab" data-sub="dt" data-grp="fon" aria-selected="true">Dossier technique</button>
+<button type="button" role="tab" data-sub="cl" data-grp="fon" aria-selected="false">Certificat de localisation</button>
+</div>
+</section>
+
+<div id="sub-cl" class="subpanel fon hide">
+<section class="card">
+<h2>Certificat de localisation</h2>
+<span class="soon">En préparation</span>
+<p class="sub" style="margin-top:10px">Comme pour le dossier technique : chargement du plan, clic sur la parcelle, fiche à compléter, certificat généré au format de votre modèle.</p>
+<p class="muted" style="font-size:14px">En attente d’un modèle de certificat de localisation utilisé par le cabinet (Word, RTF, PDF ou DWG) pour reproduire sa mise en page et ses mentions.</p>
+</section>
+</div>
+
+<div id="sub-dt" class="subpanel fon">
 <section class="card" id="dtCard">
 <h2>Dossier technique de morcellement</h2>
 <p class="sub">Chargez le plan du lotissement, cliquez sur la parcelle, complétez la fiche : les 5 pièces sont générées (DOSSIER, RAPPORT, TABLEAU, RETOUR en RTF et CALQUE en DXF). Le plan reste sur cet ordinateur.</p>
@@ -461,6 +479,7 @@ body.is-admin .tech-only{display:none!important}
 <h2 style="font-size:16px">Contrôles fonciers prévus</h2>
 <ul class="plan"><li>Surface calculée contre surface déclarée (ACD, lettre d’attribution, plan de lotissement)</li><li>Chevauchements et vides avec les parcelles voisines</li><li>Pièces du dossier : complètes et datées</li></ul>
 </section>
+</div>
 </div>
 
 <div class="tab-panel hide" id="panel-sig">
@@ -904,11 +923,15 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="topo/dwg-audit.js?v=1"></script>
 <script>
 (function () {
-  var b = document.querySelectorAll('.subtabs button');
-  function show(k) { b.forEach(function (x) { x.setAttribute('aria-selected', x.dataset.sub === k ? 'true' : 'false'); }); document.querySelectorAll('.subpanel').forEach(function (p) { p.classList.toggle('hide', p.id !== 'sub-' + k); }); try { localStorage.setItem('gp_topo_sub', k); } catch (e) {} }
-  b.forEach(function (x) { x.addEventListener('click', function () { show(x.dataset.sub); }); });
-  var k = 'audit'; try { k = localStorage.getItem('gp_topo_sub') || 'audit'; } catch (e) {}
-  show(k === 'terrain' ? 'terrain' : 'audit');
+  var def = { topo: 'audit', fon: 'dt' };
+  function show(g, k) {
+    document.querySelectorAll('.subtabs button[data-grp="' + g + '"]').forEach(function (x) { x.setAttribute('aria-selected', x.dataset.sub === k ? 'true' : 'false'); });
+    document.querySelectorAll('.subpanel.' + g).forEach(function (p) { p.classList.toggle('hide', p.id !== 'sub-' + k); });
+    try { localStorage.setItem('gp_sub_' + g, k); } catch (e) {}
+    if (g === 'fon' && k === 'dt') dispatchEvent(new Event('resize'));
+  }
+  document.querySelectorAll('.subtabs button').forEach(function (x) { x.addEventListener('click', function () { show(x.dataset.grp, x.dataset.sub); }); });
+  Object.keys(def).forEach(function (g) { var k = def[g]; try { k = localStorage.getItem('gp_sub_' + g) || k; } catch (e) {} if (!document.getElementById('sub-' + k)) k = def[g]; show(g, k); });
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
