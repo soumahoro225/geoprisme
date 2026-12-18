@@ -45,26 +45,34 @@ function nouvelle() {
   $('loTitle').textContent = 'Nouvelle location';
   $('loBody').innerHTML = '<form id="loForm"><div class="params">' + champClient('lo') + '<div><label class="lbl" for="loCni">Pièce d’identité (type et n°)</label><input type="text" id="loCni" placeholder="CNI C00…"></div>'
     + '<div><label class="lbl" for="loDu">Sortie le</label><input type="date" id="loDu" value="' + t + '" required></div><div><label class="lbl" for="loAu">Retour prévu le</label><input type="date" id="loAu" value="' + dm.toISOString().slice(0, 10) + '" required></div></div>'
-    + '<span class="lbl" style="margin-top:12px">Matériel loué</span><div id="loMat" class="matpick"></div>'
+    + '<h3 class="fmh">Matériel à louer</h3><p class="muted" style="margin:0 0 6px;font-size:13px">Cochez les appareils remis au client. Le tarif et la caution se reprennent de la fiche Matériel et restent modifiables ici.</p><div class="tw"><table class="lgn" id="loMat"></table></div>'
     + '<div class="params" style="margin-top:12px"><div><label class="lbl" for="loRem">Remise (FCFA)</label><input type="number" id="loRem" min="0" step="500" value="0"></div><div><label class="lbl" for="loCau">Caution (FCFA)</label><input type="number" id="loCau" min="0" step="1000" value="0"></div><div><label class="lbl" for="loCauS">Caution</label><select id="loCauS">' + opts({ aucune: 'Pas de caution', encaissee: 'Encaissée' }, 'encaissee') + '</select></div>'
     + '<div><label class="lbl" for="loPaye">Montant encaissé (FCFA)</label><input type="number" id="loPaye" min="0" step="500" value="0"></div><div><label class="lbl" for="loMode">Mode de paiement</label><select id="loMode">' + opts(MODES, '') + '</select></div><div><label class="lbl" for="loSortie">Le matériel part</label><select id="loSortie"><option value="1">Maintenant (sortie immédiate)</option><option value="0">Plus tard (réservation)</option></select></div></div>'
     + '<label class="lbl" for="loNotes">Notes</label><input type="text" id="loNotes" placeholder="Accessoires remis : trépied, canne, batteries…">'
     + '<p class="tot" id="loTot" style="margin:14px 0 0"></p><p id="loErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>'
     + '<div class="row"><button class="btn" type="submit" id="loSave">Enregistrer la location</button></div></form>';
   brancherClient('lo');
+  const admin = G().isAdmin();
   const maj = () => {
-    const du = $('loDu').value, au = $('loAu').value, n = Math.max(1, jours(du, au) || 0);
-    const coche = new Set([...$('loMat').querySelectorAll('input:checked')].map(c => +c.value));
-    const louables = G().materiel.filter(m => m.louable && m.etat !== 'hors_service');
-    $('loMat').innerHTML = louables.length ? louables.map(m => { const ko = du && au ? dispo(m, du, au) : ''; return '<label class="mp' + (ko ? ' off' : '') + '"><input type="checkbox" value="' + m.id + '"' + (ko ? ' disabled' : coche.has(m.id) ? ' checked' : '') + '> <span><strong>' + esc(m.code) + '</strong> ' + esc(m.designation) + '<br>' + fcfa(m.tarif_jour) + ' / jour' + (m.caution ? ' · caution ' + fcfa(m.caution) : '') + (ko ? '<br><em>' + esc(ko) + '</em>' : '') + '</span></label>'; }).join('') : '<span class="muted">Aucun matériel proposé à la location : cochez « Proposé à la location » et indiquez le tarif dans le sous-onglet Matériel.</span>';
-    $('loMat').querySelectorAll('input').forEach(c => c.addEventListener('change', () => { calc(true); }));
+    const du = $('loDu').value, au = $('loAu').value;
+    const avant = {}; $('loMat').querySelectorAll('tr[data-m]').forEach(tr => { avant[tr.dataset.m] = { c: tr.querySelector('.mC').checked, t: tr.querySelector('.mT').value, k: tr.querySelector('.mK').value }; });
+    const liste = G().materiel.filter(m => m.etat !== 'hors_service');
+    if (!liste.length) { $('loMat').innerHTML = '<tr><td class="muted">Aucun matériel dans l’inventaire : ajoutez vos appareils dans le sous-onglet Matériel.</td></tr>'; calc(false); return; }
+    $('loMat').innerHTML = '<thead><tr><th></th><th>Appareil</th><th>Disponibilité</th><th>Tarif / jour (FCFA)</th><th>Caution (FCFA)</th></tr></thead><tbody>' + liste.map(m => {
+      const ko = du && au ? dispo(m, du, au) : '', interdit = !m.louable && !admin, a = avant[m.id] || {};
+      const t = a.t != null ? a.t : (m.tarif_jour != null ? m.tarif_jour : ''), k = a.k != null ? a.k : (m.caution != null ? m.caution : '');
+      return '<tr data-m="' + m.id + '"' + (ko || interdit ? ' style="opacity:.55"' : '') + '><td><input type="checkbox" class="mC" aria-label="Louer ' + esc(m.code) + '"' + (ko || interdit ? ' disabled' : a.c ? ' checked' : '') + '></td><td><strong>' + esc(m.code) + '</strong> ' + esc(m.designation) + (m.numero_serie ? '<br><span class="muted">n° ' + esc(m.numero_serie) + '</span>' : '') + '</td><td>' + (ko ? '<span class="pill ko">' + esc(ko) + '</span>' : interdit ? '<span class="muted">Non proposé à la location (à activer par la direction)</span>' : '<span class="pill ok">Disponible</span>' + (!m.louable ? '<br><span class="muted" style="font-size:12px">sera proposé à la location</span>' : '')) + '</td><td><input type="number" class="mT" min="0" step="500" value="' + esc(t) + '" style="max-width:130px"' + (interdit ? ' disabled' : '') + '></td><td><input type="number" class="mK" min="0" step="1000" value="' + esc(k) + '" style="max-width:130px"' + (interdit ? ' disabled' : '') + '></td></tr>';
+    }).join('') + '</tbody>';
+    $('loMat').querySelectorAll('.mC').forEach(c => c.addEventListener('change', () => calc(true)));
+    $('loMat').querySelectorAll('.mT,.mK').forEach(c => c.addEventListener('input', () => calc(true)));
     calc(false);
   };
+  const choix = () => [...$('loMat').querySelectorAll('tr[data-m]')].filter(tr => tr.querySelector('.mC').checked).map(tr => ({ m: G().materiel.find(x => x.id === +tr.dataset.m), t: +tr.querySelector('.mT').value || 0, k: +tr.querySelector('.mK').value || 0 }));
   const calc = cautAuto => {
     const du = $('loDu').value, au = $('loAu').value, n = Math.max(1, jours(du, au) || 0);
-    const ms = [...$('loMat').querySelectorAll('input:checked')].map(c => G().materiel.find(m => m.id === +c.value));
-    if (cautAuto) $('loCau').value = ms.reduce((s, m) => s + (+m.caution || 0), 0);
-    const st = ms.reduce((s, m) => s + (+m.tarif_jour || 0), 0) * n, tot = Math.max(0, st - (+$('loRem').value || 0));
+    const ms = choix();
+    if (cautAuto) $('loCau').value = ms.reduce((s, x) => s + x.k, 0);
+    const st = ms.reduce((s, x) => s + x.t, 0) * n, tot = Math.max(0, st - (+$('loRem').value || 0));
     $('loTot').textContent = (au < du ? 'Le retour doit suivre la sortie. ' : '') + n + ' jour' + (n > 1 ? 's' : '') + ' · ' + ms.length + ' appareil' + (ms.length > 1 ? 's' : '') + ' · Total ' + fcfa(tot) + (+$('loCau').value ? ' + caution ' + fcfa($('loCau').value) : '');
     return { n, ms, tot };
   };
@@ -74,15 +82,22 @@ function nouvelle() {
   $('loForm').addEventListener('submit', async e => {
     e.preventDefault(); $('loErr').textContent = '';
     const { n, ms, tot } = calc(false), du = $('loDu').value, au = $('loAu').value;
-    if (!ms.length) { $('loErr').textContent = 'Cochez au moins un appareil.'; return; }
+    if (!ms.length) { $('loErr').textContent = 'Cochez au moins un appareil dans « Matériel à louer ».'; return; }
+    if (ms.some(x => !x.t)) { $('loErr').textContent = 'Indiquez le tarif par jour de chaque appareil coché.'; return; }
     if (au < du) { $('loErr').textContent = 'Vérifiez les dates.'; return; }
     $('loSave').disabled = true;
     const rc = await clientOuCreer('lo', true);
     if (rc.erreur) { $('loErr').textContent = rc.erreur; $('loSave').disabled = false; return; }
+    // Un appareil pas encore proposé à la location le devient, avec le tarif saisi (direction seulement)
+    const aActiver = ms.filter(x => !x.m.louable || x.m.tarif_jour == null);
+    if (aActiver.length) {
+      const ra = await Promise.all(aActiver.map(x => sb().from('materiel').update({ louable: true, tarif_jour: x.t, caution: x.k || null }).eq('id', x.m.id)));
+      const e = ra.find(z => z.error); if (e) { $('loErr').textContent = 'Matériel non activé pour la location : ' + e.error.message; $('loSave').disabled = false; return; }
+    }
     const v = { client_id: rc.client.id, piece_identite: $('loCni').value.trim(), date_sortie: du, retour_prevu: au, jours: n, remise: +$('loRem').value || 0, total: tot, caution_montant: +$('loCau').value || 0, caution_statut: +$('loCau').value ? $('loCauS').value : 'aucune', paye: +$('loPaye').value || 0, mode_paiement: $('loMode').value, notes: $('loNotes').value.trim(), statut: $('loSortie').value === '1' ? 'en_cours' : 'reservee' };
     const r = await sb().from('locations').insert(v).select().single();
     if (r.error) { $('loErr').textContent = 'Location refusée : ' + r.error.message; $('loSave').disabled = false; return; }
-    const rl = await sb().from('location_lignes').insert(ms.map(m => ({ location_id: r.data.id, materiel_id: m.id, tarif_jour: +m.tarif_jour || 0 })));
+    const rl = await sb().from('location_lignes').insert(ms.map(x => ({ location_id: r.data.id, materiel_id: x.m.id, tarif_jour: x.t })));
     if (rl.error) {
       await sb().from('locations').update({ statut: 'annulee', notes: 'Annulée automatiquement : ' + rl.error.message }).eq('id', r.data.id);
       $('loErr').textContent = 'Matériel refusé : ' + rl.error.message + ' La location a été annulée.'; $('loSave').disabled = false; G().reload(); return;
