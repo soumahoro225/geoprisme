@@ -179,7 +179,39 @@ async function exports() {
   const JZ = await jszip(), z = new JZ(); for (const [k, b] of Object.entries(files)) z.file(k, b);
   const blob = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' }); const u = URL.createObjectURL(blob); urls.push(u);
   const u2 = URL.createObjectURL(new Blob([files[base + '_adresses.csv']], { type: 'text/csv' })); urls.push(u2);
-  $('adDl').innerHTML = `<a class="btn" href="${u}" download="${esc(base)}.zip">Tout télécharger (${(blob.size / 1048576).toFixed(1).replace('.', ',')} Mo)</a><a class="btn sec" href="${u2}" download="${esc(base)}_adresses.csv">Liste des adresses (Excel)</a><select id="adCrs" style="max-width:260px" aria-label="Projection du plan"><option value="32630"${crs === 32630 ? ' selected' : ''}>Plan en UTM 30N</option><option value="32629"${crs === 32629 ? ' selected' : ''}>Plan en UTM 29N</option></select>`;
+  $('adDl').innerHTML = `<a class="btn" href="${u}" download="${esc(base)}.zip">Tout télécharger (${(blob.size / 1048576).toFixed(1).replace('.', ',')} Mo)</a><a class="btn sec" href="${u2}" download="${esc(base)}_adresses.csv">Liste des adresses (Excel)</a><button type="button" class="btn sec" id="adMyMaps">Intégrer dans Google Maps</button><button type="button" class="btn sec" id="adEarth">Ouvrir dans Google Earth</button><select id="adCrs" style="max-width:260px" aria-label="Projection du plan"><option value="32630"${crs === 32630 ? ' selected' : ''}>Plan en UTM 30N</option><option value="32629"${crs === 32629 ? ' selected' : ''}>Plan en UTM 29N</option></select>`;
   $('adCrs').addEventListener('change', () => { S.crs = +$('adCrs').value; exports(); });
+  $('adMyMaps').addEventListener('click', () => google('mymaps')); $('adEarth').addEventListener('click', () => google('earth'));
+}
+// ------------------------------------------------------------ Google Maps (My Maps) et Google Earth
+const xe = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function kmlDoc(titre, placemarks, style) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xe(titre)}</name>${style}${placemarks.join('')}</Document></kml>`;
+}
+function kmlGoogle(f, crs) {
+  const z = crs === 32629 ? 29 : 30, LL = p => { const q = G.utmToLonLat(p[0], p[1], z); return q[0].toFixed(7) + ',' + q[1].toFixed(7); };
+  const data = a => '<ExtendedData>' + Object.entries(a).map(([k, v]) => `<Data name="${xe(k)}"><value>${xe(v)}</value></Data>`).join('') + '</ExtendedData>';
+  const rue = r => `<Placemark><name>${xe(r.a.NOM)}</name><styleUrl>#rue</styleUrl>${data(r.a)}<LineString><tessellate>1</tessellate><coordinates>${r.pts.map(LL).join(' ')}</coordinates></LineString></Placemark>`;
+  const adr = p => `<Placemark><name>${xe(p.a.ADRESSE)}</name><styleUrl>#adr</styleUrl>${data({ NUMERO: p.a.NUMERO, RUE: p.a.RUE, LOT: p.a.LOT, ILOT: p.a.ILOT, COTE: p.a.COTE })}<Point><coordinates>${LL(p.pt)}</coordinates></Point></Placemark>`;
+  const st = '<Style id="rue"><LineStyle><color>ff802ac9</color><width>4</width></LineStyle></Style><Style id="adr"><IconStyle><scale>0.6</scale></IconStyle></Style>';
+  return { rues: f.rues.map(rue), adr: f.pts.filter(p => p.a.PRINCIPAL === 'O').map(adr), adrAll: f.pts.map(adr), st };
+}
+async function google(cible) {
+  if (!S.rues.length) return;
+  const f = features(), crs = +(S.crs || 32630), base = S.nom.replace(/[^\w\-]+/g, '_'), K = kmlGoogle(f, crs);
+  let blob, name;
+  if (cible === 'mymaps') {
+    // My Maps : 2 000 lignes au plus par import → un fichier pour les rues, puis les adresses par paquets de 2 000
+    const JZ = await jszip(), zz = new JZ(); zz.file(base + '_1_rues.kml', kmlDoc(S.nom + ' – rues', K.rues, K.st));
+    for (let i = 0, k = 2; i < K.adr.length; i += 2000, k++) zz.file(`${base}_${k}_adresses_${i + 1}-${Math.min(i + 2000, K.adr.length)}.kml`, kmlDoc(S.nom + ' – adresses ' + (i + 1) + '-' + Math.min(i + 2000, K.adr.length), K.adr.slice(i, i + 2000), K.st));
+    blob = await zz.generateAsync({ type: 'blob', compression: 'DEFLATE' }); name = base + '_google_my_maps.zip';
+  } else { blob = new Blob([kmlDoc(S.nom + ' – adressage', K.rues.concat(K.adrAll), K.st)], { type: 'application/vnd.google-earth.kml+xml' }); name = base + '_google_earth.kml'; }
+  const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  window.open(cible === 'mymaps' ? 'https://www.google.com/maps/d/' : 'https://earth.google.com/web/', '_blank', 'noopener');
+  const nAdr = Math.ceil(K.adr.length / 2000);
+  $('adGoogleAide').innerHTML = cible === 'mymaps'
+    ? `<strong>Google My Maps s’ouvre dans un nouvel onglet.</strong> Le fichier <em>${esc(name)}</em> est téléchargé : décompressez-le, puis dans My Maps :<ol class="plan"><li>« Créer une carte », nommez-la (ex. « Adressage ${esc(S.nom)} »).</li><li>Calque sans titre › <strong>Importer</strong> › choisissez <em>${esc(base)}_1_rues.kml</em>.</li><li>« Ajouter un calque » › Importer › le fichier des adresses${nAdr > 1 ? ' (recommencez pour chacun des ' + nAdr + ' fichiers d’adresses)' : ''}.</li><li>Bouton <strong>Partager</strong> : la carte apparaît ensuite dans l’application Google Maps (Enregistrés › Cartes) pour les personnes autorisées.</li></ol>`
+    : `<strong>Google Earth s’ouvre dans un nouvel onglet.</strong> Le fichier <em>${esc(name)}</em> est téléchargé : dans Google Earth, Fichier › <strong>Importer un fichier KML</strong> (ou « Nouveau › Importer un fichier ») et choisissez-le.`;
+  $('adGoogleAide').classList.remove('hide');
 }
 window.__gpAD = { S, toS };
