@@ -508,7 +508,7 @@ document.getElementById('nav-video').addEventListener('click', function () {
     el.innerHTML = '';
     var CI = L.latLngBounds([4.25, -8.7], [10.8, -2.4]);
     var map = L.map(el, { scrollWheelZoom: false, minZoom: 6, maxBounds: CI.pad(0.4), zoomSnap: 0.25 });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
     map.fitBounds(CI);
     map.on('click', function () { map.scrollWheelZoom.enable(); });
     el.addEventListener('mouseleave', function () { map.scrollWheelZoom.disable(); });
