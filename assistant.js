@@ -84,6 +84,7 @@
     Object.keys(topics).forEach(function (k) {
       var t = topics[k]; btn(t.label, function () { say(t.me, 'me'); answer(t); });
     });
+    btn('Prendre rendez-vous', rdv);
     btn('Zones et délais', zones); btn('Horaires et bureau', bureau);
     waLink('Parler à quelqu\'un', 'Bonjour GéoPrisme, j\'ai une question.');
   }
@@ -114,6 +115,15 @@
     f.addEventListener('input', upd); f.addEventListener('submit', function (e) { e.preventDefault(); a.click(); }); upd();
     btn('Retour', function () { menu(); });
     f.querySelector('input').focus();
+  }
+  function rdv() {
+    say('Je voudrais prendre rendez-vous', 'me');
+    say('Choisissez un créneau de 30 minutes dans notre agenda, du lundi au vendredi entre 9 h et 18 h.');
+    clear();
+    var a = document.createElement('a'); a.className = 'gp-wa'; a.href = '#rendez-vous'; a.textContent = 'Voir les créneaux';
+    a.addEventListener('click', function () { panel.classList.remove('open'); launch.setAttribute('aria-expanded', 'false'); });
+    choices.appendChild(a);
+    btn('Autre question', function () { say('J\'ai une autre question', 'me'); say('Bien sûr, que souhaitez-vous savoir ?'); menu(); });
   }
   function zones() {
     say('Où intervenez-vous ?', 'me');

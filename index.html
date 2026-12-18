@@ -33,9 +33,11 @@ img{max-width:100%}
 @media (max-width:640px){.zones-band{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.8)),url("images/abidjan-lagune-mobile.jpg")}}
 @media (max-width:640px){.hero{background-image:linear-gradient(180deg,rgba(21,31,72,0.88),rgba(31,50,102,0.78)),url("images/abidjan-aerien-mobile.jpg")}}
 
-@media (max-width:1240px){.nav-long{display:none}.main-nav{gap:18px !important}}
-@media (max-width:1100px){.main-nav{gap:14px !important;font-size:14px !important}}
+.nav-long{display:none}
+@media (max-width:1500px){.main-nav{gap:18px !important}}
+@media (max-width:1100px){.main-nav{gap:12px !important;font-size:14px !important}}
 @media (max-width:640px){
+  .rdv-frame{height:980px !important}
   .hero-title{font-size:32px !important}
   h2{font-size:28px !important}
   .main-nav{display:none !important}
@@ -60,6 +62,7 @@ img{max-width:100%}
 <a href="#realisations" style="color: #16202a; text-decoration: none;">Réalisations</a>
 <a href="#zones" style="color: #16202a; text-decoration: none;">Zones</a>
 <a href="#faq" style="color: #16202a; text-decoration: none;">FAQ</a>
+<a href="#rendez-vous" style="color: #16202a; text-decoration: none;">Rendez-vous</a>
 <a href="#contact" style="color: #16202a; text-decoration: none;">Contact</a>
 <a href="#video" id="nav-video" style="color: #a8226a; text-decoration: none; font-weight: 700; white-space: nowrap;">Découvrir<span class="nav-long"> GéoPrisme Ingénierie</span></a>
 <a href="https://wa.me/2250779020540" style="display: inline-flex; align-items: center; gap: 8px; background: #c92a80; color: #ffffff; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 600;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>WhatsApp</a>
@@ -299,6 +302,17 @@ document.getElementById('nav-video').addEventListener('click', function () {
 <div style="display: flex; flex-direction: column; gap: 12px;"><details style="background: #ffffff; border: 1px solid #e6e5ee; border-radius: 14px; padding: 0 22px;"><summary style="cursor: pointer; padding: 18px 0; font-weight: 700; font-size: 16px; color: #1f3266; list-style-position: outside;">Quand pouvez-vous intervenir&nbsp;?</summary><p style="margin: 0 0 18px; font-size: 15px; line-height: 1.65; color: #44505b;">Le devis vous est envoyé sous 24 heures et indique la date d'intervention. Le délai dépend du lieu et de la taille du projet.</p></details><details style="background: #ffffff; border: 1px solid #e6e5ee; border-radius: 14px; padding: 0 22px;"><summary style="cursor: pointer; padding: 18px 0; font-weight: 700; font-size: 16px; color: #1f3266; list-style-position: outside;">Intervenez-vous en dehors d'Abidjan&nbsp;?</summary><p style="margin: 0 0 18px; font-size: 15px; line-height: 1.65; color: #44505b;">Oui, partout en Côte d'Ivoire : Yamoussoukro, Bouaké, San-Pédro, Daloa, Korhogo et le reste du pays. Les frais de déplacement sont indiqués sur le devis.</p></details><details style="background: #ffffff; border: 1px solid #e6e5ee; border-radius: 14px; padding: 0 22px;"><summary style="cursor: pointer; padding: 18px 0; font-weight: 700; font-size: 16px; color: #1f3266; list-style-position: outside;">Que recevrai-je à la fin de la mission&nbsp;?</summary><p style="margin: 0 0 18px; font-size: 15px; line-height: 1.65; color: #44505b;">Selon la prestation : plans en PDF et au format DWG (AutoCAD), fichiers de coordonnées, modèle numérique de terrain ou cartes, accompagnés d'un rapport signé et d'une facture en règle.</p></details><details style="background: #ffffff; border: 1px solid #e6e5ee; border-radius: 14px; padding: 0 22px;"><summary style="cursor: pointer; padding: 18px 0; font-weight: 700; font-size: 16px; color: #1f3266; list-style-position: outside;">Comment faire imprimer mes plans en A0 ou A1&nbsp;?</summary><p style="margin: 0 0 18px; font-size: 15px; line-height: 1.65; color: #44505b;">Envoyez vos fichiers (PDF de préférence) sur WhatsApp ou à contact@geoprisme.com en précisant le format, le nombre d'exemplaires et noir ou couleur. Les tirages sont prêts le jour même, et livrables au bureau ou sur chantier dans le Grand Abidjan.</p></details></div>
 </section>
 
+<section id="rendez-vous" style="background: #e7eaf3;">
+<div style="max-width: 1100px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 20px;">
+<h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 34px; color: #1f3266;">Prendre rendez-vous</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #44505b; max-width: 720px;">Choisissez un créneau de 30 minutes, du lundi au vendredi entre 9 h et 18 h. Vous recevez une confirmation par e-mail.</p>
+<div style="background: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 36px rgba(31,50,102,0.12);">
+<iframe class="rdv-frame" src="https://goprismeingnierie.zohobookings.com/portal-embed#/rendez-vous" title="Prendre rendez-vous avec GéoPrisme Ingénierie" loading="lazy" style="display: block; width: 100%; height: 660px; border: 0;"></iframe>
+</div>
+<p style="margin: 0; font-size: 14px; color: #44505b;">Le calendrier ne s'affiche pas ? <a href="https://goprismeingnierie.zohobookings.com/#/rendez-vous" target="_blank" rel="noopener">Ouvrir la page de réservation</a></p>
+</div>
+</section>
+
 <section id="contact" style="background: #ffffff; border-top: 1px solid #e6e5ee;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center;">
 <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
@@ -322,7 +336,7 @@ document.getElementById('nav-video').addEventListener('click', function () {
 </div>
 </footer>
 
-<script src="assistant.js?v=2" defer></script>
+<script src="assistant.js?v=3" defer></script>
 
 </div>
 </body>
