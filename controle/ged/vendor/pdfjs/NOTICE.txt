@@ -1,0 +1,1 @@
+pdf.js 3.11.174 (Mozilla, Apache-2.0) : extraction du texte des PDF pour la recherche dans la GED.

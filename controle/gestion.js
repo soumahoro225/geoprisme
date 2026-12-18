@@ -79,6 +79,8 @@
       if (rs[1].error) { $('dList').innerHTML = '<p class="msg">Lecture des affaires impossible : ' + esc(rs[1].error.message) + '</p>'; return; }
       if (rs[2].error || rs[3].error) { toast('Base à mettre à jour : exécutez le script « gestion étape 1 » dans Supabase.'); }
       renderFilters(); renderList(); renderIv(); renderTeam(); renderClients();
+      window.gpG = { me: me, team: team, dossiers: dossiers, techName: techName, journal: journal, toast: toast, openDossier: openDossier, refTxt: function (d) { return d.numero || 'Demande n° ' + d.id; } };
+      dispatchEvent(new Event('gp-data'));
       if (cur) { var c = dossiers.filter(function (d) { return d.id === cur; })[0]; if (c) openDossier(c.id); }
     });
   }
@@ -215,6 +217,7 @@
     $('dtStatut').disabled = !(admin || d.technicien_id === me.id) || d.statut === 'demande';
     $('dtStatut').title = d.statut === 'demande' ? 'Saisissez le bon de commande (Modifier) pour passer l\u2019affaire en projet.' : '';
     renderDtIv(d);
+    dispatchEvent(new CustomEvent('gp-dossier', { detail: d }));
     $('detailPanel').classList.remove('hide'); $('formPanel').classList.add('hide');
     $('dtTasks').innerHTML = '<p class="muted">Chargement…</p>'; $('dtLog').innerHTML = '';
     Promise.all([sb.from('taches').select('*').eq('dossier_id', id).order('ordre'), sb.from('journal').select('*').eq('dossier_id', id).order('cree_le', { ascending: false })]).then(function (rs) {
@@ -385,9 +388,9 @@
   // ---------- team ----------
   function renderTeam() {
     if (me.role !== 'admin') return;
-    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
+    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
       var n = dossiers.filter(function (d) { return d.technicien_id === p.id && d.statut !== 'livre' && d.statut !== 'annule'; }).length;
-      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td>' + n + '</td></tr>';
+      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td>' + n + '</td></tr>';
     }).join('') + '</tbody></table>';
     Array.prototype.forEach.call($('teamList').querySelectorAll('[data-p]'), function (el) {
       el.addEventListener('change', function () {

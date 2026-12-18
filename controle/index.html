@@ -61,6 +61,8 @@ body.dossiers-seul .tabs a:not([data-tab=dossiers]),body.dossiers-seul #dtCtl,bo
 .fmh{margin:18px 0 6px;font-size:15px;color:var(--rose);text-transform:uppercase;letter-spacing:.04em}
 .ivf{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;padding:12px;background:#f3f5fa;border-radius:12px}.ivf>div{flex:1 1 130px}
 body:not(.is-admin) #ivForm{display:none}
+.info{background:#e4ecfb;color:#1f4fa8}.arch{background:#2b2f3a;color:#fff}
+.gd-acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px;background:#f3f5fa;border-radius:12px;align-items:flex-end}
 .subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -170,6 +172,7 @@ body.is-admin .tech-only{display:none!important}
 <h2>Gestion du cabinet</h2>
 <div class="subtabs" role="tablist" aria-label="Gestion">
 <button type="button" role="tab" data-sub="aff" data-grp="gest" aria-selected="true">Affaires</button>
+<button type="button" role="tab" data-sub="docs" data-grp="gest" aria-selected="false">Documents</button>
 <button type="button" role="tab" data-sub="cli" data-grp="gest" aria-selected="false" class="admin-only">Clients</button>
 <button type="button" role="tab" data-sub="equipe" data-grp="gest" aria-selected="false" class="admin-only">Équipe</button>
 </div>
@@ -263,9 +266,33 @@ body.is-admin .tech-only{display:none!important}
 <div style="flex:2 1 220px"><label class="lbl" for="ivCons">Consignes</label><input type="text" id="ivCons" placeholder="Matériel, contact sur place…"></div>
 <div style="align-self:flex-end"><button class="btn small" type="submit">Planifier</button></div>
 </form>
+<h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Documents de l'affaire</h3>
+<div class="tw" id="dtDocs"><p class="muted" style="margin:0">Chargement…</p></div>
+<form id="gdForm" class="ivf">
+<div style="flex:2 1 260px"><label class="lbl" for="gdFile">Fichiers (Word, Excel, DWG, DXF, PDF, photos…)</label><input type="file" id="gdFile" multiple></div>
+<div style="flex:2 1 200px"><label class="lbl" for="gdTitre">Titre (un seul fichier ; sinon le nom du fichier)</label><input type="text" id="gdTitre"></div>
+<div><label class="lbl" for="gdCat">Catégorie</label><select id="gdCat"></select></div>
+<div style="flex:2 1 200px"><label class="lbl" for="gdMots">Mots-clés</label><input type="text" id="gdMots" placeholder="bornage, lot 45"></div>
+<div style="align-self:flex-end"><button class="btn small" type="submit" id="gdGo">Déposer</button></div>
+<p class="muted" id="gdStatus" role="status" style="flex:1 1 100%;margin:0;font-size:13px">Chaque fichier déposé est verrouillé : il ne peut plus être modifié. Une nouvelle version n’est possible qu’après déverrouillage par l’administrateur.</p>
+</form>
 <h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Journal de l'affaire</h3>
 <form id="dtNoteForm" class="row"><input type="text" id="dtNote" placeholder="Ajouter une note (visite, échange avec le client…)" aria-label="Nouvelle note" style="flex:1 1 260px"><button class="btn small" type="submit">Ajouter</button></form>
 <ul id="dtLog" class="log"></ul>
+</section>
+</div>
+
+<div id="sub-docs" class="subpanel gest hide">
+<section class="card">
+<div><h2>Documents</h2><p class="sub">Tous les documents des affaires que vous suivez. La recherche porte sur le titre, les mots-clés, la référence de l’affaire, le nom du fichier et le texte des documents (PDF, Word, Excel, DWG, DXF…).</p></div>
+<div class="kpis" id="gdKpi"></div>
+<div class="filters">
+<div style="flex:2 1 280px"><label class="lbl" for="gdQ">Rechercher</label><input type="text" id="gdQ" placeholder="Mot-clé, n° d’affaire, texte contenu dans le document…"></div>
+<div><label class="lbl" for="gdFEtat">État</label><select id="gdFEtat"></select></div>
+<div><label class="lbl" for="gdFCat">Catégorie</label><select id="gdFCat"></select></div>
+<div id="gdArchWrap" style="align-self:flex-end"><label class="task" style="border:0;padding:6px 0"><input type="checkbox" id="gdArch"> <span>Afficher les archives</span></label></div>
+</div>
+<div class="tw" id="gdList" style="margin-top:12px"></div>
 </section>
 </div>
 
@@ -313,6 +340,10 @@ body.is-admin .tech-only{display:none!important}
 
 <div id="dlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="modal-in"><h3 id="dlgT" style="margin:0 0 8px;color:var(--ko)">Supprimer le dossier ?</h3><p id="dlgText"></p><div class="row"><button class="btn" type="button" id="dlgYes" style="background:#b3261e">Supprimer définitivement</button><button class="btn sec" type="button" id="dlgNo">Annuler</button></div></div></div>
 <div id="pwdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="pwdT"><form class="modal-in" id="pwdForm"><h3 id="pwdT" style="margin:0 0 8px;color:var(--navy)">Changer mon mot de passe</h3><label class="lbl" for="pwd1">Nouveau mot de passe (10 caractères minimum)</label><input type="password" id="pwd1" autocomplete="new-password"><label class="lbl" for="pwd2">Confirmer</label><input type="password" id="pwd2" autocomplete="new-password"><p id="pwdMsg" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p><div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" id="pwdCancel">Annuler</button></div></form></div>
+<div id="gdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="gdDT"><div class="modal-in" style="max-width:760px;max-height:90vh;overflow:auto">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 id="gdDT" style="margin:0;color:var(--navy)"></h3><p class="muted" id="gdDSub" style="margin:4px 0 0"></p></div><button class="btn small sec" type="button" id="gdClose">Fermer</button></div>
+<div id="gdDBody" style="margin-top:12px"></div>
+</div></div>
 <div id="toast" class="toast hide" role="status"></div>
 
 <div class="tab-panel" id="panel-topographie">
@@ -1189,6 +1220,7 @@ $('btnDemo').addEventListener('click', function () {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=6"></script>
+<script src="gestion.js?v=7"></script>
+<script type="module" src="ged/ged-ui.js?v=1"></script>
 </body>
 </html>
