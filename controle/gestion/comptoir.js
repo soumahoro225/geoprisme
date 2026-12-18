@@ -3,6 +3,10 @@ export const $ = id => document.getElementById(id);
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const dfr = d => { if (!d) return '—'; const p = String(d).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
 export const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+// Logo intégré aux documents imprimés (chargé une fois, inclus dans la page pour être sûr qu'il s'imprime)
+let logoData = new URL('/images/logo-doc.png', location.origin).href;
+fetch(logoData).then(r => r.ok ? r.blob() : null).then(b => { if (!b) return; const f = new FileReader(); f.onload = () => { logoData = f.result; }; f.readAsDataURL(b); }).catch(() => {});
+export const logo = () => logoData;
 export const today = () => iso(new Date());
 export const fcfa = n => Math.round(+n || 0).toLocaleString('fr-FR') + ' FCFA';
 export const jours = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -32,7 +36,9 @@ export async function clientOuCreer(prefix, creer) {
   if (!nom) return { erreur: 'Indiquez le client.' };
   if (!creer) return { nom, tel };
   const r = await window.gpSB.from('clients').insert({ nom, telephone: tel }).select().single();
-  return r.error ? { erreur: 'Client non enregistré : ' + r.error.message } : { client: r.data, nouveau: true };
+  if (r.error) return { erreur: 'Client non enregistré : ' + r.error.message };
+  window.gpG.clients.push(r.data);
+  return { client: r.data, nouveau: true };
 }
 
 // Document imprimable (bon, ticket) dans une nouvelle fenêtre
@@ -44,7 +50,9 @@ export function imprimer(titre, corps, petit, entete) {
     + 'h1{font-size:' + (petit ? '15px' : '20px') + ';color:#1f3266;margin:0}h2{font-size:14px;color:#1f3266;margin:16px 0 6px}.en{border-bottom:3px solid #c92a80;padding-bottom:8px;margin-bottom:12px}.en small{color:#5b6670;display:block}'
     + 'table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:4px 3px;text-align:left;vertical-align:top}th{background:#f3f5fa;font-size:11px;text-transform:uppercase}.r{text-align:right}.tot td{font-weight:800;font-size:14px;border-top:2px solid #1f3266}'
     + '.sig{display:flex;gap:30px;margin-top:26px}.sig div{flex:1;border-top:1px solid #999;padding-top:6px;min-height:70px}.cond{font-size:11px;white-space:pre-line;color:#333}.muted{color:#5b6670}</style></head><body>'
-    + (entete != null ? entete : '<div class="en"><h1>GéoPrisme Ingénierie</h1><small>Géomatique · Topographie · Bâtiment</small><small>Cocody, route d’Abatta, Abidjan · WhatsApp +225 07 79 02 05 40 · contact@geoprisme.com</small></div>')
-    + corps + '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+    + (entete != null ? entete : petit
+      ? '<div class="en" style="text-align:center"><img src="' + logo() + '" alt="" style="height:44px;display:block;margin:0 auto 4px"><h1>GéoPrisme Ingénierie</h1><small>Géomatique · Topographie · Bâtiment</small><small>Cocody, route d’Abatta, Abidjan</small><small>WhatsApp +225 07 79 02 05 40</small></div>'
+      : '<div class="en" style="display:flex;align-items:center;gap:14px"><img src="' + logo() + '" alt="" style="height:62px"><div><h1>GéoPrisme Ingénierie</h1><small>Géomatique · Topographie · Bâtiment</small><small>Cocody, route d’Abatta, Abidjan · WhatsApp +225 07 79 02 05 40 · contact@geoprisme.com</small></div></div>')
+    + corps + '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
   w.document.close();
 }

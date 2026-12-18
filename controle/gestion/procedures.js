@@ -1,5 +1,5 @@
 /* GéoPrisme · Suivi des procédures foncières et administratives */
-import { $, esc, dfr, today, jours } from './comptoir.js?v=2';
+import { $, esc, dfr, today, jours } from './comptoir.js?v=4';
 
 const sb = () => window.gpSB, G = () => window.gpG;
 const STAT = { en_cours: ['En cours', 'info'], bloquee: ['Bloquée', 'ko'], terminee: ['Terminée', 'ok'], abandonnee: ['Abandonnée', 'na'] };
