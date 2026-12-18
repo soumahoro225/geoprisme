@@ -80,6 +80,18 @@ button.mod{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:95;font-size:14px}
 body:not(.is-admin) .admin-only{display:none!important}
 body.is-admin .tech-only{display:none!important}
+.dt-cv{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fbfcfe}
+#dtCanvas{display:block;width:100%;height:560px;touch-action:none;cursor:crosshair}
+.dt-xy{position:absolute;right:8px;bottom:6px;font:12px ui-monospace,Consolas,monospace;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;color:var(--muted)}
+.dt-modes .btn[aria-pressed=false]{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.dt-h{margin:18px 0 4px;font-size:15px;color:var(--navy)}
+.dt-tab input[type=text]{padding:5px 7px;font-size:13px;min-width:70px}
+.dt-tab td,.dt-tab th{padding:5px 8px;white-space:nowrap}
+.dt-tab td.num{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.dt-prev{border:1px solid var(--line);border-radius:12px;overflow:auto;background:#fff}
+.dt-prev svg{display:block;width:100%;height:auto;min-width:640px}
+.dt-chip{display:inline-block;background:#eef1fa;color:var(--navy);border-radius:999px;padding:4px 12px;font-weight:600;font-size:13px;margin:2px 6px 2px 0}
+@media(max-width:640px){#dtCanvas{height:420px}}
 @media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 @media print{
   body{background:#fff;font-size:12px}
@@ -317,13 +329,103 @@ body.is-admin .tech-only{display:none!important}
 </div>
 
 <div class="tab-panel hide" id="panel-foncier">
+<section class="card" id="dtCard">
+<h2>Dossier technique de morcellement</h2>
+<p class="sub">Chargez le plan du lotissement, cliquez sur la parcelle, complétez la fiche : les 5 pièces sont générées (DOSSIER, RAPPORT, TABLEAU, RETOUR en RTF et CALQUE en DXF). Le plan reste sur cet ordinateur.</p>
+<label class="drop" id="dtDrop" for="dtFile"><strong>Choisir le plan du lotissement</strong><br><span class="muted">DWG ou DXF, en coordonnées réelles (WGS84 / UTM 30N) · ou glissez-le ici</span><input type="file" id="dtFile" accept=".dwg,.dxf" class="hide"></label>
+<p id="dtStatus" class="muted" style="margin:10px 0 0" role="status"></p>
+<div id="dtViewer" class="hide" style="margin-top:12px">
+<div class="row noprint" style="justify-content:space-between">
+<div class="row dt-modes" role="group" aria-label="Mode de sélection"><button type="button" class="btn small" data-mode="lot" aria-pressed="true">Choisir la parcelle</button><button type="button" class="btn small sec" data-mode="ilot" aria-pressed="false">Choisir l’îlot</button></div>
+<div class="row"><button type="button" class="btn small sec" id="dtFit">Ajuster la vue</button><button type="button" class="btn small sec" id="dtClear">Effacer la sélection</button></div>
+</div>
+<p class="muted" style="font-size:13px;margin:8px 0" id="dtHint">Clic : choisir la parcelle · Maj + clic : ajouter un lot voisin (fusion, ex. 1401&amp;1403) · molette ou pincement : zoom · glisser : déplacer</p>
+<div class="dt-cv"><canvas id="dtCanvas" aria-label="Plan du lotissement"></canvas><span id="dtXY" class="dt-xy"></span></div>
+<details class="adv" style="margin-top:10px"><summary>Calques du plan (<span id="dtLayCount">0</span>)</summary>
+<p class="muted" style="font-size:13px;margin:4px 0 8px">« Lots » et « Îlots » servent à trouver les contours au clic. « N° lots » et « N° îlots » servent aux numéros. Les calques affichés sont reportés sur le plan au 1/500 du calque.</p>
+<div class="tw" style="max-height:300px"><table class="preview" id="dtLayers"></table></div>
+</details>
+<div id="dtSelInfo" class="hide" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section class="card hide" id="dtFormCard">
+<h2>Fiche du dossier</h2>
+<p class="sub">Les champs du cabinet sont mémorisés sur cet ordinateur. Les autres restent remplis tant que la page est ouverte : pratique pour enchaîner les lots d’un même lotissement.</p>
+<form id="dtForm" autocomplete="off">
+<h3 class="dt-h">Identification</h3>
+<div class="params">
+<div><label class="lbl" for="dt_centre">Centre</label><input type="text" id="dt_centre" placeholder="JACQUEVILLE SICOR EXTENSION1-EST"></div>
+<div><label class="lbl" for="dt_lotissement">Lotissement</label><input type="text" id="dt_lotissement"></div>
+<div><label class="lbl" for="dt_ilot">Îlot</label><input type="text" id="dt_ilot"></div>
+<div><label class="lbl" for="dt_lot">Lot(s)</label><input type="text" id="dt_lot" placeholder="1401&amp;1403"></div>
+<div><label class="lbl" for="dt_parcelle">Parcelle</label><input type="text" id="dt_parcelle"></div>
+<div><label class="lbl" for="dt_nature">Nature du dossier</label><input type="text" id="dt_nature" value="MORCELLEMENT"></div>
+<div><label class="lbl" for="dt_tf">Morcellement du TF</label><input type="text" id="dt_tf"></div>
+<div><label class="lbl" for="dt_tfNo">T.F. n°</label><input type="text" id="dt_tfNo"></div>
+<div><label class="lbl" for="dt_fusion">Fusion des TF</label><input type="text" id="dt_fusion"></div>
+<div><label class="lbl" for="dt_requisition">Réquisition</label><input type="text" id="dt_requisition"></div>
+<div><label class="lbl" for="dt_section">Section</label><input type="text" id="dt_section"></div>
+<div><label class="lbl" for="dt_noPlan">N° du plan</label><input type="text" id="dt_noPlan"></div>
+<div><label class="lbl" for="dt_livre">Livre foncier</label><input type="text" id="dt_livre"></div>
+<div><label class="lbl" for="dt_cedant">Cédant</label><input type="text" id="dt_cedant" value="ETAT-CI"></div>
+<div><label class="lbl" for="dt_bureau">Bureau du Cadastre</label><input type="text" id="dt_bureau" value="ABIDJAN"></div>
+<div><label class="lbl" for="dt_systeme">Système de coordonnées</label><input type="text" id="dt_systeme" value="WGS84"></div>
+</div>
+<label class="lbl" for="dt_demandeurs">Demandeur(s) – un par ligne</label>
+<textarea id="dt_demandeurs" style="min-height:90px;font-family:Inter,system-ui,sans-serif"></textarea>
+<h3 class="dt-h">Bornage et documents de base</h3>
+<div class="params">
+<div><label class="lbl" for="dt_dateBornage">Date du bornage</label><input type="date" id="dt_dateBornage"></div>
+<div><label class="lbl" for="dt_dateConsult">Consultation des documents cadastraux</label><input type="date" id="dt_dateConsult"></div>
+<div><label class="lbl" for="dt_noDossier">N° de dossier du cabinet</label><input type="text" id="dt_noDossier" placeholder="060/06/ABJ/…"></div>
+<div><label class="lbl" for="dt_cadSection">Cadastre : n° de la section du plan</label><input type="text" id="dt_cadSection"></div>
+<div><label class="lbl" for="dt_cadDossier">Cadastre : n° du dossier</label><input type="text" id="dt_cadDossier"></div>
+<div><label class="lbl" for="dt_topoProjet">Topographie : projet</label><input type="text" id="dt_topoProjet" placeholder="néant"></div>
+<div><label class="lbl" for="dt_topoDossier">Topographie : n° du dossier</label><input type="text" id="dt_topoDossier" placeholder="néant"></div>
+<div><label class="lbl" for="dt_bnetd">BNETD : document utilisé</label><input type="text" id="dt_bnetd" placeholder="néant"></div>
+<div><label class="lbl" for="dt_cabinetDoc">Géomètre privé : document utilisé</label><input type="text" id="dt_cabinetDoc" placeholder="néant"></div>
+<div><label class="lbl" for="dt_autres">Autres documents</label><input type="text" id="dt_autres" placeholder="néant"></div>
+</div>
+<h3 class="dt-h">Bornes de la parcelle</h3>
+<p class="muted" style="font-size:13px;margin:0 0 8px">Sens horaire, B1 au sommet le plus au nord, comme les dossiers du Cadastre. Saisissez les matricules (colonne POINT du calcul retour).</p>
+<div class="row" style="margin-bottom:8px"><button type="button" class="btn small sec" id="dtRot">B1 au sommet suivant</button><button type="button" class="btn small sec" id="dtRev">Inverser le sens</button></div>
+<div class="tw"><table id="dtBornes" class="dt-tab"></table></div>
+<div id="dtCalc" class="kpis"></div>
+<h3 class="dt-h">Sommets de l’îlot (rapport du géomètre)</h3>
+<p class="muted" style="font-size:13px;margin:0 0 8px">Décochez les sommets à ne pas reporter (décrochements, points intermédiaires). Pour changer d’îlot : bouton « Choisir l’îlot » au-dessus du plan.</p>
+<div class="tw"><table id="dtIlotTab" class="dt-tab"></table></div>
+<details class="adv" style="margin-top:14px"><summary>Cabinet et signature (mémorisés)</summary>
+<div class="params">
+<div><label class="lbl" for="dt_cabinet">Levé et dressé par</label><input type="text" id="dt_cabinet" data-keep value="GéoPrisme Ingénierie"></div>
+<div><label class="lbl" for="dt_cabinetAdr">Adresse et téléphone</label><input type="text" id="dt_cabinetAdr" data-keep value="Cocody, route d’Abatta - Tél : 07 79 02 05 40"></div>
+<div><label class="lbl" for="dt_lieu">Lieu</label><input type="text" id="dt_lieu" data-keep value="Abidjan"></div>
+<div><label class="lbl" for="dt_geometre">Géomètre-expert signataire</label><input type="text" id="dt_geometre" data-keep></div>
+<div><label class="lbl" for="dt_titre">Titre</label><input type="text" id="dt_titre" data-keep value="GEOMETRE-EXPERT AGREE"></div>
+<div><label class="lbl" for="dt_oge">N° OGE-CI</label><input type="text" id="dt_oge" data-keep></div>
+</div>
+</details>
+<details class="adv"><summary>Échelles du calque</summary>
+<div class="params">
+<div><label class="lbl" for="dt_ech">Plan de la parcelle</label><select id="dt_ech"><option value="">Automatique</option><option>200</option><option>250</option><option>500</option><option>1000</option><option>2000</option></select></div>
+<div><label class="lbl" for="dt_echSit">Plan de situation</label><select id="dt_echSit"><option>2000</option><option selected>5000</option><option>10000</option></select></div>
+</div>
+</details>
+<div class="row" style="margin-top:16px"><button class="btn" type="submit">Générer le dossier technique</button><span id="dtFormMsg" class="muted" style="font-size:14px"></span></div>
+</form>
+</section>
+
+<section class="card hide" id="dtOutCard">
+<h2>Dossier généré</h2>
+<p class="sub" id="dtOutSub"></p>
+<div class="row" id="dtDownloads" style="margin-bottom:14px"></div>
+<div id="dtPreview" class="dt-prev"></div>
+<p class="muted" style="font-size:13px;margin-top:10px">Les RTF s’ouvrent dans Word. Le calque DXF s’ouvre dans AutoCAD (Enregistrer sous… DWG si besoin). Faites relire et signer le dossier par le géomètre-expert avant dépôt.</p>
+</section>
+
 <section class="card">
-<h2>Foncier</h2>
-<p class="sub">Contrôle des dossiers fonciers avant vérification et signature par le géomètre-expert partenaire.</p>
-<span class="soon">En préparation</span>
-<h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
-<ul class="plan"><li>Fermeture des polygones de parcelle et cohérence des sommets bornés</li><li>Surface calculée contre surface déclarée (ACD, lettre d’attribution, plan de lotissement)</li><li>Chevauchements et vides avec les parcelles voisines</li><li>Bornes : présence, matricules, coordonnées issues du levé</li><li>Système de coordonnées imposé par l’administration</li><li>Pièces du dossier : complètes et datées</li></ul>
-<p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
+<h2 style="font-size:16px">Contrôles fonciers prévus</h2>
+<ul class="plan"><li>Surface calculée contre surface déclarée (ACD, lettre d’attribution, plan de lotissement)</li><li>Chevauchements et vides avec les parcelles voisines</li><li>Pièces du dossier : complètes et datées</li></ul>
 </section>
 </div>
 
@@ -728,6 +830,7 @@ $('btnDemo').addEventListener('click', function () {
   addEventListener('hashchange', show); addEventListener('gp-acces', show); show();
 }
 </script>
+<script type="module" src="dt/dt-ui.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="gestion.js?v=3"></script>
 </body>
