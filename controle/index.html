@@ -196,6 +196,7 @@ body.is-admin .tech-only{display:none!important}
 <button type="button" role="tab" data-sub="loc" data-grp="gest" aria-selected="false" class="comptoir-only">Location</button>
 <button type="button" role="tab" data-sub="imp" data-grp="gest" aria-selected="false" class="comptoir-only">Impressions</button>
 <button type="button" role="tab" data-sub="fac" data-grp="gest" aria-selected="false" class="factu-only">Facturation</button>
+<button type="button" role="tab" data-sub="ach" data-grp="gest" aria-selected="false" class="factu-only">Achats</button>
 <button type="button" role="tab" data-sub="compta" data-grp="gest" aria-selected="false" class="factu-only">Comptabilité</button>
 <button type="button" role="tab" data-sub="act" data-grp="gest" aria-selected="false">Activité</button>
 <button type="button" role="tab" data-sub="docs" data-grp="gest" aria-selected="false">Documents</button>
@@ -443,6 +444,23 @@ body.is-admin .tech-only{display:none!important}
 <section class="card hide" id="faPanel">
 <div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="faTitle" style="margin:0"></h2><button class="btn small sec" type="button" id="faClose">Fermer</button></div>
 <div id="faBody" style="margin-top:12px"></div>
+</section>
+</div>
+
+<div id="sub-ach" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Achats et fournisseurs</h2><p class="sub">Factures de vos fournisseurs (carburant, bornes, loyer, matériel…), leur règlement et leur justificatif. Chaque achat passe automatiquement en comptabilité (journal AC), avec sa TVA déductible.</p></div>
+<div class="row"><button class="btn sec" type="button" id="acNewFo">+ Fournisseur</button><button class="btn" type="button" id="acNewAch">+ Nouvel achat</button></div>
+</div>
+<div class="kpis" id="achKpi"></div>
+<div class="subtabs" role="tablist" aria-label="Achats" id="achTabs"><button type="button" data-v="achats" aria-selected="true">Achats</button><button type="button" data-v="fournisseurs" aria-selected="false">Fournisseurs</button><button type="button" data-v="categories" aria-selected="false" class="admin-only">Catégories</button></div>
+<div class="filters" id="achFilt"><div><label class="lbl" for="achQ">Rechercher</label><input type="text" id="achQ" placeholder="N°, fournisseur, objet, réf. facture…"></div><div><label class="lbl" for="achF">Afficher</label><select id="achF"><option value="ouverts">À payer</option><option value="retard">Échéance dépassée</option><option value="mois">Ce mois</option><option value="">Tous</option><option value="annule">Annulés</option></select></div><div><label class="lbl" for="achC">Catégorie</label><select id="achC"></select></div></div>
+<div class="tw" id="achList" style="margin-top:12px"></div>
+</section>
+<section class="card hide" id="achPanel">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="achTitle" style="margin:0"></h2><button class="btn small sec" type="button" id="achClose">Fermer</button></div>
+<div id="achBody" style="margin-top:12px"></div>
 </section>
 </div>
 
@@ -1501,12 +1519,13 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="gestion/planning.js?v=1"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
-<script type="module" src="gestion/securite.js?v=4"></script>
+<script type="module" src="gestion/securite.js?v=5"></script>
 <script type="module" src="gestion/location.js?v=5"></script>
 <script type="module" src="gestion/impression.js?v=4"></script>
 <script type="module" src="gestion/facturation.js?v=3"></script>
 <script type="module" src="gestion/procedures.js?v=3"></script>
-<script type="module" src="gestion/comptabilite.js?v=1"></script>
+<script type="module" src="gestion/comptabilite.js?v=2"></script>
+<script type="module" src="gestion/achats.js?v=1"></script>
 <script type="module" src="ged/ged-ui.js?v=1"></script>
 </body>
 </html>
