@@ -26,7 +26,7 @@ textarea{min-height:96px;font-family:ui-monospace,Consolas,monospace;font-size:1
 .drop{border:2px dashed #b9bfd6;border-radius:14px;padding:18px;text-align:center;color:var(--muted);background:#fafbff;cursor:pointer}
 .drop.has{border-color:var(--navy);color:var(--ink);background:#eef1fa}
 .drop strong{color:var(--navy)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;background:var(--rose);color:#fff;min-height:44px}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer;background:var(--rose);color:#fff;min-height:44px}
 .btn:hover{background:var(--rose-d)}
 .btn.sec{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .btn.sec:hover{background:#eef1fa}
@@ -433,13 +433,42 @@ body.is-admin .tech-only{display:none!important}
 </div>
 
 <div class="tab-panel hide" id="panel-sig">
-<section class="card">
-<h2>SIG</h2>
-<p class="sub">Contrôle des livrables Shapefile, GeoPackage et KML.</p>
-<span class="soon">En préparation</span>
-<h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
-<ul class="plan"><li>Système de coordonnées déclaré et identique au dossier</li><li>Schéma de données : couches et champs conformes au modèle</li><li>Géométries valides, sans auto-intersection ni géométrie vide</li><li>Chevauchements et trous entre parcelles (tolérance 1 cm)</li><li>Identifiants uniques, valeurs d’attributs dans les listes autorisées</li><li>Champs obligatoires remplis, surfaces attributaires cohérentes</li></ul>
-<p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
+<section class="card" id="sgCard">
+<h2>Conversion DWG / DXF vers SIG</h2>
+<p class="sub">Transforme un plan AutoCAD en couches SIG : parcelles et îlots reconstruits en polygones avec leurs numéros et surfaces, sommets, points levés, lignes et textes. Sorties : Shapefile, GeoJSON, KML (Google Earth) et CSV. Le plan reste sur cet ordinateur.</p>
+<label class="drop" id="sgDrop" for="sgFile" style="display:block"><strong style="display:block;overflow-wrap:anywhere">Choisir le plan AutoCAD</strong><span class="muted" style="display:block;margin-top:4px">DWG ou DXF · ou glissez-le ici</span><input type="file" id="sgFile" accept=".dwg,.dxf" class="hide"></label>
+<p id="sgStatus" class="muted" style="margin:10px 0 0" role="status"></p>
+<div id="sgSetup" class="hide">
+<div class="params" style="margin-top:8px">
+<div><label class="lbl" for="sgCrs">Système de coordonnées du plan</label><select id="sgCrs"><option value="32630">WGS 84 / UTM zone 30N (EPSG:32630)</option><option value="32629">WGS 84 / UTM zone 29N (EPSG:32629)</option><option value="0">Coordonnées locales (sans projection)</option></select></div>
+<div><label class="lbl" for="sgName">Nom des fichiers</label><input type="text" id="sgName"></div>
+</div>
+<p class="muted" style="font-size:13px;margin:6px 0 0">Côte d’Ivoire : zone 30N à l’est de 6° O (Abidjan, Yamoussoukro, Bouaké…), zone 29N à l’ouest (Man, Danané, Bin-Houyé, Odienné…).</p>
+<h3 class="dt-h">Rôle des calques</h3>
+<p class="muted" style="font-size:13px;margin:0 0 8px">Les rôles sont devinés d’après les noms des calques : corrigez-les si besoin. « Limites » sert à reconstruire les polygones, « N° » à les numéroter.</p>
+<div class="tw" style="max-height:360px"><table class="preview" id="sgLayers"></table></div>
+<div class="row" style="margin-top:12px;gap:18px">
+<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="sgOnlyNum" checked> Polygones numérotés seulement (ignore voies et espaces non numérotés)</label>
+</div>
+<div class="row" style="margin-top:8px;gap:18px;font-size:14px">
+<strong style="color:var(--navy)">Formats :</strong>
+<label><input type="checkbox" class="sgFmt" value="shp" checked> Shapefile</label>
+<label><input type="checkbox" class="sgFmt" value="geojson" checked> GeoJSON</label>
+<label><input type="checkbox" class="sgFmt" value="kml" checked> KML</label>
+<label><input type="checkbox" class="sgFmt" value="csv" checked> CSV</label>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn" type="button" id="sgRun">Convertir</button></div>
+</div>
+</section>
+<section class="card hide" id="sgOut">
+<h2>Résultat de la conversion</h2>
+<div id="sgKpi" class="kpis"></div>
+<div class="row" id="sgDl" style="margin-bottom:12px"></div>
+<div class="dt-cv"><canvas id="sgCanvas" aria-label="Aperçu des parcelles" style="display:block;width:100%;height:520px;touch-action:none"></canvas><span id="sgXY" class="dt-xy"></span></div>
+<p class="muted" style="font-size:13px;margin:6px 0 0"><span style="color:#1f7a4d">■</span> parcelle conforme · <span style="color:#d98b00">■</span> plusieurs numéros · <span style="color:#b3261e">■</span> numéro en double ou absent · trait bleu : îlots. Cliquez sur une parcelle pour voir ses attributs.</p>
+<p id="sgPick" class="muted" style="font-size:14px;margin:6px 0 0"></p>
+<h3 class="dt-h">Contrôle qualité</h3>
+<div id="sgRep"></div>
 </section>
 </div>
 
@@ -833,7 +862,8 @@ $('btnDemo').addEventListener('click', function () {
   addEventListener('hashchange', show); addEventListener('gp-acces', show); show();
 }
 </script>
-<script type="module" src="dt/dt-ui.js?v=3"></script>
+<script type="module" src="dt/dt-ui.js?v=4"></script>
+<script type="module" src="sig/sig-ui.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="gestion.js?v=3"></script>
 </body>

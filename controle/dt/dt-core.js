@@ -256,7 +256,7 @@ export function segIndex(M, layerSet, closeOpen) {
 // ---------------------------------------------------------------- graphe planaire et faces
 const EPS = 0.002;  // tolérance de croisement (m)
 const SNAP = 0.004; // fusion des sommets (m)
-function buildGraph(segs) {
+export function buildGraph(segs) {
   // 1. découpe aux intersections
   const n = segs.length, cuts = segs.map(() => [0, 1]);
   // grille locale pour les paires
@@ -369,6 +369,20 @@ function simplify(P) {
     }
   }
   return Q;
+}
+// Toutes les faces fermées d'un graphe (polygones bornés, sens trigonométrique)
+export function allFaces(g, minArea = 0.01) {
+  const seen = new Set(), out = [];
+  g.out.forEach((lst, a) => {
+    for (const e of lst) {
+      const key = a + '>' + e.to; if (seen.has(key)) continue;
+      const f = traceFace(g, a, e.to); if (!f) { seen.add(key); continue; }
+      f.hes.forEach(h => seen.add(h));
+      const P = f.ids.map(k => g.nodes[k]); const A = areaOf(P);
+      if (A > minArea) out.push({ poly: simplify(P.map(p => [p[0], p[1]])), ids: f.ids, area: A });
+    }
+  });
+  return out;
 }
 // Faces contenant chacun des points (même graphe) ; fusion si plusieurs
 export function findParcel(idx, points) {
