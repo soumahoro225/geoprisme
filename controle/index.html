@@ -591,6 +591,7 @@ body.is-admin .tech-only{display:none!important}
 <h2>SIG</h2>
 <div class="subtabs" role="tablist" aria-label="SIG">
 <button type="button" role="tab" data-sub="ecad" data-grp="sig" aria-selected="true">e-cadastre</button>
+<button type="button" role="tab" data-sub="adr" data-grp="sig" aria-selected="false">Adressage</button>
 <button type="button" role="tab" data-sub="conv" data-grp="sig" aria-selected="false">Conversion DWG → SIG</button>
 </div>
 </section>
@@ -614,6 +615,37 @@ body.is-admin .tech-only{display:none!important}
 <div class="ec-box ec-leg"><span><i style="background:rgba(31,122,77,.35);border-color:#1f7a4d"></i>Parcelle</span><span><i style="background:rgba(217,139,0,.4);border-color:#d98b00"></i>Plusieurs numéros</span><span><i style="background:rgba(179,38,30,.4);border-color:#b3261e"></i>Numéro absent ou en double</span><span><i style="background:transparent;border:2px solid #1f3266"></i>Îlot</span></div>
 </aside>
 </div>
+</section>
+</div>
+
+<div id="sub-adr" class="subpanel sig hide">
+<section class="card">
+<h2>Adressage d’un plan d’assemblage</h2>
+<p class="sub">Les rues sont déduites des façades des lots, nommées depuis votre liste, puis chaque lot reçoit son numéro (pairs d’un côté, impairs de l’autre). Tout se fait sur cet ordinateur.</p>
+<div class="grid2">
+<div><label class="drop" for="adFile" id="adDrop" style="display:block"><strong style="display:block;overflow-wrap:anywhere">1. Plan d’assemblage</strong><span class="muted" style="display:block;margin-top:4px">DWG ou DXF · ou glissez-le ici</span><input type="file" id="adFile" accept=".dwg,.dxf" class="hide"></label></div>
+<div><label class="drop" for="adNoms" id="adNomsDrop" style="display:block"><strong style="display:block">2. Noms des rues</strong><span class="muted" style="display:block;margin-top:4px">Excel (.xlsx), CSV ou TXT · un nom par ligne</span><input type="file" id="adNoms" accept=".xlsx,.csv,.txt" class="hide"></label></div>
+</div>
+<p id="adStatus" class="muted" style="margin:10px 0 0" role="status"></p>
+<div class="params" style="margin-top:6px">
+<div><label class="lbl" for="adMode">Numérotation</label><select id="adMode"><option value="sequentiel">Séquentielle (1, 3, 5… / 2, 4, 6…)</option><option value="metrique">Métrique (distance depuis le début de la rue)</option></select></div>
+<div><label class="lbl" for="adPairs">Numéros pairs</label><select id="adPairs"><option value="d">À droite dans le sens de la rue</option><option value="g">À gauche</option></select></div>
+<div><label class="lbl" for="adOrdre">Attribuer les noms</label><select id="adOrdre"><option value="long">Des rues les plus longues aux plus courtes</option><option value="nord">Du nord au sud</option><option value="ouest">De l’ouest à l’est</option></select></div>
+<div><label class="lbl" for="adPrefixe">Rues sans nom de la liste</label><input type="text" id="adPrefixe" value="Rue"></div>
+</div>
+<p class="muted" style="font-size:13px;margin:6px 0 0">Les rues commencent du côté le plus proche de l’origine (par défaut le centre du plan) : <button type="button" class="btn small sec" id="adOriBtn" style="display:inline-flex;min-height:30px;padding:4px 12px">Choisir l’origine sur la carte</button> <span id="adOriInfo"></span></p>
+<div class="row" style="margin-top:12px"><button class="btn" type="button" id="adRun" disabled>Adresser le plan</button></div>
+</section>
+<section class="card hide" id="adOut">
+<h2>Plan adressé</h2>
+<div id="adKpi" class="kpis"></div>
+<div class="row" id="adDl" style="margin-bottom:10px"></div>
+<div class="dt-cv"><canvas id="adCanvas" style="display:block;width:100%;height:560px;touch-action:none" aria-label="Plan adressé"></canvas><span id="adXY" class="dt-xy"></span></div>
+<p class="muted" style="font-size:13px;margin:6px 0 0">Cliquez sur une rue pour la retrouver dans le tableau. Numéros <span style="color:#1f4fd1;font-weight:700">pairs</span> et <span style="color:#c92a80;font-weight:700">impairs</span>.</p>
+<h3 class="dt-h">Rues <span class="muted" style="font-weight:400;font-size:13px">— renommez une rue en tapant ou en choisissant un nom de la liste ; « Sens » inverse la numérotation</span></h3>
+<input type="text" id="adFiltre" placeholder="Filtrer les rues" style="max-width:320px;margin-bottom:8px">
+<div class="tw" style="max-height:420px"><table id="adRues" class="dt-tab"></table></div>
+<datalist id="adListe"></datalist>
 </section>
 </div>
 
@@ -1059,6 +1091,7 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="topo/dwg-audit.js?v=1"></script>
 <script type="module" src="cl/cl-ui.js?v=3"></script>
 <script type="module" src="sig/ecad-ui.js?v=3"></script>
+<script type="module" src="sig/adr-ui.js?v=1"></script>
 <script>
 (function () {
   var def = { topo: 'audit', fon: 'dt', sig: 'ecad' };
