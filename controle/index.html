@@ -76,6 +76,8 @@ body:not(.comptoir) .comptoir-only{display:none!important}
 body.comptoir-seul .subtabs [data-grp=gest]:not([data-sub=loc]):not([data-sub=imp]),body.comptoir-seul #sub-aff,body.comptoir-seul .tabs a:not([data-tab=dossiers]){display:none!important}
 .lgn{width:100%;border-collapse:collapse}.lgn td,.lgn th{padding:6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.lgn input,.lgn select{padding:6px 8px;font-size:14px}
 .tot{font-size:18px;color:var(--navy);font-weight:800}
+body:not(.factu) .factu-only{display:none!important}
+.lgn td.r,.lgn th.r{text-align:right}.lgn .lDes{min-width:260px}
 .subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -188,6 +190,7 @@ body.is-admin .tech-only{display:none!important}
 <button type="button" role="tab" data-sub="plan" data-grp="gest" aria-selected="false">Planning</button>
 <button type="button" role="tab" data-sub="loc" data-grp="gest" aria-selected="false" class="comptoir-only">Location</button>
 <button type="button" role="tab" data-sub="imp" data-grp="gest" aria-selected="false" class="comptoir-only">Impressions</button>
+<button type="button" role="tab" data-sub="fac" data-grp="gest" aria-selected="false" class="factu-only">Facturation</button>
 <button type="button" role="tab" data-sub="act" data-grp="gest" aria-selected="false">Activité</button>
 <button type="button" role="tab" data-sub="docs" data-grp="gest" aria-selected="false">Documents</button>
 <button type="button" role="tab" data-sub="mat" data-grp="gest" aria-selected="false">Matériel</button>
@@ -288,6 +291,7 @@ body.is-admin .tech-only{display:none!important}
 <div style="flex:1 1 100%"><span class="lbl">Matériel à emporter</span><div id="ivMat" class="matpick"></div></div>
 <div style="align-self:flex-end"><button class="btn small" type="submit">Planifier</button></div>
 </form>
+<div class="factu-only"><div class="row" style="justify-content:space-between;margin:20px 0 8px"><h3 style="margin:0;font-size:16px;color:var(--navy)">Devis et factures</h3><button class="btn small sec" type="button" id="dtNewDev">+ Devis pour cette affaire</button></div><div class="tw" id="dtFac"></div></div>
 <h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Documents de l'affaire</h3>
 <div class="tw" id="dtDocs"><p class="muted" style="margin:0">Chargement…</p></div>
 <form id="gdForm" class="ivf">
@@ -391,6 +395,26 @@ body.is-admin .tech-only{display:none!important}
 </form>
 <h3 style="margin:18px 0 8px;font-size:16px;color:var(--navy)">Sorties prévues et passées</h3>
 <div class="tw" id="maUse"></div>
+</section>
+</div>
+
+<div id="sub-fac" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Facturation</h2><p class="sub">Devis, factures, encaissements et relances. Une facture reçoit son numéro à l’émission et ne peut plus être modifiée ensuite : une erreur se corrige par un avoir.</p></div>
+<div class="row"><button class="btn sec" type="button" id="faNewDev">+ Nouveau devis</button><button class="btn" type="button" id="faNewFac">+ Nouvelle facture</button></div>
+</div>
+<p class="msg hide" id="faIdent" style="margin:10px 0 0"></p>
+<div class="kpis" id="faKpi"></div>
+<div class="subtabs" role="tablist" aria-label="Facturation" id="faTabs">
+<button type="button" data-v="devis" aria-selected="true">Devis</button><button type="button" data-v="factures" aria-selected="false">Factures</button><button type="button" data-v="impayes" aria-selected="false">Impayés et relances</button><button type="button" data-v="paiements" aria-selected="false">Encaissements</button><button type="button" data-v="param" aria-selected="false" class="admin-only">Paramètres</button>
+</div>
+<div class="filters" id="faFilt"><div><label class="lbl" for="faQ">Rechercher</label><input type="text" id="faQ" placeholder="N°, client, objet…"></div><div><label class="lbl" for="faF">Statut</label><select id="faF"></select></div></div>
+<div class="tw" id="faList" style="margin-top:12px"></div>
+</section>
+<section class="card hide" id="faPanel">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="faTitle" style="margin:0"></h2><button class="btn small sec" type="button" id="faClose">Fermer</button></div>
+<div id="faBody" style="margin-top:12px"></div>
 </section>
 </div>
 
@@ -1404,13 +1428,14 @@ $('btnDemo').addEventListener('click', function () {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=10"></script>
+<script src="gestion.js?v=11"></script>
 <script type="module" src="gestion/planning.js?v=1"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
-<script type="module" src="gestion/securite.js?v=1"></script>
-<script type="module" src="gestion/location.js?v=1"></script>
-<script type="module" src="gestion/impression.js?v=1"></script>
+<script type="module" src="gestion/securite.js?v=2"></script>
+<script type="module" src="gestion/location.js?v=2"></script>
+<script type="module" src="gestion/impression.js?v=2"></script>
+<script type="module" src="gestion/facturation.js?v=1"></script>
 <script type="module" src="ged/ged-ui.js?v=1"></script>
 </body>
 </html>

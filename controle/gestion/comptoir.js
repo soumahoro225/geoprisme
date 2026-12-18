@@ -36,7 +36,7 @@ export async function clientOuCreer(prefix, creer) {
 }
 
 // Document imprimable (bon, ticket) dans une nouvelle fenêtre
-export function imprimer(titre, corps, petit) {
+export function imprimer(titre, corps, petit, entete) {
   const w = window.open('', '_blank');
   if (!w) { window.gpG.toast('Autorisez les fenêtres pour ce site afin d’imprimer.'); return; }
   w.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(titre) + '</title><style>'
@@ -44,7 +44,7 @@ export function imprimer(titre, corps, petit) {
     + 'h1{font-size:' + (petit ? '15px' : '20px') + ';color:#1f3266;margin:0}h2{font-size:14px;color:#1f3266;margin:16px 0 6px}.en{border-bottom:3px solid #c92a80;padding-bottom:8px;margin-bottom:12px}.en small{color:#5b6670;display:block}'
     + 'table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:4px 3px;text-align:left;vertical-align:top}th{background:#f3f5fa;font-size:11px;text-transform:uppercase}.r{text-align:right}.tot td{font-weight:800;font-size:14px;border-top:2px solid #1f3266}'
     + '.sig{display:flex;gap:30px;margin-top:26px}.sig div{flex:1;border-top:1px solid #999;padding-top:6px;min-height:70px}.cond{font-size:11px;white-space:pre-line;color:#333}.muted{color:#5b6670}</style></head><body>'
-    + '<div class="en"><h1>GéoPrisme Ingénierie</h1><small>Géomatique · Topographie · Bâtiment</small><small>Cocody, route d’Abatta, Abidjan · WhatsApp +225 07 79 02 05 40 · contact@geoprisme.com</small></div>'
+    + (entete != null ? entete : '<div class="en"><h1>GéoPrisme Ingénierie</h1><small>Géomatique · Topographie · Bâtiment</small><small>Cocody, route d’Abatta, Abidjan · WhatsApp +225 07 79 02 05 40 · contact@geoprisme.com</small></div>')
     + corps + '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
   w.document.close();
 }
