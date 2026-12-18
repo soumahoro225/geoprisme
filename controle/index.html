@@ -597,14 +597,16 @@ body.is-admin .tech-only{display:none!important}
 </div>
 <p id="tmErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>
 <div class="row"><button class="btn" type="submit" id="tmGo">Créer le compte</button></div>
-<p class="muted" style="font-size:13px">L’adresse e-mail sert d’identifiant ; elle doit être réelle pour pouvoir réinitialiser le mot de passe plus tard. Vous ne choisissez pas le mot de passe : le membre le crée lui-même grâce au lien.</p>
+<p class="muted" style="font-size:13px">L’adresse e-mail sert d’identifiant ; elle doit être réelle pour pouvoir réinitialiser le mot de passe plus tard. Vous ne choisissez pas le mot de passe : le membre reçoit automatiquement un e-mail pour créer le sien. Si l’e-mail ne part pas, un lien à transmettre vous-même s’affiche.</p>
 </form>
 <div id="tmRes" class="gd-acts hide" style="flex-direction:column;align-items:stretch">
 <strong id="tmResT"></strong>
+<div id="tmManuel" style="display:flex;flex-direction:column;gap:6px">
 <label class="lbl" for="tmLienV">Lien personnel pour choisir le mot de passe (à usage unique, valable peu de temps : envoyez-le tout de suite)</label><input type="text" id="tmLienV" readonly>
 <label class="lbl" for="tmMsg">Message à envoyer</label><textarea id="tmMsg" style="min-height:90px;font-family:inherit" readonly></textarea>
 <div class="row" style="gap:8px;align-items:flex-end"><button class="btn small" type="button" id="tmCopy">Copier le message</button><div><label class="lbl" for="tmTel">N° WhatsApp du membre</label><input type="text" id="tmTel" inputmode="tel" placeholder="07 00 00 00 00" style="max-width:180px"></div><button class="btn small sec" type="button" id="tmWa">Envoyer par WhatsApp</button><button class="btn small sec" type="button" id="tmMailto">Envoyer par e-mail</button></div>
 <p class="muted" style="font-size:13px;margin:0">Ce lien ouvre une session au nom du membre : ne le transmettez qu’à lui.</p>
+</div>
 </div>
 </section>
 </div>
@@ -1515,7 +1517,7 @@ $('btnDemo').addEventListener('click', function () {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=12"></script>
+<script src="gestion.js?v=13"></script>
 <script type="module" src="gestion/planning.js?v=1"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>

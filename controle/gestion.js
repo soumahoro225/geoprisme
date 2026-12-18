@@ -32,6 +32,7 @@
   function cliOf(d) { return d && d.client_id ? clients.filter(function (c) { return c.id === d.client_id; })[0] : null; }
 
   // ---------- sécurité : appareil, paramètres, inactivité ----------
+  var LIEN_MDP = /type=(invite|recovery)/.test(location.hash || '');
   var PARAM = { inactivite_min: 30, seuil_echecs: 5, duree_mdp_jours: 90, longueur_mdp: 10 }, mdpForce = false;
   function appareil() {
     var u = navigator.userAgent, b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navigateur';
@@ -88,7 +89,7 @@
       var em = $('gUser').value.trim(); if (!em) { gateMsg('Saisissez d\u2019abord votre e-mail, puis cliquez à nouveau.'); return; }
       sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function (r) { gateMsg(r.error ? 'Envoi impossible : ' + r.error.message : 'Si ce compte existe, un e-mail de réinitialisation vient d\u2019être envoyé.'); });
     });
-    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { mdpForce = true; openPwd(true); } });
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY' || (LIEN_MDP && ev === 'SIGNED_IN')) { LIEN_MDP = false; mdpForce = true; openPwd(true); } });
   }
   function enter(user, fresh) {
     sb.from('profils').select('*').eq('id', user.id).single().then(function (r) {
@@ -471,8 +472,14 @@
     if (me.role !== 'admin') return;
     $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Comptoir</th><th>Facturation</th><th>Lecture seule</th><th>Affaires en cours</th><th>Connexion</th></tr></thead><tbody>' + team.map(function (p) {
       var n = dossiers.filter(function (d) { return d.technicien_id === p.id && d.statut !== 'livre' && d.statut !== 'annule'; }).length;
-      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom" style="min-width:160px"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_comptoir"' + (p.acces_comptoir || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Location et impressions"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_facturation"' + (p.acces_facturation || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Devis et factures"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="lecture_seule"' + (p.lecture_seule ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Lecture seule"></td><td>' + n + '</td><td><button class="btn small sec" type="button" data-lien="' + esc(p.id) + '" title="Lien pour choisir ou réinitialiser le mot de passe">Lien de connexion</button></td></tr>';
+      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom" style="min-width:160px"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_comptoir"' + (p.acces_comptoir || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Location et impressions"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_facturation"' + (p.acces_facturation || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Devis et factures"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="lecture_seule"' + (p.lecture_seule ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Lecture seule"></td><td>' + n + '</td><td style="white-space:nowrap"><button class="btn small" type="button" data-env="' + esc(p.id) + '" title="Envoie au membre un e-mail pour choisir ou réinitialiser son mot de passe">Renvoyer l’e-mail</button> <button class="btn small sec" type="button" data-lien="' + esc(p.id) + '" title="Lien à transmettre vous-même (WhatsApp…)">Lien manuel</button></td></tr>';
     }).join('') + '</tbody></table>';
+    Array.prototype.forEach.call($('teamList').querySelectorAll('[data-env]'), function (b) {
+      b.addEventListener('click', function () {
+        var p = team.filter(function (x) { return x.id === b.dataset.env; })[0]; b.disabled = true;
+        equipeFn({ action: 'envoyer', id: b.dataset.env }).then(function (r) { b.disabled = false; if (r.erreur) { toast(r.erreur); return; } montrerLien(p ? p.nom : '', r.email, r.lien, false, r.envoye, r.raison); });
+      });
+    });
     Array.prototype.forEach.call($('teamList').querySelectorAll('[data-lien]'), function (b) {
       b.addEventListener('click', function () {
         var p = team.filter(function (x) { return x.id === b.dataset.lien; })[0]; b.disabled = true;
@@ -498,11 +505,16 @@
       return r.data || { erreur: 'Réponse vide.' };
     }, function (e) { return { erreur: e.message }; });
   }
-  function montrerLien(nom, email, lien, nouveau) {
-    var txt = 'Bonjour ' + (nom || '').split(' ')[0] + ', ' + (nouveau ? 'votre compte GéoPrisme est créé (identifiant : ' + email + '). ' : '') + 'ouvrez ce lien pour choisir votre mot de passe, puis connectez-vous sur geoprisme.com/controle : ' + lien;
+  function montrerLien(nom, email, lien, nouveau, envoye, raison) {
     $('tmRes').classList.remove('hide');
-    $('tmResT').textContent = (nouveau ? 'Compte créé pour ' : 'Lien de connexion pour ') + (nom || email) + ' (' + email + ')';
-    $('tmLienV').value = lien; $('tmMsg').value = txt;
+    if (envoye) {
+      $('tmResT').textContent = (nouveau ? 'Compte créé pour ' : 'E-mail renvoyé à ') + (nom || email) + ' : un e-mail lui a été envoyé à ' + email + ' pour choisir son mot de passe.';
+      $('tmManuel').classList.add('hide'); toast('E-mail envoyé à ' + email + '.');
+    } else {
+      var txt = 'Bonjour ' + (nom || '').split(' ')[0] + ', ' + (nouveau ? 'votre compte GéoPrisme est créé (identifiant : ' + email + '). ' : '') + 'ouvrez ce lien pour choisir votre mot de passe, puis connectez-vous sur geoprisme.com/controle : ' + lien;
+      $('tmResT').textContent = (envoye === false ? 'L’e-mail n’a pas pu partir' + (raison ? ' (' + raison + ')' : '') + ' : transmettez ce lien vous-même à ' : (nouveau ? 'Compte créé pour ' : 'Lien de connexion pour ')) + (nom || email) + ' (' + email + ')';
+      $('tmLienV').value = lien || ''; $('tmMsg').value = txt; $('tmManuel').classList.remove('hide');
+    }
     $('tmRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   function ajouterMembre(e) {
@@ -514,7 +526,7 @@
       $('tmGo').disabled = false; $('tmGo').textContent = 'Créer le compte';
       if (r.erreur) { $('tmErr').textContent = r.erreur; return; }
       $('tmForm').reset(); $('tmAD').checked = true; $('tmOM').checked = true;
-      montrerLien(v.nom, r.email, r.lien, true); toast('Compte créé.'); loadAll();
+      montrerLien(v.nom, r.email, r.lien, true, r.envoye, r.raison); if (!r.envoye) toast('Compte créé.'); loadAll();
     });
   }
   function suggestion() {
