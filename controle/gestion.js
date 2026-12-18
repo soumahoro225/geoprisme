@@ -9,8 +9,8 @@
   function dtfr(d) { if (!d) return ''; var x = new Date(d); return x.toLocaleDateString('fr-FR') + ' ' + x.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
 
   var PRESTA = { topographie: 'Topographie', foncier: 'Foncier', sig: 'SIG', photogrammetrie: 'Photogrammétrie', copropriete: 'Étude de copropriété', impression: 'Impression', autre: 'Autre' };
-  var STATUT = { preparation: 'Préparation', terrain: 'Terrain', traitement: 'Traitement', controle: 'Contrôle qualité', livre: 'Livré', annule: 'Annulé' };
-  var STATUT_CLS = { preparation: 'na', terrain: 'warn', traitement: 'warn', controle: 'warn', livre: 'ok', annule: 'ko' };
+  var STATUT = { demande: 'Demande', preparation: 'Projet · préparation', terrain: 'Terrain', traitement: 'Traitement', controle: 'Contrôle qualité', livre: 'Livré', annule: 'Annulé' };
+  var STATUT_CLS = { demande: 'na', preparation: 'na', terrain: 'warn', traitement: 'warn', controle: 'warn', livre: 'ok', annule: 'ko' };
   var MODELES = {
     topographie: ['Devis validé par le client', 'Plans existants et coordonnées des bornes connues récupérés', 'Système de coordonnées du chantier défini', 'GNSS prêt : batteries, base, mobile, carnet', 'Niveau, mire et trépieds vérifiés', 'Rendez-vous et accès au site confirmés avec le client', 'Fiche de terrain et codification préparées'],
     foncier: ['Devis validé par le client', 'Pièces foncières du client collectées (lettre d\u2019attribution, attestation, ACD…)', 'Copie de la pièce d\u2019identité du client', 'Plan de lotissement ou extrait cadastral récupéré', 'Coordonnées des bornes voisines récupérées', 'Géomètre-expert partenaire informé', 'Riverains convoqués si bornage contradictoire', 'GNSS prêt'],
@@ -21,7 +21,14 @@
     autre: ['Besoin du client précisé', 'Devis validé par le client']
   };
 
-  var sb = null, me = null, team = [], dossiers = [], cur = null, filt = { q: '', statut: '', tech: '' };
+  var CTYPE = { particulier: 'Particulier', entreprise: 'Entreprise', collectivite: 'Collectivité territoriale', administration: 'Administration', autre: 'Autre' };
+  var sb = null, me = null, team = [], dossiers = [], clients = [], interv = [], cur = null, filt = { q: '', statut: '', tech: '' };
+  function isAdmin() { return me && me.role === 'admin'; }
+  function ref(d) { return d.numero ? esc(d.numero) : 'Demande n° ' + d.id; }
+  function fcfa(n) { return n == null || n === '' ? '—' : Number(n).toLocaleString('fr-FR') + ' FCFA'; }
+  function hm(t) { return t ? String(t).slice(0, 5).replace(':', 'h') : ''; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function cliOf(d) { return d && d.client_id ? clients.filter(function (c) { return c.id === d.client_id; })[0] : null; }
 
   // ---------- login ----------
   function gateMsg(t) { $('gErr').textContent = t; }
@@ -60,16 +67,18 @@
       window.gpSB = sb; window.gpMe = me; dispatchEvent(new Event('gp-session'));
       if (sansDos && me.outils_metier === false) { document.querySelector('main').innerHTML = '<p class="msg" style="margin:40px auto;max-width:600px">Aucun accès n\u2019est encore ouvert pour ce compte. Contactez la direction.</p>'; return; }
       if (sansDos) return;
+      if (!isAdmin()) { var b = document.querySelector('.subtabs [data-sub=aff]'); if (b) b.click(); }
       loadAll();
     });
   }
 
   // ---------- data ----------
   function loadAll() {
-    Promise.all([sb.from('profils').select('*').order('nom'), sb.from('dossiers').select('*').order('id', { ascending: false })]).then(function (rs) {
-      team = rs[0].data || []; dossiers = rs[1].data || [];
-      if (rs[1].error) { $('dList').innerHTML = '<p class="msg">Lecture des dossiers impossible : ' + esc(rs[1].error.message) + '</p>'; return; }
-      renderFilters(); renderList(); renderTeam();
+    Promise.all([sb.from('profils').select('*').order('nom'), sb.from('dossiers').select('*').order('id', { ascending: false }), sb.from('clients').select('*').order('nom'), sb.from('interventions').select('*').order('jour').order('heure_debut')]).then(function (rs) {
+      team = rs[0].data || []; dossiers = rs[1].data || []; clients = rs[2].data || []; interv = rs[3].data || [];
+      if (rs[1].error) { $('dList').innerHTML = '<p class="msg">Lecture des affaires impossible : ' + esc(rs[1].error.message) + '</p>'; return; }
+      if (rs[2].error || rs[3].error) { toast('Base à mettre à jour : exécutez le script « gestion étape 1 » dans Supabase.'); }
+      renderFilters(); renderList(); renderIv(); renderTeam(); renderClients();
       if (cur) { var c = dossiers.filter(function (d) { return d.id === cur; })[0]; if (c) openDossier(c.id); }
     });
   }
@@ -89,14 +98,15 @@
       if (filt.statut === 'encours' && (d.statut === 'livre' || d.statut === 'annule')) return false;
       if (filt.statut && filt.statut !== 'encours' && d.statut !== filt.statut) return false;
       if (filt.tech && d.technicien_id !== filt.tech) return false;
-      if (q && (d.numero + ' ' + d.client_nom + ' ' + d.commune + ' ' + d.quartier + ' ' + d.objet).toLowerCase().indexOf(q) < 0) return false;
+      var c = cliOf(d);
+      if (q && [d.numero, 'demande n° ' + d.id, d.client_nom, c && c.numero, d.commune, d.quartier, d.objet, d.mots_cles, d.bc_numero, d.adresse_site].join(' ').toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     var counts = {}; dossiers.forEach(function (d) { counts[d.statut] = (counts[d.statut] || 0) + 1; });
-    $('dKpi').innerHTML = ['preparation', 'terrain', 'traitement', 'controle', 'livre'].map(function (s) { return '<div class="kpi"><strong>' + (counts[s] || 0) + '</strong><span>' + STATUT[s] + '</span></div>'; }).join('');
-    if (!rows.length) { $('dList').innerHTML = '<p class="muted" style="margin:8px 0">' + (dossiers.length ? 'Aucun dossier ne correspond aux filtres.' : (me.role === 'admin' ? 'Aucun dossier pour l\u2019instant. Créez le premier avec « Nouveau dossier ».' : 'Aucun dossier ne vous est attribué pour l\u2019instant.')) + '</p>'; return; }
-    $('dList').innerHTML = '<table class="stack"><thead><tr><th>N°</th><th>Prestation</th><th>Client</th><th>Lieu</th><th>Technicien</th><th>Date prévue</th><th>Statut</th></tr></thead><tbody>' + rows.map(function (d) {
-      return '<tr class="dRow" data-id="' + d.id + '" tabindex="0"><td><strong>' + esc(d.numero) + '</strong>' + (d.priorite === 'urgente' ? ' <span class="pill ko">Urgent</span>' : '') + '</td><td>' + esc(PRESTA[d.prestation] || d.prestation) + '<br><span class="muted">' + esc(d.objet) + '</span></td><td>' + esc(d.client_nom) + '</td><td>' + esc([d.commune, d.quartier].filter(Boolean).join(', ')) + '</td><td>' + esc(techName(d.technicien_id)) + '</td><td>' + dfr(d.date_prevue) + '</td><td><span class="pill ' + STATUT_CLS[d.statut] + '">' + STATUT[d.statut] + '</span></td></tr>';
+    $('dKpi').innerHTML = ['demande', 'preparation', 'terrain', 'traitement', 'controle', 'livre'].map(function (s) { return '<div class="kpi"><strong>' + (counts[s] || 0) + '</strong><span>' + STATUT[s] + '</span></div>'; }).join('');
+    if (!rows.length) { $('dList').innerHTML = '<p class="muted" style="margin:8px 0">' + (dossiers.length ? 'Aucune affaire ne correspond aux filtres.' : (me.role === 'admin' ? 'Aucune affaire pour l\u2019instant. Créez la première avec « Nouvelle affaire ».' : 'Aucune affaire ne vous est attribuée pour l\u2019instant.')) + '</p>'; return; }
+    $('dList').innerHTML = '<table class="stack"><thead><tr><th>Référence</th><th>Prestation</th><th>Client</th><th>Lieu</th><th>Responsable</th><th>Date prévue</th><th>Statut</th></tr></thead><tbody>' + rows.map(function (d) {
+      return '<tr class="dRow" data-id="' + d.id + '" tabindex="0"><td>' + (d.numero ? '<strong>' + esc(d.numero) + '</strong>' : '<span class="muted">' + ref(d) + '</span>') + (d.priorite === 'urgente' ? ' <span class="pill ko">Urgent</span>' : '') + '</td><td>' + esc(PRESTA[d.prestation] || d.prestation) + '<br><span class="muted">' + esc(d.objet) + '</span>' + '</td><td>' + esc(d.client_nom) + (cliOf(d) ? '<br><span class="muted">' + esc(cliOf(d).numero) + '</span>' : '') + '</td><td>' + esc([d.commune, d.quartier].filter(Boolean).join(', ')) + '</td><td>' + esc(techName(d.technicien_id)) + '</td><td>' + dfr(d.date_prevue) + '</td><td><span class="pill ' + STATUT_CLS[d.statut] + '">' + STATUT[d.statut] + '</span></td></tr>';
     }).join('') + '</tbody></table>';
     Array.prototype.forEach.call(document.querySelectorAll('.dRow'), function (tr) {
       tr.addEventListener('click', function () { openDossier(+tr.dataset.id); });
@@ -108,57 +118,103 @@
   function techOptions(sel) { return '<option value="">— Non attribué —</option>' + team.filter(function (p) { return p.actif !== false; }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.nom || p.id) + (p.role === 'admin' ? ' (admin)' : '') + '</option>'; }).join(''); }
   function openForm(d) {
     d = d || {};
-    $('fmTitle').textContent = d.id ? 'Modifier le dossier ' + d.numero : 'Nouveau dossier';
+    $('fmTitle').textContent = d.id ? 'Modifier l\u2019affaire ' + (d.numero || 'n° ' + d.id) : 'Nouvelle affaire';
     $('fmId').value = d.id || '';
+    var c = cliOf(d);
+    $('clientsDL').innerHTML = clients.map(function (x) { return '<option value="' + esc(x.nom + ' (' + x.numero + ')') + '">'; }).join('');
+    $('fmClientId').value = c ? c.id : '';
+    $('fmCType').value = c ? c.type : 'particulier'; $('fmCAdr').value = c ? c.adresse : '';
+    $('fmClientInfo').textContent = c ? 'Client existant ' + c.numero : '';
+    $('fmMots').value = d.mots_cles || ''; $('fmAdrSite').value = d.adresse_site || '';
+    $('fmBcNum').value = d.bc_numero || ''; $('fmBcDate').value = d.bc_date || ''; $('fmBcMt').value = d.bc_montant == null ? '' : d.bc_montant;
+    $('fmBcDate').disabled = !!d.numero;
+    $('fmBcInfo').textContent = d.numero ? 'Référence ' + d.numero + ' réservée, la date ne peut plus changer.' : 'La référence sera réservée à l\u2019enregistrement.';
     $('fmPresta').value = d.prestation || 'topographie'; $('fmPresta').disabled = !!d.id;
-    $('fmObjet').value = d.objet || ''; $('fmClient').value = d.client_nom || ''; $('fmTel').value = d.client_tel || ''; $('fmMail').value = d.client_email || '';
+    $('fmObjet').value = d.objet || ''; $('fmClient').value = c ? c.nom + ' (' + c.numero + ')' : (d.client_nom || ''); $('fmTel').value = d.client_tel || ''; $('fmMail').value = d.client_email || '';
     $('fmCommune').value = d.commune || ''; $('fmQuartier').value = d.quartier || ''; $('fmLoc').value = d.localisation || '';
     $('fmDate').value = d.date_prevue || ''; $('fmPrio').value = d.priorite || 'normale'; $('fmNotes').value = d.notes || '';
     $('fmTech').innerHTML = techOptions(d.technicien_id);
     $('fmErr').textContent = '';
     $('formPanel').classList.remove('hide'); $('detailPanel').classList.add('hide');
-    $('formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('fmObjet').focus();
+    $('formPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); (d.id ? $('fmObjet') : $('fmClient')).focus();
+  }
+  function pickClient() {
+    var t = $('fmClient').value.trim(), m = t.match(/\((CL-\d+)\)$/), c = null;
+    if (m) c = clients.filter(function (x) { return x.numero === m[1]; })[0];
+    if (!c && t) { var same = clients.filter(function (x) { return x.nom.toLowerCase() === t.toLowerCase(); }); if (same.length === 1) c = same[0]; }
+    return c || null;
+  }
+  function onClientInput() {
+    var c = pickClient();
+    $('fmClientId').value = c ? c.id : '';
+    $('fmClientInfo').textContent = c ? 'Client existant ' + c.numero : ($('fmClient').value.trim() ? 'Nouveau client : il sera créé à l\u2019enregistrement.' : '');
+    if (c) { $('fmCType').value = c.type; $('fmTel').value = c.telephone; $('fmMail').value = c.email; $('fmCAdr').value = c.adresse; if (!$('fmCommune').value) $('fmCommune').value = c.commune; }
+  }
+  function saveClient() {
+    var c = pickClient(), nom = $('fmClient').value.trim().replace(/\s*\(CL-\d+\)$/, '');
+    var v = { type: $('fmCType').value, telephone: $('fmTel').value.trim(), email: $('fmMail').value.trim(), adresse: $('fmCAdr').value.trim() };
+    if (c) {
+      if (c.type === v.type && c.telephone === v.telephone && c.email === v.email && c.adresse === v.adresse) return Promise.resolve({ data: c });
+      return sb.from('clients').update(v).eq('id', c.id).select().single();
+    }
+    v.nom = nom; v.commune = $('fmCommune').value.trim();
+    return sb.from('clients').insert(v).select().single();
   }
   function submitForm(e) {
     e.preventDefault();
     var id = $('fmId').value, oldD = id ? dossiers.filter(function (x) { return x.id === +id; })[0] : null;
-    var v = { objet: $('fmObjet').value.trim(), client_nom: $('fmClient').value.trim(), client_tel: $('fmTel').value.trim(), client_email: $('fmMail').value.trim(), commune: $('fmCommune').value.trim(), quartier: $('fmQuartier').value.trim(), localisation: $('fmLoc').value.trim(), date_prevue: $('fmDate').value || null, technicien_id: $('fmTech').value || null, priorite: $('fmPrio').value, notes: $('fmNotes').value.trim() };
-    if (!v.client_nom) { $('fmErr').textContent = 'Indiquez au moins le nom du client.'; return; }
-    var btn = $('fmSave'); btn.disabled = true;
-    if (!id) {
-      v.prestation = $('fmPresta').value;
-      sb.from('dossiers').insert(v).select().single().then(function (r) {
-        btn.disabled = false;
-        if (r.error) { $('fmErr').textContent = 'Enregistrement impossible : ' + r.error.message; return; }
-        var d = r.data, tasks = (MODELES[d.prestation] || MODELES.autre).map(function (l, i) { return { dossier_id: d.id, libelle: l, ordre: i }; });
-        sb.from('taches').insert(tasks).then(function () {
-          journal(d.id, 'Dossier créé' + (d.technicien_id ? ' et attribué à ' + techName(d.technicien_id) : '') + '.').then(function () {
-            $('formPanel').classList.add('hide'); cur = d.id; toast('Dossier ' + d.numero + ' créé.'); loadAll();
+    if (!$('fmClient').value.trim()) { $('fmErr').textContent = 'Indiquez le client.'; return; }
+    var mt = $('fmBcMt').value;
+    var v = { objet: $('fmObjet').value.trim(), client_tel: $('fmTel').value.trim(), client_email: $('fmMail').value.trim(), commune: $('fmCommune').value.trim(), quartier: $('fmQuartier').value.trim(), localisation: $('fmLoc').value.trim(), date_prevue: $('fmDate').value || null, technicien_id: $('fmTech').value || null, priorite: $('fmPrio').value, notes: $('fmNotes').value.trim(), mots_cles: $('fmMots').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).join(', '), adresse_site: $('fmAdrSite').value.trim(), bc_numero: $('fmBcNum').value.trim(), bc_montant: mt === '' ? null : +mt };
+    if (!oldD || !oldD.numero) v.bc_date = $('fmBcDate').value || null;
+    var btn = $('fmSave'); btn.disabled = true; $('fmErr').textContent = '';
+    saveClient().then(function (rc) {
+      if (rc.error) { btn.disabled = false; $('fmErr').textContent = 'Client non enregistré : ' + rc.error.message; return; }
+      var c = rc.data; v.client_id = c.id; v.client_nom = c.nom;
+      if (!id) {
+        v.prestation = $('fmPresta').value;
+        sb.from('dossiers').insert(v).select().single().then(function (r) {
+          btn.disabled = false;
+          if (r.error) { $('fmErr').textContent = 'Enregistrement impossible : ' + r.error.message; return; }
+          var d = r.data, tasks = (MODELES[d.prestation] || MODELES.autre).map(function (l, i) { return { dossier_id: d.id, libelle: l, ordre: i }; });
+          sb.from('taches').insert(tasks).then(function () {
+            var msg = (d.numero ? 'Affaire créée en projet, bon de commande ' + (d.bc_numero || '') + ' du ' + dfr(d.bc_date) + ' : référence ' + d.numero + ' réservée' : 'Demande enregistrée (en attente du bon de commande)') + ' pour le client ' + c.numero + '.';
+            if (d.technicien_id) msg += ' Responsable : ' + techName(d.technicien_id) + '.';
+            journal(d.id, msg).then(function () {
+              $('formPanel').classList.add('hide'); cur = d.id; toast(d.numero ? 'Affaire ' + d.numero + ' créée.' : 'Demande n° ' + d.id + ' créée.'); loadAll();
+            });
           });
         });
-      });
-    } else {
-      sb.from('dossiers').update(v).eq('id', +id).select().single().then(function (r) {
-        btn.disabled = false;
-        if (r.error) { $('fmErr').textContent = 'Enregistrement impossible : ' + r.error.message; return; }
-        var msg = 'Fiche du dossier modifiée.';
-        if (oldD && oldD.technicien_id !== v.technicien_id) msg = 'Dossier réattribué à ' + techName(v.technicien_id) + '.';
-        journal(+id, msg).then(function () { $('formPanel').classList.add('hide'); cur = +id; loadAll(); });
-      });
-    }
+      } else {
+        sb.from('dossiers').update(v).eq('id', +id).select().single().then(function (r) {
+          btn.disabled = false;
+          if (r.error) { $('fmErr').textContent = 'Enregistrement impossible : ' + r.error.message; return; }
+          var d = r.data, msgs = [];
+          if (oldD && !oldD.numero && d.numero) msgs.push('Bon de commande ' + (d.bc_numero || '') + ' du ' + dfr(d.bc_date) + ' enregistré : l\u2019affaire passe en projet, référence ' + d.numero + ' réservée.');
+          if (oldD && oldD.technicien_id !== v.technicien_id) msgs.push('Responsable : ' + techName(v.technicien_id) + '.');
+          if (!msgs.length) msgs.push('Fiche de l\u2019affaire modifiée.');
+          journal(+id, msgs.join(' ')).then(function () { $('formPanel').classList.add('hide'); cur = +id; if (d.numero && !(oldD && oldD.numero)) toast('Référence ' + d.numero + ' réservée.'); loadAll(); });
+        });
+      }
+    });
   }
 
   // ---------- detail ----------
   function openDossier(id) {
     var d = dossiers.filter(function (x) { return x.id === id; })[0]; if (!d) return;
     cur = id;
+    var sbt = document.querySelector('.subtabs [data-sub=aff]'); if (sbt && sbt.getAttribute('aria-selected') !== 'true') sbt.click();
     var admin = me.role === 'admin';
     var loc = d.localisation, locHtml = '—';
     if (loc) { locHtml = /^https:\/\//.test(loc) ? '<a href="' + esc(loc) + '" target="_blank" rel="noopener">Ouvrir la localisation</a>' : (/^-?\d+(\.\d+)?\s*[,; ]\s*-?\d+(\.\d+)?$/.test(loc) ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc.replace(/[; ]+/, ',')) + '" target="_blank" rel="noopener">' + esc(loc) + '</a>' : esc(loc)); }
-    $('dtTitle').textContent = d.numero + ' · ' + (PRESTA[d.prestation] || d.prestation);
-    $('dtInfo').innerHTML = [['Objet', esc(d.objet) || '—'], ['Client', esc(d.client_nom)], ['Téléphone', esc(d.client_tel) || '—'], ['E-mail', esc(d.client_email) || '—'], ['Lieu', esc([d.commune, d.quartier].filter(Boolean).join(', ')) || '—'], ['Localisation', locHtml], ['Ouvert le', dfr(d.date_ouverture)], ['Date prévue', dfr(d.date_prevue)], ['Technicien', esc(techName(d.technicien_id))], ['Priorité', d.priorite === 'urgente' ? '<span class="pill ko">Urgente</span>' : 'Normale'], ['Notes', esc(d.notes) || '—']].map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+    var c = cliOf(d);
+    $('dtTitle').textContent = (d.numero || 'Demande n° ' + d.id) + ' · ' + (PRESTA[d.prestation] || d.prestation);
+    $('dtInfo').innerHTML = [['Objet', esc(d.objet) || '—'], ['Client', esc(d.client_nom) + (c ? ' <span class="muted">· ' + esc(c.numero) + ' · ' + esc(CTYPE[c.type] || '') + '</span>' : '')], ['Adresse du client', c ? esc(c.adresse) || '—' : '—'], ['Téléphone', esc(d.client_tel) || '—'], ['E-mail', esc(d.client_email) || '—'], ['Bon de commande', d.bc_date ? esc(d.bc_numero || 's/n') + ' du ' + dfr(d.bc_date) + (d.bc_montant != null ? ' · ' + fcfa(d.bc_montant) : '') : '<span class="pill na">En attente</span>'], ['Mots-clés', esc(d.mots_cles) || '—'], ['Adresse du site', esc(d.adresse_site) || '—'], ['Lieu', esc([d.commune, d.quartier].filter(Boolean).join(', ')) || '—'], ['Localisation', locHtml], ['Ouvert le', dfr(d.date_ouverture)], ['Date prévue', dfr(d.date_prevue)], ['Responsable', esc(techName(d.technicien_id))], ['Priorité', d.priorite === 'urgente' ? '<span class="pill ko">Urgente</span>' : 'Normale'], ['Notes', esc(d.notes) || '—']].map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
     $('dtStatut').innerHTML = Object.keys(STATUT).map(function (s) { return '<option value="' + s + '"' + (s === d.statut ? ' selected' : '') + '>' + STATUT[s] + '</option>'; }).join('');
     $('dtEdit').classList.toggle('hide', !admin); $('dtDel').classList.toggle('hide', !admin);
+    $('dtStatut').disabled = !(admin || d.technicien_id === me.id) || d.statut === 'demande';
+    $('dtStatut').title = d.statut === 'demande' ? 'Saisissez le bon de commande (Modifier) pour passer l\u2019affaire en projet.' : '';
+    renderDtIv(d);
     $('detailPanel').classList.remove('hide'); $('formPanel').classList.add('hide');
     $('dtTasks').innerHTML = '<p class="muted">Chargement…</p>'; $('dtLog').innerHTML = '';
     Promise.all([sb.from('taches').select('*').eq('dossier_id', id).order('ordre'), sb.from('journal').select('*').eq('dossier_id', id).order('cree_le', { ascending: false })]).then(function (rs) {
@@ -189,7 +245,7 @@
   }
   function toControl() {
     var d = dossiers.filter(function (x) { return x.id === cur; })[0]; if (!d) return;
-    $('dDossier').value = d.numero; $('dClient').value = d.client_nom; $('dChantier').value = [d.commune, d.quartier].filter(Boolean).join(', ');
+    $('dDossier').value = d.numero || ''; $('dClient').value = d.client_nom; $('dChantier').value = [d.commune, d.quartier].filter(Boolean).join(', ');
     var t = team.filter(function (p) { return p.id === d.technicien_id; })[0]; if (t) $('dTech').value = t.initiales || t.nom || '';
     if (me) $('dCtrl').value = me.initiales || me.nom || '';
     location.hash = '#topographie';
@@ -199,21 +255,137 @@
   // ---------- delete (in-page dialog) ----------
   function askDelete() {
     var d = dossiers.filter(function (x) { return x.id === cur; })[0]; if (!d) return;
-    $('dlgText').textContent = 'Supprimer définitivement le dossier ' + d.numero + ' (' + d.client_nom + '), sa liste de préparation et son journal ? Cette action est irréversible. Pour garder une trace, préférez le statut « Annulé ».';
+    $('dlgText').textContent = 'Supprimer définitivement l\u2019affaire ' + (d.numero || 'n° ' + d.id) + ' (' + d.client_nom + '), sa liste de préparation, ses interventions et son journal ? Cette action est irréversible. Pour garder une trace, préférez le statut « Annulé ».';
     $('dlg').classList.remove('hide'); $('dlgNo').focus();
   }
   function doDelete() {
     sb.from('dossiers').delete().eq('id', cur).then(function (r) {
       $('dlg').classList.add('hide');
       if (r.error) { toast('Suppression refusée : ' + r.error.message); return; }
-      cur = null; $('detailPanel').classList.add('hide'); toast('Dossier supprimé.'); loadAll();
+      cur = null; $('detailPanel').classList.add('hide'); toast('Affaire supprimée.'); loadAll();
     });
+  }
+
+  // ---------- interventions ----------
+  function ivRow(i, withRef) {
+    var d = dossiers.filter(function (x) { return x.id === i.dossier_id; })[0];
+    var h = [hm(i.heure_debut), hm(i.heure_fin)].filter(Boolean).join(' – ');
+    var st = i.statut === 'realisee' ? '<span class="pill ok">Réalisée</span>' : i.statut === 'annulee' ? '<span class="pill ko">Annulée</span>' : '<span class="pill warn">Prévue</span>';
+    var act = '';
+    if (i.statut === 'prevue' && (i.agent_id === me.id || isAdmin())) act += '<button class="btn small sec" type="button" data-iv-done="' + i.id + '">Réalisée</button> ';
+    if (isAdmin() && !withRef) act += '<button class="btn small sec" type="button" data-iv-del="' + i.id + '" style="border-color:#b3261e;color:#b3261e">Retirer</button>';
+    return '<tr' + (withRef && d ? ' class="dRow" data-id="' + d.id + '" tabindex="0"' : '') + '><td><strong>' + dfr(i.jour) + '</strong><br><span class="muted">' + h + '</span></td>' + (withRef ? '<td>' + (d ? '<strong>' + ref(d) + '</strong><br><span class="muted">' + esc(d.client_nom) + '</span>' : '—') + '</td>' : '') + '<td>' + esc(techName(i.agent_id)) + '</td><td>' + (i.lieu === 'bureau' ? 'Bureau' : 'Terrain') + '<br><span class="muted">' + esc(i.adresse) + '</span></td><td>' + (esc(i.consignes) || '<span class="muted">—</span>') + (i.compte_rendu ? '<br><em>Compte rendu : ' + esc(i.compte_rendu) + '</em>' : '') + '</td><td>' + st + (act ? '<div class="row" style="margin-top:6px">' + act + '</div>' : '') + '</td></tr>';
+  }
+  function wireIv(box) {
+    Array.prototype.forEach.call(box.querySelectorAll('[data-iv-done]'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); doneIv(+b.dataset.ivDone, b); }); });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-iv-del]'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); delIv(+b.dataset.ivDel); }); });
+    Array.prototype.forEach.call(box.querySelectorAll('tr.dRow'), function (tr) { tr.addEventListener('click', function () { openDossier(+tr.dataset.id); }); });
+  }
+  function renderIv() {
+    var t = today(), mine = interv.filter(function (i) { return i.statut === 'prevue' && i.jour >= t && (isAdmin() || i.agent_id === me.id); });
+    $('ivTitle').textContent = isAdmin() ? 'Interventions à venir' : 'Mes interventions à venir';
+    $('ivCount').textContent = mine.length ? mine.length + ' prévue' + (mine.length > 1 ? 's' : '') : '';
+    $('ivList').innerHTML = mine.length ? '<table class="stack"><thead><tr><th>Date</th><th>Affaire</th><th>Agent</th><th>Lieu</th><th>Consignes</th><th></th></tr></thead><tbody>' + mine.slice(0, 30).map(function (i) { return ivRow(i, true); }).join('') + '</tbody></table>' : '<p class="muted" style="margin:0">Aucune intervention prévue.</p>';
+    wireIv($('ivList'));
+  }
+  function renderDtIv(d) {
+    var rows = interv.filter(function (i) { return i.dossier_id === d.id; });
+    $('dtIv').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>Date</th><th>Agent</th><th>Lieu</th><th>Consignes</th><th></th></tr></thead><tbody>' + rows.map(function (i) { return ivRow(i, false); }).join('') + '</tbody></table>' : '<p class="muted" style="margin:0">Aucune intervention planifiée.</p>';
+    wireIv($('dtIv'));
+    if (isAdmin()) {
+      $('ivAgent').innerHTML = '<option value="">— Choisir —</option>' + team.filter(function (p) { return p.actif !== false; }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === d.technicien_id ? ' selected' : '') + '>' + esc(p.nom || p.id) + '</option>'; }).join('');
+      $('ivJour').value = d.date_prevue && d.date_prevue >= today() ? d.date_prevue : today();
+      $('ivAdr').value = d.adresse_site || [d.quartier, d.commune].filter(Boolean).join(', ');
+    }
+  }
+  function addIv(e) {
+    e.preventDefault();
+    var d = dossiers.filter(function (x) { return x.id === cur; })[0]; if (!d) return;
+    var v = { dossier_id: d.id, agent_id: $('ivAgent').value || null, jour: $('ivJour').value, heure_debut: $('ivDeb').value || null, heure_fin: $('ivFin').value || null, lieu: $('ivLieu').value, adresse: $('ivAdr').value.trim(), consignes: $('ivCons').value.trim() };
+    if (!v.agent_id || !v.jour) { toast('Choisissez l\u2019agent et la date.'); return; }
+    sb.from('interventions').insert(v).then(function (r) {
+      if (r.error) { toast('Intervention refusée : ' + r.error.message); return; }
+      $('ivCons').value = '';
+      journal(d.id, 'Intervention planifiée le ' + dfr(v.jour) + (v.heure_debut ? ' à ' + hm(v.heure_debut) : '') + ' pour ' + techName(v.agent_id) + ' (' + (v.lieu === 'bureau' ? 'bureau' : 'terrain') + (v.adresse ? ', ' + v.adresse : '') + ').').then(function () { toast('Intervention planifiée.'); loadAll(); });
+    });
+  }
+  function doneIv(id, btn) {
+    var i = interv.filter(function (x) { return x.id === id; })[0]; if (!i) return;
+    var cell = btn.parentNode;
+    cell.innerHTML = '<input type="text" placeholder="Compte rendu (facultatif)" aria-label="Compte rendu" style="flex:1 1 160px"><button class="btn small" type="button">Valider</button>';
+    var inp = cell.querySelector('input'); inp.focus();
+    inp.addEventListener('click', function (e) { e.stopPropagation(); });
+    inp.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    cell.querySelector('button').addEventListener('click', function (e) {
+      e.stopPropagation();
+      var cr = inp.value.trim();
+      sb.from('interventions').update({ statut: 'realisee', compte_rendu: cr }).eq('id', id).then(function (r) {
+        if (r.error) { toast('Modification refusée.'); return; }
+        journal(i.dossier_id, 'Intervention du ' + dfr(i.jour) + ' réalisée par ' + techName(i.agent_id) + (cr ? ' : ' + cr : '.')).then(loadAll);
+      });
+    });
+  }
+  function delIv(id) {
+    var i = interv.filter(function (x) { return x.id === id; })[0]; if (!i) return;
+    sb.from('interventions').delete().eq('id', id).then(function (r) {
+      if (r.error) { toast('Suppression refusée.'); return; }
+      journal(i.dossier_id, 'Intervention du ' + dfr(i.jour) + ' (' + techName(i.agent_id) + ') retirée.').then(loadAll);
+    });
+  }
+
+  // ---------- clients ----------
+  var clCur = null, clFilt = { q: '', t: '' };
+  function renderClients() {
+    if (!isAdmin()) return;
+    var q = clFilt.q.toLowerCase();
+    var rows = clients.filter(function (c) {
+      if (clFilt.t && c.type !== clFilt.t) return false;
+      return !q || [c.numero, c.nom, c.contact, c.telephone, c.email, c.commune, c.adresse].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    $('clList').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>N°</th><th>Client</th><th>Type</th><th>Téléphone</th><th>Commune</th><th>Affaires</th></tr></thead><tbody>' + rows.map(function (c) {
+      var n = dossiers.filter(function (d) { return d.client_id === c.id; }).length;
+      return '<tr class="clRow" data-c="' + c.id + '" tabindex="0"><td><strong>' + esc(c.numero) + '</strong></td><td>' + esc(c.nom) + (c.contact ? '<br><span class="muted">' + esc(c.contact) + '</span>' : '') + '</td><td>' + esc(CTYPE[c.type] || c.type) + '</td><td>' + esc(c.telephone) + '</td><td>' + esc(c.commune) + '</td><td>' + n + '</td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="muted">' + (clients.length ? 'Aucun client ne correspond.' : 'Aucun client pour l\u2019instant.') + '</p>';
+    Array.prototype.forEach.call($('clList').querySelectorAll('.clRow'), function (tr) {
+      tr.addEventListener('click', function () { openClient(+tr.dataset.c); });
+      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') openClient(+tr.dataset.c); });
+    });
+    if (clCur) openClient(clCur, true);
+  }
+  function openClient(id, quiet) {
+    var c = id ? clients.filter(function (x) { return x.id === id; })[0] : null; clCur = c ? c.id : null;
+    $('clTitle').textContent = c ? c.numero + ' · ' + c.nom : 'Nouveau client';
+    $('clId').value = c ? c.id : '';
+    $('clNom').value = c ? c.nom : ''; $('clType').value = c ? c.type : 'particulier'; $('clContact').value = c ? c.contact : '';
+    $('clTel').value = c ? c.telephone : ''; $('clMail').value = c ? c.email : ''; $('clAdr').value = c ? c.adresse : ''; $('clCom').value = c ? c.commune : ''; $('clNotes').value = c ? c.notes : '';
+    $('clErr').textContent = '';
+    var aff = c ? dossiers.filter(function (d) { return d.client_id === c.id; }) : [];
+    $('clDel').classList.toggle('hide', !c || aff.length > 0);
+    $('clAff').innerHTML = !c ? '<p class="muted">Enregistrez le client pour lui rattacher des affaires.</p>' : aff.length ? '<table class="stack"><thead><tr><th>Référence</th><th>Prestation</th><th>Objet</th><th>Statut</th></tr></thead><tbody>' + aff.map(function (d) { return '<tr class="dRow" data-id="' + d.id + '" tabindex="0"><td><strong>' + ref(d) + '</strong></td><td>' + esc(PRESTA[d.prestation] || d.prestation) + '</td><td>' + esc(d.objet) + '</td><td><span class="pill ' + STATUT_CLS[d.statut] + '">' + STATUT[d.statut] + '</span></td></tr>'; }).join('') + '</tbody></table>' : '<p class="muted">Aucune affaire pour ce client.</p>';
+    Array.prototype.forEach.call($('clAff').querySelectorAll('.dRow'), function (tr) { tr.addEventListener('click', function () { openDossier(+tr.dataset.id); }); });
+    $('clPanel').classList.remove('hide');
+    if (!quiet) { $('clPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('clNom').focus(); }
+  }
+  function saveClientForm(e) {
+    e.preventDefault();
+    var id = $('clId').value, v = { nom: $('clNom').value.trim(), type: $('clType').value, contact: $('clContact').value.trim(), telephone: $('clTel').value.trim(), email: $('clMail').value.trim(), adresse: $('clAdr').value.trim(), commune: $('clCom').value.trim(), notes: $('clNotes').value.trim() };
+    if (!v.nom) { $('clErr').textContent = 'Indiquez le nom du client.'; return; }
+    (id ? sb.from('clients').update(v).eq('id', +id).select().single() : sb.from('clients').insert(v).select().single()).then(function (r) {
+      if (r.error) { $('clErr').textContent = 'Enregistrement impossible : ' + r.error.message; return; }
+      clCur = r.data.id; toast(id ? 'Client modifié.' : 'Client ' + r.data.numero + ' créé.');
+      var linked = id ? dossiers.filter(function (d) { return d.client_id === +id && d.client_nom !== v.nom; }) : [];
+      Promise.all(linked.map(function (d) { return sb.from('dossiers').update({ client_nom: v.nom }).eq('id', d.id); })).then(loadAll);
+    });
+  }
+  function delClient() {
+    var c = clients.filter(function (x) { return x.id === clCur; })[0]; if (!c) return;
+    sb.from('clients').delete().eq('id', c.id).then(function (r) { if (r.error) { toast('Suppression refusée.'); return; } clCur = null; $('clPanel').classList.add('hide'); toast('Client supprimé.'); loadAll(); });
   }
 
   // ---------- team ----------
   function renderTeam() {
-    var box = $('teamCard'); box.classList.toggle('hide', me.role !== 'admin'); if (me.role !== 'admin') return;
-    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Dossiers en cours</th></tr></thead><tbody>' + team.map(function (p) {
+    if (me.role !== 'admin') return;
+    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
       var n = dossiers.filter(function (d) { return d.technicien_id === p.id && d.statut !== 'livre' && d.statut !== 'annule'; }).length;
       return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td>' + n + '</td></tr>';
     }).join('') + '</tbody></table>';
@@ -252,6 +424,14 @@
   $('fStatut').addEventListener('change', function (e) { filt.statut = e.target.value; renderList(); });
   $('fTech').addEventListener('change', function (e) { filt.tech = e.target.value; renderList(); });
   $('btnRefresh').addEventListener('click', loadAll);
+  $('fmClient').addEventListener('input', onClientInput);
+  $('ivForm').addEventListener('submit', addIv);
+  $('clNew').addEventListener('click', function () { openClient(null); });
+  $('clForm').addEventListener('submit', saveClientForm);
+  $('clCancel').addEventListener('click', function () { clCur = null; $('clPanel').classList.add('hide'); });
+  $('clDel').addEventListener('click', delClient);
+  $('clQ').addEventListener('input', function (e) { clFilt.q = e.target.value; renderClients(); });
+  $('clT').addEventListener('change', function (e) { clFilt.t = e.target.value; renderClients(); });
   $('btnPwd').addEventListener('click', function () { openPwd(false); });
   $('pwdForm').addEventListener('submit', savePwd);
   $('pwdCancel').addEventListener('click', function () { $('pwdDlg').classList.add('hide'); });

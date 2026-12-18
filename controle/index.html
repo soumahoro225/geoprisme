@@ -58,6 +58,9 @@ th{background:#f3f5fa;color:#34404b;font-weight:700;font-size:12.5px;text-transf
 .tabs a[aria-selected=true]{color:#fff;border-bottom-color:var(--rose)}
 .tab-panel{display:flex;flex-direction:column;gap:20px}
 body.dossiers-seul .tabs a:not([data-tab=dossiers]),body.dossiers-seul #dtCtl,body.sans-dossiers .tabs a[data-tab=dossiers]{display:none}
+.fmh{margin:18px 0 6px;font-size:15px;color:var(--rose);text-transform:uppercase;letter-spacing:.04em}
+.ivf{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;padding:12px;background:#f3f5fa;border-radius:12px}.ivf>div{flex:1 1 130px}
+body:not(.is-admin) #ivForm{display:none}
 .subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -151,7 +154,7 @@ body.is-admin .tech-only{display:none!important}
 </div>
 <nav class="tabs noprint" aria-label="Métiers">
 <div class="tabs-in" role="tablist">
-<a href="#dossiers" role="tab" data-tab="dossiers">Dossiers</a>
+<a href="#dossiers" role="tab" data-tab="dossiers">Gestion</a>
 <a href="#topographie" role="tab" data-tab="topographie">Topographie</a>
 <a href="#foncier" role="tab" data-tab="foncier">Foncier</a>
 <a href="#sig" role="tab" data-tab="sig">SIG</a>
@@ -163,37 +166,68 @@ body.is-admin .tech-only{display:none!important}
 
 <main>
 <div class="tab-panel hide" id="panel-dossiers">
+<section class="card noprint">
+<h2>Gestion du cabinet</h2>
+<div class="subtabs" role="tablist" aria-label="Gestion">
+<button type="button" role="tab" data-sub="aff" data-grp="gest" aria-selected="true">Affaires</button>
+<button type="button" role="tab" data-sub="cli" data-grp="gest" aria-selected="false" class="admin-only">Clients</button>
+<button type="button" role="tab" data-sub="equipe" data-grp="gest" aria-selected="false" class="admin-only">Équipe</button>
+</div>
+</section>
+
+<div id="sub-aff" class="subpanel gest">
+<section class="card" id="ivCard">
+<div class="row" style="justify-content:space-between"><h2 style="font-size:18px;margin:0" id="ivTitle">Interventions à venir</h2><span class="muted" id="ivCount"></span></div>
+<div class="tw" id="ivList" style="margin-top:10px"><p class="muted">Chargement…</p></div>
+</section>
 <section class="card">
 <div class="row" style="justify-content:space-between;align-items:flex-start">
-<div><h2>Dossiers</h2><p class="sub admin-only">Créez un dossier, son numéro est attribué automatiquement. Attribuez-le à un technicien et suivez-le jusqu'à la livraison.</p><p class="sub tech-only">Vos dossiers attribués. Faites-les avancer et cochez la préparation.</p></div>
-<div class="row"><button class="btn small sec" type="button" id="btnRefresh">Actualiser</button><button class="btn admin-only" type="button" id="btnNew">+ Nouveau dossier</button></div>
+<div><h2>Affaires</h2><p class="sub admin-only">Une affaire reste à l'état « Demande » jusqu'au bon de commande. Dès que la date du bon de commande est saisie, elle passe en « Projet » et reçoit sa référence réservée (001/12/2026/GP).</p><p class="sub tech-only">Les affaires dont vous êtes responsable ou sur lesquelles vous intervenez.</p></div>
+<div class="row"><button class="btn small sec" type="button" id="btnRefresh">Actualiser</button><button class="btn admin-only" type="button" id="btnNew">+ Nouvelle affaire</button></div>
 </div>
 <div class="kpis" id="dKpi"></div>
 <div class="filters">
-<div><label class="lbl" for="fQ">Rechercher</label><input type="text" id="fQ" placeholder="N°, client, commune…"></div>
-<div><label class="lbl" for="fStatut">Statut</label><select id="fStatut"><option value="">Tous</option><option value="encours">En cours (hors livrés et annulés)</option><option value="preparation">Préparation</option><option value="terrain">Terrain</option><option value="traitement">Traitement</option><option value="controle">Contrôle qualité</option><option value="livre">Livré</option><option value="annule">Annulé</option></select></div>
-<div id="fTechWrap"><label class="lbl" for="fTech">Technicien</label><select id="fTech"></select></div>
+<div><label class="lbl" for="fQ">Rechercher</label><input type="text" id="fQ" placeholder="Référence, client, mot-clé, bon de commande…"></div>
+<div><label class="lbl" for="fStatut">Statut</label><select id="fStatut"><option value="">Tous</option><option value="encours">En cours (hors livrés et annulés)</option><option value="demande">Demande (sans bon de commande)</option><option value="preparation">Projet · préparation</option><option value="terrain">Terrain</option><option value="traitement">Traitement</option><option value="controle">Contrôle qualité</option><option value="livre">Livré</option><option value="annule">Annulé</option></select></div>
+<div id="fTechWrap"><label class="lbl" for="fTech">Responsable</label><select id="fTech"></select></div>
 </div>
 <div class="tw" id="dList" style="margin-top:12px"><p class="muted">Chargement…</p></div>
 </section>
 
 <section class="card hide" id="formPanel">
-<h2 id="fmTitle">Nouveau dossier</h2>
-<p class="sub">Le numéro (GP-année-001…) est attribué à l'enregistrement, avec la liste de préparation adaptée à la prestation.</p>
+<h2 id="fmTitle">Nouvelle affaire</h2>
+<p class="sub">Sans bon de commande, l'affaire est enregistrée comme « Demande ». La référence est réservée dès que la date du bon de commande est saisie, et ne change plus ensuite.</p>
 <form id="dForm">
-<input type="hidden" id="fmId">
+<input type="hidden" id="fmId"><input type="hidden" id="fmClientId">
+<h3 class="fmh">Client</h3>
+<div class="params">
+<div><label class="lbl" for="fmClient">Client * (choisir ou saisir un nouveau)</label><input type="text" id="fmClient" list="clientsDL" autocomplete="off" required><datalist id="clientsDL"></datalist><span class="muted" id="fmClientInfo" style="font-size:13px"></span></div>
+<div><label class="lbl" for="fmCType">Type de client</label><select id="fmCType"><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option><option value="collectivite">Collectivité territoriale</option><option value="administration">Administration</option><option value="autre">Autre</option></select></div>
+<div><label class="lbl" for="fmTel">Téléphone</label><input type="text" id="fmTel" inputmode="tel"></div>
+<div><label class="lbl" for="fmMail">E-mail</label><input type="text" id="fmMail" inputmode="email"></div>
+<div><label class="lbl" for="fmCAdr">Adresse du client</label><input type="text" id="fmCAdr" placeholder="Cocody, Riviera 3, BP…"></div>
+</div>
+<h3 class="fmh">Affaire</h3>
 <div class="params">
 <div><label class="lbl" for="fmPresta">Prestation</label><select id="fmPresta"><option value="topographie">Topographie</option><option value="foncier">Foncier</option><option value="sig">SIG</option><option value="photogrammetrie">Photogrammétrie</option><option value="copropriete">Étude de copropriété</option><option value="impression">Impression</option><option value="autre">Autre</option></select></div>
 <div><label class="lbl" for="fmObjet">Objet</label><input type="text" id="fmObjet" placeholder="Levé topographique lot 12"></div>
-<div><label class="lbl" for="fmClient">Client *</label><input type="text" id="fmClient" required></div>
-<div><label class="lbl" for="fmTel">Téléphone du client</label><input type="text" id="fmTel" inputmode="tel"></div>
-<div><label class="lbl" for="fmMail">E-mail du client</label><input type="text" id="fmMail" inputmode="email"></div>
+<div><label class="lbl" for="fmMots">Mots-clés (séparés par des virgules)</label><input type="text" id="fmMots" placeholder="bornage, ACD, Bingerville"></div>
+<div><label class="lbl" for="fmTech">Responsable de l'affaire</label><select id="fmTech"></select></div>
+<div><label class="lbl" for="fmDate">Date prévue d'intervention</label><input type="date" id="fmDate"></div>
+<div><label class="lbl" for="fmPrio">Priorité</label><select id="fmPrio"><option value="normale">Normale</option><option value="urgente">Urgente</option></select></div>
+</div>
+<h3 class="fmh">Bon de commande</h3>
+<div class="params">
+<div><label class="lbl" for="fmBcNum">N° du bon de commande</label><input type="text" id="fmBcNum"></div>
+<div><label class="lbl" for="fmBcDate">Date du bon de commande</label><input type="date" id="fmBcDate"><span class="muted" id="fmBcInfo" style="font-size:13px"></span></div>
+<div><label class="lbl" for="fmBcMt">Montant (FCFA)</label><input type="number" id="fmBcMt" min="0" step="1"></div>
+</div>
+<h3 class="fmh">Site des travaux</h3>
+<div class="params">
+<div><label class="lbl" for="fmAdrSite">Adresse du site</label><input type="text" id="fmAdrSite" placeholder="Lot 12, îlot 4, lotissement…"></div>
 <div><label class="lbl" for="fmCommune">Commune</label><input type="text" id="fmCommune" placeholder="Bingerville"></div>
 <div><label class="lbl" for="fmQuartier">Quartier</label><input type="text" id="fmQuartier"></div>
 <div><label class="lbl" for="fmLoc">Localisation (lien Google Maps ou lat, long)</label><input type="text" id="fmLoc" placeholder="5.3481, -3.9235"></div>
-<div><label class="lbl" for="fmDate">Date prévue d'intervention</label><input type="date" id="fmDate"></div>
-<div><label class="lbl" for="fmTech">Technicien attribué</label><select id="fmTech"></select></div>
-<div><label class="lbl" for="fmPrio">Priorité</label><select id="fmPrio"><option value="normale">Normale</option><option value="urgente">Urgente</option></select></div>
 </div>
 <label class="lbl" for="fmNotes">Notes</label><textarea id="fmNotes" style="min-height:70px;font-family:inherit"></textarea>
 <p id="fmErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>
@@ -209,7 +243,7 @@ body.is-admin .tech-only{display:none!important}
 <div class="grid2" style="margin-top:12px">
 <div>
 <dl class="kv" id="dtInfo"></dl>
-<label class="lbl" for="dtStatut" style="margin-top:16px">Statut du dossier</label>
+<label class="lbl" for="dtStatut" style="margin-top:16px">Statut de l'affaire</label>
 <select id="dtStatut" style="max-width:280px"></select>
 </div>
 <div>
@@ -217,16 +251,64 @@ body.is-admin .tech-only{display:none!important}
 <div id="dtTasks" style="margin-top:8px"></div>
 </div>
 </div>
-<h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Journal du dossier</h3>
+<h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Interventions</h3>
+<div class="tw" id="dtIv"></div>
+<form id="ivForm" class="admin-only ivf">
+<div><label class="lbl" for="ivAgent">Agent</label><select id="ivAgent" required></select></div>
+<div><label class="lbl" for="ivJour">Date</label><input type="date" id="ivJour" required></div>
+<div><label class="lbl" for="ivDeb">Début</label><input type="time" id="ivDeb" value="08:00"></div>
+<div><label class="lbl" for="ivFin">Fin</label><input type="time" id="ivFin"></div>
+<div><label class="lbl" for="ivLieu">Lieu</label><select id="ivLieu"><option value="terrain">Terrain</option><option value="bureau">Bureau</option></select></div>
+<div style="flex:2 1 220px"><label class="lbl" for="ivAdr">Adresse</label><input type="text" id="ivAdr"></div>
+<div style="flex:2 1 220px"><label class="lbl" for="ivCons">Consignes</label><input type="text" id="ivCons" placeholder="Matériel, contact sur place…"></div>
+<div style="align-self:flex-end"><button class="btn small" type="submit">Planifier</button></div>
+</form>
+<h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Journal de l'affaire</h3>
 <form id="dtNoteForm" class="row"><input type="text" id="dtNote" placeholder="Ajouter une note (visite, échange avec le client…)" aria-label="Nouvelle note" style="flex:1 1 260px"><button class="btn small" type="submit">Ajouter</button></form>
 <ul id="dtLog" class="log"></ul>
 </section>
+</div>
 
-<section class="card hide" id="teamCard">
+<div id="sub-cli" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Clients</h2><p class="sub">Chaque client reçoit un numéro (CL-0001…) repris sur ses affaires. Les clients se créent aussi directement depuis une nouvelle affaire.</p></div>
+<button class="btn" type="button" id="clNew">+ Nouveau client</button>
+</div>
+<div class="filters"><div><label class="lbl" for="clQ">Rechercher</label><input type="text" id="clQ" placeholder="Nom, numéro, téléphone, commune…"></div><div><label class="lbl" for="clT">Type</label><select id="clT"><option value="">Tous</option><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option><option value="collectivite">Collectivité territoriale</option><option value="administration">Administration</option><option value="autre">Autre</option></select></div></div>
+<div class="tw" id="clList" style="margin-top:12px"></div>
+</section>
+<section class="card hide" id="clPanel">
+<h2 id="clTitle">Nouveau client</h2>
+<form id="clForm">
+<input type="hidden" id="clId">
+<div class="params">
+<div><label class="lbl" for="clNom">Nom ou raison sociale *</label><input type="text" id="clNom" required></div>
+<div><label class="lbl" for="clType">Type</label><select id="clType"><option value="particulier">Particulier</option><option value="entreprise">Entreprise</option><option value="collectivite">Collectivité territoriale</option><option value="administration">Administration</option><option value="autre">Autre</option></select></div>
+<div><label class="lbl" for="clContact">Personne à contacter</label><input type="text" id="clContact"></div>
+<div><label class="lbl" for="clTel">Téléphone</label><input type="text" id="clTel" inputmode="tel"></div>
+<div><label class="lbl" for="clMail">E-mail</label><input type="text" id="clMail" inputmode="email"></div>
+<div><label class="lbl" for="clAdr">Adresse</label><input type="text" id="clAdr"></div>
+<div><label class="lbl" for="clCom">Commune</label><input type="text" id="clCom"></div>
+</div>
+<label class="lbl" for="clNotes">Notes</label><textarea id="clNotes" style="min-height:60px;font-family:inherit"></textarea>
+<p id="clErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>
+<div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" id="clCancel">Fermer</button><button class="btn sec hide" type="button" id="clDel" style="border-color:#b3261e;color:#b3261e">Supprimer</button></div>
+</form>
+<h3 style="margin:18px 0 8px;font-size:16px;color:var(--navy)">Affaires du client</h3>
+<div class="tw" id="clAff"></div>
+</section>
+</div>
+
+<div id="sub-equipe" class="subpanel gest hide">
+<section class="card" id="teamCard">
 <h2>Équipe</h2>
 <p class="sub">Les comptes se créent dans Supabase (Authentication › Users). Ici, vous réglez le nom, les initiales, le rôle et l'activation de chacun.</p>
 <div class="tw" id="teamList"></div>
 </section>
+</div>
+
+
 </div>
 
 <div id="dlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="modal-in"><h3 id="dlgT" style="margin:0 0 8px;color:var(--ko)">Supprimer le dossier ?</h3><p id="dlgText"></p><div class="row"><button class="btn" type="button" id="dlgYes" style="background:#b3261e">Supprimer définitivement</button><button class="btn sec" type="button" id="dlgNo">Annuler</button></div></div></div>
@@ -1095,7 +1177,7 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="sig/adr-ui.js?v=2"></script>
 <script>
 (function () {
-  var def = { topo: 'audit', fon: 'dt', sig: 'ecad' };
+  var def = { gest: 'aff', topo: 'audit', fon: 'dt', sig: 'ecad' };
   function show(g, k) {
     document.querySelectorAll('.subtabs button[data-grp="' + g + '"]').forEach(function (x) { x.setAttribute('aria-selected', x.dataset.sub === k ? 'true' : 'false'); });
     document.querySelectorAll('.subpanel.' + g).forEach(function (p) { p.classList.toggle('hide', p.id !== 'sub-' + k); });
@@ -1107,6 +1189,6 @@ $('btnDemo').addEventListener('click', function () {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=5"></script>
+<script src="gestion.js?v=6"></script>
 </body>
 </html>
