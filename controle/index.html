@@ -619,7 +619,7 @@ $('btnDemo').addEventListener('click', function () {
 <script>
 {
   const USER = 'geoprisme', SALT = 'geoprisme-controle-v1';
-  const HASH = '';
+  const HASH = 'e10280cf846bba76d5f73c37b474a0de5acacac0fea84ed8a863c10d87d5fa89';
   const gate = document.getElementById('gate');
   let ok = false; try { ok = sessionStorage.getItem('gp-ctl') === HASH && HASH !== ''; } catch (e) {}
   if (ok) gate.remove();
