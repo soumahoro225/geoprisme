@@ -614,6 +614,7 @@ body.is-admin .tech-only{display:none!important}
 
 </div>
 
+<div id="tmDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="tmDlgT"><div class="modal-in"><h3 id="tmDlgT" style="margin:0 0 8px;color:var(--ko)">Supprimer ce compte ?</h3><p id="tmDlgText"></p><div class="row"><button class="btn" type="button" id="tmDlgYes" style="background:#b3261e">Supprimer le compte</button><button class="btn sec" type="button" id="tmDlgNo">Annuler</button></div></div></div>
 <div id="dlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="modal-in"><h3 id="dlgT" style="margin:0 0 8px;color:var(--ko)">Supprimer le dossier ?</h3><p id="dlgText"></p><div class="row"><button class="btn" type="button" id="dlgYes" style="background:#b3261e">Supprimer définitivement</button><button class="btn sec" type="button" id="dlgNo">Annuler</button></div></div></div>
 <div id="pwdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="pwdT"><form class="modal-in" id="pwdForm"><h3 id="pwdT" style="margin:0 0 8px;color:var(--navy)">Changer mon mot de passe</h3><label class="lbl" for="pwd1">Nouveau mot de passe (<span id="pwdLen">10</span> caractères minimum, ni nom, ni suite simple, lettres et chiffres ou symboles)</label><input type="password" id="pwd1" autocomplete="new-password"><label class="lbl" for="pwd2">Confirmer</label><input type="password" id="pwd2" autocomplete="new-password"><p id="pwdMsg" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p><div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" id="pwdCancel">Annuler</button></div></form></div>
 <div id="gdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="gdDT"><div class="modal-in" style="max-width:760px;max-height:90vh;overflow:auto">
@@ -1517,7 +1518,7 @@ $('btnDemo').addEventListener('click', function () {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=13"></script>
+<script src="gestion.js?v=14"></script>
 <script type="module" src="gestion/planning.js?v=1"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
