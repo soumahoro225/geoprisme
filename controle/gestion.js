@@ -22,7 +22,7 @@
   };
 
   var CTYPE = { particulier: 'Particulier', entreprise: 'Entreprise', collectivite: 'Collectivité territoriale', administration: 'Administration', autre: 'Autre' };
-  var materiel = [], affect = [], absences = [];
+  var materiel = [], affect = [], absences = [], locations = [], locLignes = [];
   var sb = null, me = null, team = [], dossiers = [], clients = [], interv = [], cur = null, filt = { q: '', statut: '', tech: '' };
   function isAdmin() { return me && me.role === 'admin'; }
   function ref(d) { return d.numero ? esc(d.numero) : 'Demande n° ' + d.id; }
@@ -105,27 +105,30 @@
       $('userBox').classList.remove('hide');
       document.body.classList.toggle('is-admin', me.role === 'admin');
       document.body.classList.toggle('dossiers-seul', me.role !== 'admin' && me.outils_metier === false);
-      var sansDos = me.role !== 'admin' && me.acces_dossiers === false;
-      document.body.classList.toggle('sans-dossiers', sansDos && me.outils_metier !== false);
+      var sansDos = me.role !== 'admin' && me.acces_dossiers === false, compt = me.role === 'admin' || me.acces_comptoir === true;
+      document.body.classList.toggle('comptoir', compt);
+      document.body.classList.toggle('comptoir-seul', sansDos && compt);
+      document.body.classList.toggle('sans-dossiers', sansDos && !compt && me.outils_metier !== false);
       dispatchEvent(new Event('gp-acces'));
       window.gpSB = sb; window.gpMe = me; dispatchEvent(new Event('gp-session'));
-      if (sansDos && me.outils_metier === false) { document.querySelector('main').innerHTML = '<p class="msg" style="margin:40px auto;max-width:600px">Aucun accès n\u2019est encore ouvert pour ce compte. Contactez la direction.</p>'; return; }
-      if (sansDos) return;
-      if (!isAdmin()) { var b = document.querySelector('.subtabs [data-sub=aff]'); if (b) b.click(); }
+      if (sansDos && !compt && me.outils_metier === false) { document.querySelector('main').innerHTML = '<p class="msg" style="margin:40px auto;max-width:600px">Aucun accès n\u2019est encore ouvert pour ce compte. Contactez la direction.</p>'; return; }
+      if (sansDos && !compt) return;
+      if (sansDos) { var bl = document.querySelector('.subtabs [data-sub=loc]'); if (bl) bl.click(); location.hash = '#dossiers'; }
+      else if (!isAdmin()) { var b = document.querySelector('.subtabs [data-sub=aff]'); if (b && !/^(loc|imp|plan|act|docs|mat)$/.test(localStorage.getItem('gp_sub_gest') || '')) b.click(); }
       loadAll();
     });
   }
 
   // ---------- data ----------
   function loadAll() {
-    Promise.all([sb.from('profils').select('*').order('nom'), sb.from('dossiers').select('*').order('id', { ascending: false }), sb.from('clients').select('*').order('nom'), sb.from('interventions').select('*').order('jour').order('heure_debut'), sb.from('materiel').select('*').order('code'), sb.from('intervention_materiel').select('*'), sb.from('absences').select('*').order('du')]).then(function (rs) {
+    Promise.all([sb.from('profils').select('*').order('nom'), sb.from('dossiers').select('*').order('id', { ascending: false }), sb.from('clients').select('*').order('nom'), sb.from('interventions').select('*').order('jour').order('heure_debut'), sb.from('materiel').select('*').order('code'), sb.from('intervention_materiel').select('*'), sb.from('absences').select('*').order('du'), sb.from('locations').select('*').order('id', { ascending: false }), sb.from('location_lignes').select('*')]).then(function (rs) {
       team = rs[0].data || []; dossiers = rs[1].data || []; clients = rs[2].data || []; interv = rs[3].data || [];
-      materiel = rs[4].data || []; affect = rs[5].data || []; absences = rs[6].data || [];
+      materiel = rs[4].data || []; affect = rs[5].data || []; absences = rs[6].data || []; locations = rs[7].data || []; locLignes = rs[8].data || [];
       if (rs[4].error) toast('Base à mettre à jour : exécutez le script « gestion étape 3 » dans Supabase.');
       if (rs[1].error) { $('dList').innerHTML = '<p class="msg">Lecture des affaires impossible : ' + esc(rs[1].error.message) + '</p>'; return; }
       if (rs[2].error || rs[3].error) { toast('Base à mettre à jour : exécutez le script « gestion étape 1 » dans Supabase.'); }
       renderFilters(); renderList(); renderIv(); renderTeam(); renderClients();
-      window.gpG = { me: me, team: team, dossiers: dossiers, interv: interv, materiel: materiel, affect: affect, absences: absences, techName: techName, journal: journal, toast: toast, openDossier: openDossier, reload: loadAll, planifier: planifier, matPick: matPick, matOf: matOf, isAdmin: isAdmin, refTxt: function (d) { return d.numero || 'Demande n° ' + d.id; } };
+      window.gpG = { me: me, team: team, dossiers: dossiers, interv: interv, materiel: materiel, affect: affect, absences: absences, locations: locations, locLignes: locLignes, clients: clients, enLocation: enLocation, loueSur: loueSur, techName: techName, journal: journal, toast: toast, openDossier: openDossier, reload: loadAll, planifier: planifier, matPick: matPick, matOf: matOf, isAdmin: isAdmin, refTxt: function (d) { return d.numero || 'Demande n° ' + d.id; } };
       dispatchEvent(new Event('gp-data'));
       if (cur) { var c = dossiers.filter(function (d) { return d.id === cur; })[0]; if (c) openDossier(c.id, true); }
     });
@@ -348,6 +351,12 @@
       matPick($('ivMat'), $('ivJour').value);
     }
   }
+  // Location en cours ou réservée qui occupe l'appareil le jour j (fin = retour prévu, ou aujourd'hui si en retard)
+  function finLoc(x) { var t = today(); return x.statut === 'en_cours' && t > x.retour_prevu ? t : x.retour_prevu; }
+  function enLocation(matId, j, sauf) { return loueSur(matId, j, j, sauf); }
+  function loueSur(matId, du, au, sauf) {
+    return locations.filter(function (x) { return x.id !== sauf && (x.statut === 'reservee' || x.statut === 'en_cours') && x.date_sortie <= au && finLoc(x) >= du && locLignes.some(function (l) { return l.location_id === x.id && l.materiel_id === matId; }); })[0] || null;
+  }
   function matOf(ivId) { return affect.filter(function (a) { return a.intervention_id === ivId; }).map(function (a) { return materiel.filter(function (m) { return m.id === a.materiel_id; })[0]; }).filter(Boolean); }
   // Cases à cocher du matériel, avec ce qui est déjà pris le jour choisi
   function matPick(box, jour) {
@@ -356,7 +365,8 @@
     interv.forEach(function (i) { if (i.jour === jour && i.statut !== 'annulee') matOf(i.id).forEach(function (m) { var d = dossiers.filter(function (x) { return x.id === i.dossier_id; })[0]; pris[m.id] = (d ? (d.numero || 'demande n° ' + d.id) : '') + ', ' + techName(i.agent_id); }); });
     var coche = {}; Array.prototype.forEach.call(box.querySelectorAll('input:checked'), function (c) { coche[c.value] = 1; });
     box.innerHTML = materiel.filter(function (m) { return m.etat !== 'hors_service'; }).map(function (m) {
-      var ko = m.etat !== 'disponible' ? 'en maintenance' : pris[m.id] ? 'pris : ' + pris[m.id] : '';
+      var lo = enLocation(m.id, jour);
+      var ko = m.etat !== 'disponible' ? 'en maintenance' : pris[m.id] ? 'pris : ' + pris[m.id] : lo ? 'en location : ' + lo.numero : '';
       return '<label class="mp' + (ko ? ' off' : '') + '"><input type="checkbox" value="' + m.id + '"' + (ko ? ' disabled' : coche[m.id] ? ' checked' : '') + '> <span><strong>' + esc(m.code) + '</strong> ' + esc(m.designation) + (ko ? '<br><em>' + esc(ko) + '</em>' : '') + '</span></label>';
     }).join('');
   }
@@ -458,9 +468,9 @@
   // ---------- team ----------
   function renderTeam() {
     if (me.role !== 'admin') return;
-    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Lecture seule</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
+    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Comptoir</th><th>Lecture seule</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
       var n = dossiers.filter(function (d) { return d.technicien_id === p.id && d.statut !== 'livre' && d.statut !== 'annule'; }).length;
-      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="lecture_seule"' + (p.lecture_seule ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Lecture seule"></td><td>' + n + '</td></tr>';
+      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_comptoir"' + (p.acces_comptoir || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Location et impressions"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="lecture_seule"' + (p.lecture_seule ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Lecture seule"></td><td>' + n + '</td></tr>';
     }).join('') + '</tbody></table>';
     Array.prototype.forEach.call($('teamList').querySelectorAll('[data-p]'), function (el) {
       el.addEventListener('change', function () {

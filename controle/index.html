@@ -72,6 +72,10 @@ body:not(.is-admin) .plus{display:none}
 .bar{height:10px;border-radius:5px;background:var(--navy);display:inline-block;vertical-align:middle;margin-right:6px}.bar.t{background:var(--rose)}
 .ac-tot{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:15px}.ac-tot strong{color:var(--navy);font-size:20px}
 .lect-only{display:none}body.lecture-seule .lect-only{display:block}body.lecture-seule .ivf,body.lecture-seule #gdForm,body.lecture-seule #dtNoteForm,body.lecture-seule .gd-acts,body.lecture-seule #acSub{display:none!important}
+body:not(.comptoir) .comptoir-only{display:none!important}
+body.comptoir-seul .subtabs [data-grp=gest]:not([data-sub=loc]):not([data-sub=imp]),body.comptoir-seul #sub-aff,body.comptoir-seul .tabs a:not([data-tab=dossiers]){display:none!important}
+.lgn{width:100%;border-collapse:collapse}.lgn td,.lgn th{padding:6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.lgn input,.lgn select{padding:6px 8px;font-size:14px}
+.tot{font-size:18px;color:var(--navy);font-weight:800}
 .subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -182,6 +186,8 @@ body.is-admin .tech-only{display:none!important}
 <div class="subtabs" role="tablist" aria-label="Gestion">
 <button type="button" role="tab" data-sub="aff" data-grp="gest" aria-selected="true">Affaires</button>
 <button type="button" role="tab" data-sub="plan" data-grp="gest" aria-selected="false">Planning</button>
+<button type="button" role="tab" data-sub="loc" data-grp="gest" aria-selected="false" class="comptoir-only">Location</button>
+<button type="button" role="tab" data-sub="imp" data-grp="gest" aria-selected="false" class="comptoir-only">Impressions</button>
 <button type="button" role="tab" data-sub="act" data-grp="gest" aria-selected="false">Activité</button>
 <button type="button" role="tab" data-sub="docs" data-grp="gest" aria-selected="false">Documents</button>
 <button type="button" role="tab" data-sub="mat" data-grp="gest" aria-selected="false">Matériel</button>
@@ -298,6 +304,48 @@ body.is-admin .tech-only{display:none!important}
 </section>
 </div>
 
+<div id="sub-loc" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Location de matériel</h2><p class="sub">Réservation, sortie, retour et caution. Un appareil loué ne peut pas être pris pour une intervention, et inversement. Le matériel proposé à la location et son tarif se règlent dans le sous-onglet Matériel.</p></div>
+<button class="btn" type="button" id="loNew">+ Nouvelle location</button>
+</div>
+<div class="kpis" id="loKpi"></div>
+<div class="filters"><div><label class="lbl" for="loQ">Rechercher</label><input type="text" id="loQ" placeholder="N° de location, client, appareil…"></div><div><label class="lbl" for="loF">Statut</label><select id="loF"><option value="actives">En cours et réservées</option><option value="">Toutes</option><option value="reservee">Réservées</option><option value="en_cours">En cours</option><option value="retard">En retard</option><option value="rendue">Rendues</option><option value="annulee">Annulées</option></select></div></div>
+<div class="tw" id="loList" style="margin-top:12px"></div>
+</section>
+<section class="card hide" id="loPanel">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="loTitle" style="margin:0">Nouvelle location</h2><button class="btn small sec" type="button" id="loClose">Fermer</button></div>
+<div id="loBody" style="margin-top:12px"></div>
+</section>
+<section class="card admin-only">
+<h2>Conditions imprimées sur le bon de location</h2>
+<p class="sub">Texte proposé par défaut : faites-le relire avant de l’utiliser avec vos clients.</p>
+<form id="loCondForm"><textarea id="loCond" style="min-height:150px;font-family:inherit"></textarea><div class="row" style="margin-top:8px"><button class="btn" type="submit">Enregistrer</button></div></form>
+</section>
+</div>
+
+<div id="sub-imp" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Impressions de plans</h2><p class="sub">Commandes d’impression A0 à A4, en noir et blanc ou en couleur, sur papier ou calque. Le prix se remplit selon les tarifs ; un ticket s’imprime pour le client.</p></div>
+<button class="btn" type="button" id="imNew">+ Nouvelle commande</button>
+</div>
+<div class="kpis" id="imKpi"></div>
+<div class="filters"><div><label class="lbl" for="imQ">Rechercher</label><input type="text" id="imQ" placeholder="N°, client, téléphone…"></div><div><label class="lbl" for="imF">Statut</label><select id="imF"><option value="actives">À imprimer et imprimées</option><option value="">Toutes</option><option value="a_faire">À imprimer</option><option value="imprime">Imprimées, à remettre</option><option value="livre">Remises au client</option><option value="impaye">Non soldées</option><option value="annule">Annulées</option></select></div></div>
+<div class="tw" id="imList" style="margin-top:12px"></div>
+</section>
+<section class="card hide" id="imPanel">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="imTitle" style="margin:0">Nouvelle commande</h2><button class="btn small sec" type="button" id="imClose">Fermer</button></div>
+<div id="imBody" style="margin-top:12px"></div>
+</section>
+<section class="card admin-only">
+<h2>Tarifs d’impression (FCFA par feuille)</h2>
+<p class="sub">Prix appliqués automatiquement aux nouvelles commandes ; ils restent modifiables ligne par ligne.</p>
+<form id="imTarifs"><div class="tw" id="imTarifGrid"></div><div class="row" style="margin-top:10px"><button class="btn" type="submit">Enregistrer les tarifs</button></div></form>
+</section>
+</div>
+
 <div id="sub-plan" class="subpanel gest hide">
 <section class="card">
 <div class="row" style="justify-content:space-between;align-items:flex-start">
@@ -333,6 +381,9 @@ body.is-admin .tech-only{display:none!important}
 <div><label class="lbl" for="maEtat">État</label><select id="maEtat"><option value="disponible">Disponible</option><option value="maintenance">En maintenance</option><option value="hors_service">Hors service</option></select></div>
 <div><label class="lbl" for="maEt1">Dernier étalonnage / visite</label><input type="date" id="maEt1"></div>
 <div><label class="lbl" for="maEt2">Prochain étalonnage / visite</label><input type="date" id="maEt2"></div>
+<div><label class="lbl" for="maLou">Proposé à la location</label><select id="maLou"><option value="0">Non</option><option value="1">Oui</option></select></div>
+<div><label class="lbl" for="maTarif">Tarif de location (FCFA / jour)</label><input type="number" id="maTarif" min="0" step="500"></div>
+<div><label class="lbl" for="maCaution">Caution demandée (FCFA)</label><input type="number" id="maCaution" min="0" step="1000"></div>
 </div>
 <label class="lbl" for="maNotes">Notes</label><textarea id="maNotes" style="min-height:60px;font-family:inherit"></textarea>
 <p id="maErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>
@@ -1353,11 +1404,13 @@ $('btnDemo').addEventListener('click', function () {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=9"></script>
+<script src="gestion.js?v=10"></script>
 <script type="module" src="gestion/planning.js?v=1"></script>
-<script type="module" src="gestion/materiel.js?v=1"></script>
+<script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
 <script type="module" src="gestion/securite.js?v=1"></script>
+<script type="module" src="gestion/location.js?v=1"></script>
+<script type="module" src="gestion/impression.js?v=1"></script>
 <script type="module" src="ged/ged-ui.js?v=1"></script>
 </body>
 </html>
