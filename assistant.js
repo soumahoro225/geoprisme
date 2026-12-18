@@ -38,7 +38,7 @@
       text: 'Relevés par drone, cartographie, SIG, modèles numériques de terrain et livrables numériques exploitables dans vos logiciels.',
       service: 'un relevé par drone ou de la cartographie' },
     print: { label: 'Imprimer des plans A0/A1', me: 'Je veux imprimer des plans',
-      text: 'Impression de plans A0 et A1 en noir ou en couleur, le jour même : plans d\'architecte, dossiers de permis, cartes.\n\nEnvoyez vos fichiers (PDF de préférence) sur WhatsApp. Livraison possible au bureau ou sur chantier dans le Grand Abidjan.',
+      text: 'Impression de plans A0 et A1 en noir ou en couleur, le jour même, dès 1 exemplaire : A0 à partir de 3 000 F, A1 à partir de 2 000 F. Pliage A4 offert, 10 % de remise dès 10 exemplaires.\n\nCalculez le prix exact avec notre calculateur, puis envoyez vos fichiers (PDF de préférence) sur WhatsApp. Livraison possible sur chantier dans le Grand Abidjan.',
       service: 'l\'impression de plans A0/A1', print: true },
     interieur: { label: 'Plans intérieurs', me: 'J\'ai besoin de plans intérieurs',
       text: 'Relevés d\'intérieur et plans d\'état des lieux pour vos projets de rénovation, d\'aménagement ou de mise en location.',
@@ -97,6 +97,7 @@
     say(t.text);
     if (t.print) {
       clear();
+      var c = document.createElement('a'); c.href = '#tirages'; c.textContent = 'Calculer le prix'; c.addEventListener('click', function () { panel.classList.remove('open'); launch.setAttribute('aria-expanded', 'false'); }); choices.appendChild(c);
       waLink('Envoyer mes fichiers', 'Bonjour GéoPrisme, je souhaite faire imprimer des plans (format A0/A1). Je vous envoie mes fichiers.');
       btn('Autre question', function () { say('J\'ai une autre question', 'me'); say('Bien sûr, que souhaitez-vous savoir ?'); menu(); });
     } else after(t.service);
