@@ -51,6 +51,21 @@ th{background:#f3f5fa;color:#34404b;font-weight:700;font-size:12.5px;text-transf
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .preview{font-size:12px}
 .preview td,.preview th{padding:4px 8px}
+.tabs{background:var(--navy-d)}
+.tabs-in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.tabs a{color:#d9def0;text-decoration:none;font-weight:700;padding:14px 18px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{color:#fff}
+.tabs a[aria-selected=true]{color:#fff;border-bottom-color:var(--rose)}
+.tab-panel{display:flex;flex-direction:column;gap:20px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.mod{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit}
+button.mod{cursor:pointer}
+.mod.on{border:2px solid var(--navy);background:#eef1fa}
+.mod h3{margin:0;font-size:16px;color:var(--navy)}
+.mod p{margin:0;font-size:14px;color:var(--muted)}
+.soon{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--na-bg);color:var(--na)}
+.live{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+.plan li{margin:4px 0}
 @media print{
   body{background:#fff;font-size:12px}
   header.top{background:#fff;color:var(--ink);border-bottom:2px solid var(--navy)}
@@ -81,14 +96,34 @@ th{background:#f3f5fa;color:#34404b;font-weight:700;font-size:12.5px;text-transf
 <header class="top">
 <div class="in">
 <div>
-<h1>GéoPrisme Contrôle <span>· Levé GNSS et cohérence du plan</span></h1>
+<h1>GéoPrisme Contrôle <span>· Espace interne</span></h1>
 <p>Contrôles selon ISO 19157-1 et la norme qualité GéoPrisme. Les fichiers restent sur cet ordinateur : rien n'est envoyé.</p>
 </div>
-<div class="row noprint"><a href="../" style="color:#fff;font-weight:600;text-decoration:none">← geoprisme.com</a><button class="btn small sec" id="btnDemo" type="button" style="background:#fff">Charger l'exemple</button></div>
+<div class="row noprint"><a href="../" style="color:#fff;font-weight:600;text-decoration:none">← geoprisme.com</a></div>
 </div>
+<nav class="tabs noprint" aria-label="Métiers">
+<div class="tabs-in" role="tablist">
+<a href="#topographie" role="tab" data-tab="topographie">Topographie</a>
+<a href="#foncier" role="tab" data-tab="foncier">Foncier</a>
+<a href="#sig" role="tab" data-tab="sig">SIG</a>
+<a href="#photogrammetrie" role="tab" data-tab="photogrammetrie">Photogrammétrie</a>
+</div>
+</nav>
 </header>
 
 <main>
+<div class="tab-panel" id="panel-topographie">
+<section class="card noprint">
+<h2>Topographie</h2>
+<p class="sub">Choisissez le contrôle à réaliser.</p>
+<div class="mods">
+<button type="button" class="mod on" aria-pressed="true"><span class="live">Disponible</span><h3>Levé GNSS et cohérence du plan</h3><p>Solutions, précisions, points de contrôle, codes, altitudes, comparaison terrain → DXF.</p></button>
+<div class="mod"><span class="soon">En préparation</span><h3>Nivellement</h3><p>Recalcul du carnet, fermeture, équilibre des portées, rattachement.</p></div>
+<div class="mod"><span class="soon">En préparation</span><h3>Implantation</h3><p>Points implantés contre théoriques, écarts en plan et en altitude, distances entre axes.</p></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn small sec" id="btnDemo" type="button">Charger l'exemple</button><span class="muted" style="font-size:13px">Un levé fictif avec des erreurs volontaires, pour essayer.</span></div>
+</section>
+
 <section class="card noprint">
 <h2>1. Dossier</h2>
 <p class="sub">Ces informations apparaissent sur le rapport de qualité.</p>
@@ -189,6 +224,41 @@ th{background:#f3f5fa;color:#34404b;font-weight:700;font-size:12.5px;text-transf
 <div class="params" style="margin-top:20px"><div><p class="muted" style="margin:0">Signature du contrôleur</p><div style="height:60px;border-bottom:1px solid #999"></div></div><div><p class="muted" style="margin:0">Date</p><div style="height:60px;border-bottom:1px solid #999"></div></div></div>
 </div>
 </section>
+
+</div>
+
+<div class="tab-panel hide" id="panel-foncier">
+<section class="card">
+<h2>Foncier</h2>
+<p class="sub">Contrôle des dossiers fonciers avant vérification et signature par le géomètre-expert partenaire.</p>
+<span class="soon">En préparation</span>
+<h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
+<ul class="plan"><li>Fermeture des polygones de parcelle et cohérence des sommets bornés</li><li>Surface calculée contre surface déclarée (ACD, lettre d’attribution, plan de lotissement)</li><li>Chevauchements et vides avec les parcelles voisines</li><li>Bornes : présence, matricules, coordonnées issues du levé</li><li>Système de coordonnées imposé par l’administration</li><li>Pièces du dossier : complètes et datées</li></ul>
+<p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
+</section>
+</div>
+
+<div class="tab-panel hide" id="panel-sig">
+<section class="card">
+<h2>SIG</h2>
+<p class="sub">Contrôle des livrables Shapefile, GeoPackage et KML.</p>
+<span class="soon">En préparation</span>
+<h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
+<ul class="plan"><li>Système de coordonnées déclaré et identique au dossier</li><li>Schéma de données : couches et champs conformes au modèle</li><li>Géométries valides, sans auto-intersection ni géométrie vide</li><li>Chevauchements et trous entre parcelles (tolérance 1 cm)</li><li>Identifiants uniques, valeurs d’attributs dans les listes autorisées</li><li>Champs obligatoires remplis, surfaces attributaires cohérentes</li></ul>
+<p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
+</section>
+</div>
+
+<div class="tab-panel hide" id="panel-photogrammetrie">
+<section class="card">
+<h2>Photogrammétrie</h2>
+<p class="sub">Contrôle des orthophotos, MNT et nuages de points.</p>
+<span class="soon">En préparation</span>
+<h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
+<ul class="plan"><li>Système de coordonnées et résolution au sol (GSD) conformes à la commande</li><li>RMSE sur des points de contrôle indépendants</li><li>Couverture complète de l’emprise, sans trou ni zone sans données</li><li>Cohérence du MNT avec des points GNSS au sol</li><li>Rapport de traitement joint, dates de vol et de traitement</li></ul>
+<p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
+</section>
+</div>
 </main>
 
 <script>
@@ -569,6 +639,17 @@ $('btnDemo').addEventListener('click', function () {
     if (u === USER && h === HASH) { try { sessionStorage.setItem('gp-ctl', HASH); } catch (x) {} gate.remove(); }
     else { err.textContent = 'Identifiant ou mot de passe incorrect.'; document.getElementById('gPass').value = ''; }
   });
+}
+</script>
+<script>
+{
+  const tabs = document.querySelectorAll('.tabs a'), names = ['topographie', 'foncier', 'sig', 'photogrammetrie'];
+  function show() {
+    const h = location.hash.replace('#', ''), cur = names.includes(h) ? h : 'topographie';
+    tabs.forEach(a => a.setAttribute('aria-selected', a.dataset.tab === cur ? 'true' : 'false'));
+    names.forEach(n => document.getElementById('panel-' + n).classList.toggle('hide', n !== cur));
+  }
+  addEventListener('hashchange', show); show();
 }
 </script>
 </body>
