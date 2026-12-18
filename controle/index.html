@@ -374,9 +374,99 @@ body.is-admin .tech-only{display:none!important}
 <div id="sub-cl" class="subpanel fon hide">
 <section class="card">
 <h2>Certificat de localisation</h2>
-<span class="soon">En préparation</span>
-<p class="sub" style="margin-top:10px">Comme pour le dossier technique : chargement du plan, clic sur la parcelle, fiche à compléter, certificat généré au format de votre modèle.</p>
-<p class="muted" style="font-size:14px">En attente d’un modèle de certificat de localisation utilisé par le cabinet (Word, RTF, PDF ou DWG) pour reproduire sa mise en page et ses mentions.</p>
+<p class="sub">Chargez le plan, cliquez sur la parcelle, ajoutez le levé terrain et les photos : le certificat Word est généré sur le modèle du cabinet (localisation, limites, références, distances réelles et observées, coefficient d’occupation, conclusion, annexes).</p>
+<h3 class="dt-h">1. Parcelle</h3>
+<label class="drop" id="clDrop" for="clFile" style="display:block"><strong style="display:block;overflow-wrap:anywhere">Choisir le plan du lotissement</strong><span class="muted" style="display:block;margin-top:4px">DWG ou DXF en coordonnées réelles · ou glissez-le ici</span><input type="file" id="clFile" accept=".dwg,.dxf" class="hide"></label>
+<p id="clStatus" class="muted" style="margin:8px 0 0" role="status"></p>
+<div id="clViewer" class="hide" style="margin-top:8px">
+<p class="muted" style="font-size:13px;margin:0 0 6px">Clic : choisir la parcelle · Maj + clic : ajouter un lot voisin · molette : zoom · glisser : déplacer</p>
+<div class="dt-cv"><canvas id="clCanvas" style="display:block;width:100%;height:460px;touch-action:none;cursor:crosshair" aria-label="Plan"></canvas></div>
+<div id="clSel" class="muted" style="margin-top:8px"></div>
+</div>
+</section>
+
+<section class="card hide" id="clLeveCard">
+<h2>2. Levé terrain <span class="muted" style="font-weight:400;font-size:14px">· distances observées</span></h2>
+<p class="sub">CSV de l’application de levé (ou tout fichier Matricule;X;Y). Chaque borne théorique est associée au point levé le plus proche. Sans levé, saisissez les distances observées dans le tableau.</p>
+<div class="row"><label class="drop" for="clCsv" style="display:block;flex:1"><strong id="clCsvLbl">Choisir le levé (CSV)</strong><input type="file" id="clCsv" accept=".csv,.txt" class="hide"></label><div style="flex:0 0 200px"><label class="lbl" for="clTol">Tolérance d’association (m)</label><input type="number" id="clTol" value="2" step="0.5" min="0.1"></div></div>
+<div class="tw" style="margin-top:10px"><table id="clBornes" class="dt-tab"></table></div>
+</section>
+
+<section class="card hide" id="clFormCard">
+<h2>3. Fiche du certificat</h2>
+<form id="clForm" autocomplete="off">
+<h3 class="dt-h">Objet</h3>
+<div class="params">
+<div><label class="lbl" for="cl_lot">Lot</label><input type="text" id="cl_lot"></div>
+<div><label class="lbl" for="cl_ilot">Îlot</label><input type="text" id="cl_ilot"></div>
+<div><label class="lbl" for="cl_tf">Titre foncier n°</label><input type="text" id="cl_tf"></div>
+<div><label class="lbl" for="cl_communeTF">TF de (commune)</label><input type="text" id="cl_communeTF" placeholder="Songon"></div>
+<div><label class="lbl" for="cl_lieu">Situé à</label><input type="text" id="cl_lieu" placeholder="Songon Adiapoto Nord-Est"></div>
+<div><label class="lbl" for="cl_commune">Commune</label><input type="text" id="cl_commune"></div>
+<div><label class="lbl" for="cl_livre">Livre foncier de</label><input type="text" id="cl_livre"></div>
+<div><label class="lbl" for="cl_nature">Terrain</label><select id="cl_nature"><option>urbain non bâti</option><option>urbain bâti</option><option>urbain en cours de construction</option><option>rural non bâti</option><option>rural bâti</option></select></div>
+</div>
+<h3 class="dt-h">Demandeur</h3>
+<div class="params">
+<div><label class="lbl" for="cl_demQualite">Qualité</label><select id="cl_demQualite"><option value="notaire">Étude de notaire</option><option value="autre">Particulier, société, banque…</option></select></div>
+<div><label class="lbl" for="cl_demNom">Nom</label><input type="text" id="cl_demNom" placeholder="RENEE CLAIRE KASSY"></div>
+</div>
+<label class="lbl" for="cl_demAdr">Adresse et contacts du demandeur</label><input type="text" id="cl_demAdr">
+<h3 class="dt-h">Visite et référence</h3>
+<div class="params">
+<div><label class="lbl" for="cl_dateVisite">Date de la visite</label><input type="date" id="cl_dateVisite"></div>
+<div><label class="lbl" for="cl_heureVisite">Heure</label><input type="time" id="cl_heureVisite"></div>
+<div><label class="lbl" for="cl_dateCertificat">Date du certificat</label><input type="date" id="cl_dateCertificat"></div>
+<div><label class="lbl" for="cl_reference">N° de dossier (pied de page)</label><input type="text" id="cl_reference"></div>
+<div><label class="lbl" for="cl_surfTitre">Contenance du titre (m²)</label><input type="number" id="cl_surfTitre" step="1"></div>
+<div><label class="lbl" for="cl_docDate">Date de l’ACD / du titre</label><input type="date" id="cl_docDate"></div>
+</div>
+<label class="lbl" for="cl_proprio">Propriétaire (nom, domicile)</label><input type="text" id="cl_proprio" placeholder="Madame …, demeurant à Abidjan, 01 BP …">
+<div class="params">
+<div><label class="lbl" for="cl_docRef">Document de référence</label><input type="text" id="cl_docRef" value="l’arrêté de concession définitive (ACD)"></div>
+<div><label class="lbl" for="cl_docEmetteur">Délivré par</label><input type="text" id="cl_docEmetteur" value="le ministère de la construction, du logement, de l’assainissement et de l’urbanisme"></div>
+</div>
+<h3 class="dt-h">Limites</h3>
+<p class="muted" style="font-size:13px;margin:0 0 6px">Proposées d’après le plan (lots voisins, voies et leur largeur). Corrigez-les si besoin ; laissez vide un côté sans objet.</p>
+<div class="params">
+<div><label class="lbl" for="cl_limN">Au Nord par</label><input type="text" id="cl_limN"></div>
+<div><label class="lbl" for="cl_limS">Au Sud par</label><input type="text" id="cl_limS"></div>
+<div><label class="lbl" for="cl_limE">À l’est par</label><input type="text" id="cl_limE"></div>
+<div><label class="lbl" for="cl_limO">À l’ouest par</label><input type="text" id="cl_limO"></div>
+</div>
+<h3 class="dt-h">Éléments du levé</h3>
+<div class="params">
+<div><label class="lbl" for="cl_etat">Le lot est</label><input type="text" id="cl_etat" value="un terrain nu"></div>
+<div><label class="lbl" for="cl_surfLeve">Superficie après relevé (m²)</label><input type="number" id="cl_surfLeve" step="1"></div>
+<div><label class="lbl" for="cl_surfBatie">Superficie bâtie (m²)</label><input type="number" id="cl_surfBatie" value="0" step="1"></div>
+</div>
+<label class="lbl" for="cl_clotures">Matérialisation des limites</label><input type="text" id="cl_clotures" value="Les limites sont définies par des clôtures sur les côtés Nord, Est et Ouest.">
+<label class="lbl" for="cl_conclusion">Conclusion</label><textarea id="cl_conclusion" style="font-family:Inter,system-ui,sans-serif;min-height:90px" placeholder="Rédigée automatiquement si vide"></textarea>
+<h3 class="dt-h">Photos (annexes)</h3>
+<input type="file" id="clPhotos" accept="image/*" multiple>
+<div id="clThumbs" class="row" style="margin-top:8px;flex-wrap:wrap"></div>
+<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px"><input type="checkbox" id="clPlanAnnexe" checked> Ajouter le plan de localisation en annexe</label>
+<details class="adv" style="margin-top:12px"><summary>Géomètre-expert signataire et mentions (mémorisés)</summary>
+<div class="params">
+<div><label class="lbl" for="cl_geoNom">Nom</label><input type="text" id="cl_geoNom" data-keep></div>
+<div><label class="lbl" for="cl_geoTitre">Titre</label><input type="text" id="cl_geoTitre" data-keep value="Géomètre Expert Agréé Foncier"></div>
+<div><label class="lbl" for="cl_geoAdr">Adresse</label><input type="text" id="cl_geoAdr" data-keep></div>
+<div><label class="lbl" for="cl_geoTel">Téléphone</label><input type="text" id="cl_geoTel" data-keep></div>
+<div><label class="lbl" for="cl_geoMail">E-mail</label><input type="text" id="cl_geoMail" data-keep></div>
+<div><label class="lbl" for="cl_lieuSignature">Fait à</label><input type="text" id="cl_lieuSignature" data-keep value="Abidjan"></div>
+<div><label class="lbl" for="cl_piedCabinet">Mention en pied de page</label><input type="text" id="cl_piedCabinet" data-keep value="GéoPrisme Ingénierie"></div>
+</div>
+<label class="lbl" for="cl_loi">Texte de référence (début du certificat)</label><input type="text" id="cl_loi" data-keep value="la loi n° 12 du Jeudi 21 Mars 2002, particulièrement en son article 36 alinéa IV">
+</details>
+<div class="row" style="margin-top:16px"><button class="btn" type="submit">Générer le certificat (Word)</button><span id="clMsg" class="muted" style="font-size:14px"></span></div>
+</form>
+</section>
+
+<section class="card hide" id="clOut">
+<h2>Certificat généré</h2>
+<div class="row" id="clDl" style="margin-bottom:12px"></div>
+<img id="clPlanImg" alt="Plan de localisation" style="max-width:100%;border:1px solid var(--line);border-radius:12px">
+<p class="muted" style="font-size:13px;margin-top:8px">Le fichier s’ouvre dans Word : relisez-le, puis faites-le signer par le géomètre-expert.</p>
 </section>
 </div>
 
@@ -921,6 +1011,7 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="dt/dt-ui.js?v=4"></script>
 <script type="module" src="sig/sig-ui.js?v=2"></script>
 <script type="module" src="topo/dwg-audit.js?v=1"></script>
+<script type="module" src="cl/cl-ui.js?v=2"></script>
 <script>
 (function () {
   var def = { topo: 'audit', fon: 'dt' };
