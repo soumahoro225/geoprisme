@@ -22,6 +22,7 @@
   };
 
   var CTYPE = { particulier: 'Particulier', entreprise: 'Entreprise', collectivite: 'Collectivité territoriale', administration: 'Administration', autre: 'Autre' };
+  var materiel = [], affect = [], absences = [];
   var sb = null, me = null, team = [], dossiers = [], clients = [], interv = [], cur = null, filt = { q: '', statut: '', tech: '' };
   function isAdmin() { return me && me.role === 'admin'; }
   function ref(d) { return d.numero ? esc(d.numero) : 'Demande n° ' + d.id; }
@@ -74,14 +75,16 @@
 
   // ---------- data ----------
   function loadAll() {
-    Promise.all([sb.from('profils').select('*').order('nom'), sb.from('dossiers').select('*').order('id', { ascending: false }), sb.from('clients').select('*').order('nom'), sb.from('interventions').select('*').order('jour').order('heure_debut')]).then(function (rs) {
+    Promise.all([sb.from('profils').select('*').order('nom'), sb.from('dossiers').select('*').order('id', { ascending: false }), sb.from('clients').select('*').order('nom'), sb.from('interventions').select('*').order('jour').order('heure_debut'), sb.from('materiel').select('*').order('code'), sb.from('intervention_materiel').select('*'), sb.from('absences').select('*').order('du')]).then(function (rs) {
       team = rs[0].data || []; dossiers = rs[1].data || []; clients = rs[2].data || []; interv = rs[3].data || [];
+      materiel = rs[4].data || []; affect = rs[5].data || []; absences = rs[6].data || [];
+      if (rs[4].error) toast('Base à mettre à jour : exécutez le script « gestion étape 3 » dans Supabase.');
       if (rs[1].error) { $('dList').innerHTML = '<p class="msg">Lecture des affaires impossible : ' + esc(rs[1].error.message) + '</p>'; return; }
       if (rs[2].error || rs[3].error) { toast('Base à mettre à jour : exécutez le script « gestion étape 1 » dans Supabase.'); }
       renderFilters(); renderList(); renderIv(); renderTeam(); renderClients();
-      window.gpG = { me: me, team: team, dossiers: dossiers, techName: techName, journal: journal, toast: toast, openDossier: openDossier, refTxt: function (d) { return d.numero || 'Demande n° ' + d.id; } };
+      window.gpG = { me: me, team: team, dossiers: dossiers, interv: interv, materiel: materiel, affect: affect, absences: absences, techName: techName, journal: journal, toast: toast, openDossier: openDossier, reload: loadAll, planifier: planifier, matPick: matPick, matOf: matOf, isAdmin: isAdmin, refTxt: function (d) { return d.numero || 'Demande n° ' + d.id; } };
       dispatchEvent(new Event('gp-data'));
-      if (cur) { var c = dossiers.filter(function (d) { return d.id === cur; })[0]; if (c) openDossier(c.id); }
+      if (cur) { var c = dossiers.filter(function (d) { return d.id === cur; })[0]; if (c) openDossier(c.id, true); }
     });
   }
   function techName(id) { var t = team.filter(function (p) { return p.id === id; })[0]; return t ? (t.nom || '—') : '—'; }
@@ -202,10 +205,10 @@
   }
 
   // ---------- detail ----------
-  function openDossier(id) {
+  function openDossier(id, quiet) {
     var d = dossiers.filter(function (x) { return x.id === id; })[0]; if (!d) return;
     cur = id;
-    var sbt = document.querySelector('.subtabs [data-sub=aff]'); if (sbt && sbt.getAttribute('aria-selected') !== 'true') sbt.click();
+    var sbt = document.querySelector('.subtabs [data-sub=aff]'); if (!quiet && sbt && sbt.getAttribute('aria-selected') !== 'true') sbt.click();
     var admin = me.role === 'admin';
     var loc = d.localisation, locHtml = '—';
     if (loc) { locHtml = /^https:\/\//.test(loc) ? '<a href="' + esc(loc) + '" target="_blank" rel="noopener">Ouvrir la localisation</a>' : (/^-?\d+(\.\d+)?\s*[,; ]\s*-?\d+(\.\d+)?$/.test(loc) ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc.replace(/[; ]+/, ',')) + '" target="_blank" rel="noopener">' + esc(loc) + '</a>' : esc(loc)); }
@@ -232,7 +235,7 @@
       });
       $('dtLog').innerHTML = js.length ? js.map(function (j) { return '<li><span class="muted">' + dtfr(j.cree_le) + ' · ' + esc(techName(j.auteur)) + '</span><br>' + esc(j.message) + '</li>'; }).join('') : '<li class="muted">Aucune entrée.</li>';
     });
-    $('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!quiet) $('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function changeStatut() {
     var d = dossiers.filter(function (x) { return x.id === cur; })[0], s = $('dtStatut').value; if (!d || s === d.statut) return;
@@ -277,7 +280,7 @@
     var act = '';
     if (i.statut === 'prevue' && (i.agent_id === me.id || isAdmin())) act += '<button class="btn small sec" type="button" data-iv-done="' + i.id + '">Réalisée</button> ';
     if (isAdmin() && !withRef) act += '<button class="btn small sec" type="button" data-iv-del="' + i.id + '" style="border-color:#b3261e;color:#b3261e">Retirer</button>';
-    return '<tr' + (withRef && d ? ' class="dRow" data-id="' + d.id + '" tabindex="0"' : '') + '><td><strong>' + dfr(i.jour) + '</strong><br><span class="muted">' + h + '</span></td>' + (withRef ? '<td>' + (d ? '<strong>' + ref(d) + '</strong><br><span class="muted">' + esc(d.client_nom) + '</span>' : '—') + '</td>' : '') + '<td>' + esc(techName(i.agent_id)) + '</td><td>' + (i.lieu === 'bureau' ? 'Bureau' : 'Terrain') + '<br><span class="muted">' + esc(i.adresse) + '</span></td><td>' + (esc(i.consignes) || '<span class="muted">—</span>') + (i.compte_rendu ? '<br><em>Compte rendu : ' + esc(i.compte_rendu) + '</em>' : '') + '</td><td>' + st + (act ? '<div class="row" style="margin-top:6px">' + act + '</div>' : '') + '</td></tr>';
+    return '<tr' + (withRef && d ? ' class="dRow" data-id="' + d.id + '" tabindex="0"' : '') + '><td><strong>' + dfr(i.jour) + '</strong><br><span class="muted">' + h + '</span></td>' + (withRef ? '<td>' + (d ? '<strong>' + ref(d) + '</strong><br><span class="muted">' + esc(d.client_nom) + '</span>' : '—') + '</td>' : '') + '<td>' + esc(techName(i.agent_id)) + '</td><td>' + (i.lieu === 'bureau' ? 'Bureau' : 'Terrain') + '<br><span class="muted">' + esc(i.adresse) + '</span></td><td>' + (esc(i.consignes) || '<span class="muted">—</span>') + (matOf(i.id).length ? '<br><span class="muted">Matériel : ' + matOf(i.id).map(function (m) { return esc(m.code + ' ' + m.designation); }).join(', ') + '</span>' : '') + (i.compte_rendu ? '<br><em>Compte rendu : ' + esc(i.compte_rendu) + '</em>' : '') + '</td><td>' + st + (act ? '<div class="row" style="margin-top:6px">' + act + '</div>' : '') + '</td></tr>';
   }
   function wireIv(box) {
     Array.prototype.forEach.call(box.querySelectorAll('[data-iv-done]'), function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); doneIv(+b.dataset.ivDone, b); }); });
@@ -299,17 +302,41 @@
       $('ivAgent').innerHTML = '<option value="">— Choisir —</option>' + team.filter(function (p) { return p.actif !== false; }).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === d.technicien_id ? ' selected' : '') + '>' + esc(p.nom || p.id) + '</option>'; }).join('');
       $('ivJour').value = d.date_prevue && d.date_prevue >= today() ? d.date_prevue : today();
       $('ivAdr').value = d.adresse_site || [d.quartier, d.commune].filter(Boolean).join(', ');
+      matPick($('ivMat'), $('ivJour').value);
     }
+  }
+  function matOf(ivId) { return affect.filter(function (a) { return a.intervention_id === ivId; }).map(function (a) { return materiel.filter(function (m) { return m.id === a.materiel_id; })[0]; }).filter(Boolean); }
+  // Cases à cocher du matériel, avec ce qui est déjà pris le jour choisi
+  function matPick(box, jour) {
+    if (!materiel.length) { box.innerHTML = '<span class="muted">Aucun matériel dans l\u2019inventaire (sous-onglet Matériel).</span>'; return; }
+    var pris = {};
+    interv.forEach(function (i) { if (i.jour === jour && i.statut !== 'annulee') matOf(i.id).forEach(function (m) { var d = dossiers.filter(function (x) { return x.id === i.dossier_id; })[0]; pris[m.id] = (d ? (d.numero || 'demande n° ' + d.id) : '') + ', ' + techName(i.agent_id); }); });
+    var coche = {}; Array.prototype.forEach.call(box.querySelectorAll('input:checked'), function (c) { coche[c.value] = 1; });
+    box.innerHTML = materiel.filter(function (m) { return m.etat !== 'hors_service'; }).map(function (m) {
+      var ko = m.etat !== 'disponible' ? 'en maintenance' : pris[m.id] ? 'pris : ' + pris[m.id] : '';
+      return '<label class="mp' + (ko ? ' off' : '') + '"><input type="checkbox" value="' + m.id + '"' + (ko ? ' disabled' : coche[m.id] ? ' checked' : '') + '> <span><strong>' + esc(m.code) + '</strong> ' + esc(m.designation) + (ko ? '<br><em>' + esc(ko) + '</em>' : '') + '</span></label>';
+    }).join('');
+  }
+  function planifier(v, matIds) {
+    return sb.from('interventions').insert(v).select().single().then(function (r) {
+      if (r.error) return { error: r.error.message };
+      var iv = r.data, errs = [];
+      return Promise.all(matIds.map(function (id) { return sb.from('intervention_materiel').insert({ intervention_id: iv.id, materiel_id: +id }).then(function (x) { if (x.error) errs.push(x.error.message); }); })).then(function () {
+        var mats = materiel.filter(function (m) { return matIds.indexOf(String(m.id)) >= 0 || matIds.indexOf(m.id) >= 0; });
+        return journal(v.dossier_id, 'Intervention planifiée le ' + dfr(v.jour) + (v.heure_debut ? ' à ' + hm(v.heure_debut) : '') + ' pour ' + techName(v.agent_id) + ' (' + (v.lieu === 'bureau' ? 'bureau' : 'terrain') + (v.adresse ? ', ' + v.adresse : '') + ')' + (mats.length ? ', matériel : ' + mats.map(function (m) { return m.code; }).join(', ') : '') + '.').then(function () { return { data: iv, errs: errs }; });
+      });
+    });
   }
   function addIv(e) {
     e.preventDefault();
     var d = dossiers.filter(function (x) { return x.id === cur; })[0]; if (!d) return;
     var v = { dossier_id: d.id, agent_id: $('ivAgent').value || null, jour: $('ivJour').value, heure_debut: $('ivDeb').value || null, heure_fin: $('ivFin').value || null, lieu: $('ivLieu').value, adresse: $('ivAdr').value.trim(), consignes: $('ivCons').value.trim() };
     if (!v.agent_id || !v.jour) { toast('Choisissez l\u2019agent et la date.'); return; }
-    sb.from('interventions').insert(v).then(function (r) {
-      if (r.error) { toast('Intervention refusée : ' + r.error.message); return; }
-      $('ivCons').value = '';
-      journal(d.id, 'Intervention planifiée le ' + dfr(v.jour) + (v.heure_debut ? ' à ' + hm(v.heure_debut) : '') + ' pour ' + techName(v.agent_id) + ' (' + (v.lieu === 'bureau' ? 'bureau' : 'terrain') + (v.adresse ? ', ' + v.adresse : '') + ').').then(function () { toast('Intervention planifiée.'); loadAll(); });
+    var mats = Array.prototype.map.call($('ivMat').querySelectorAll('input:checked'), function (c) { return c.value; });
+    planifier(v, mats).then(function (r) {
+      if (r.error) { toast('Intervention refusée : ' + r.error); return; }
+      $('ivCons').value = ''; Array.prototype.forEach.call($('ivMat').querySelectorAll('input'), function (c) { c.checked = false; });
+      toast(r.errs.length ? 'Intervention planifiée, mais : ' + r.errs.join(' ') : 'Intervention planifiée.'); loadAll();
     });
   }
   function doneIv(id, btn) {
@@ -429,6 +456,7 @@
   $('btnRefresh').addEventListener('click', loadAll);
   $('fmClient').addEventListener('input', onClientInput);
   $('ivForm').addEventListener('submit', addIv);
+  $('ivJour').addEventListener('change', function () { matPick($('ivMat'), $('ivJour').value); });
   $('clNew').addEventListener('click', function () { openClient(null); });
   $('clForm').addEventListener('submit', saveClientForm);
   $('clCancel').addEventListener('click', function () { clCur = null; $('clPanel').classList.add('hide'); });
