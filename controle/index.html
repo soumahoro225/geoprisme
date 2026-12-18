@@ -81,6 +81,7 @@ body:not(.factu) .factu-only{display:none!important}
 .prog{display:inline-block;width:90px;height:8px;background:#e6e5ee;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
 .et{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}.et .ic{font-size:18px;line-height:1.2}.et.cur{background:#fff8e6}.et.done .lb{color:var(--muted)}
 body.lecture-seule #dtProcNew{display:none!important}
+.cpe td{border-bottom:0;padding-top:2px;padding-bottom:2px}.cpe tr.h td{border-top:1px solid var(--line);padding-top:8px;background:#fafbff}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -195,6 +196,7 @@ body.is-admin .tech-only{display:none!important}
 <button type="button" role="tab" data-sub="loc" data-grp="gest" aria-selected="false" class="comptoir-only">Location</button>
 <button type="button" role="tab" data-sub="imp" data-grp="gest" aria-selected="false" class="comptoir-only">Impressions</button>
 <button type="button" role="tab" data-sub="fac" data-grp="gest" aria-selected="false" class="factu-only">Facturation</button>
+<button type="button" role="tab" data-sub="compta" data-grp="gest" aria-selected="false" class="factu-only">Comptabilité</button>
 <button type="button" role="tab" data-sub="act" data-grp="gest" aria-selected="false">Activité</button>
 <button type="button" role="tab" data-sub="docs" data-grp="gest" aria-selected="false">Documents</button>
 <button type="button" role="tab" data-sub="mat" data-grp="gest" aria-selected="false">Matériel</button>
@@ -441,6 +443,21 @@ body.is-admin .tech-only{display:none!important}
 <section class="card hide" id="faPanel">
 <div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="faTitle" style="margin:0"></h2><button class="btn small sec" type="button" id="faClose">Fermer</button></div>
 <div id="faBody" style="margin-top:12px"></div>
+</section>
+</div>
+
+<div id="sub-compta" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+<div><h2>Comptabilité</h2><p class="sub">Les écritures se passent automatiquement : factures et avoirs émis (journal des ventes VT), encaissements (caisse CA, banque BQ, Mobile Money MM) et ventes au comptoir (VC). Elles ne se modifient pas : une correction se fait par une écriture inverse.</p></div>
+<div class="row"><div><label class="lbl" for="cpPer">Période</label><select id="cpPer" style="width:auto"><option value="mois">Mois</option><option value="trim">Trimestre</option><option value="annee">Année</option></select></div><div><label class="lbl" for="cpDate">À partir de</label><input type="month" id="cpDate" style="width:auto"></div></div>
+</div>
+<div class="kpis" id="cpKpi"></div>
+<div class="subtabs" role="tablist" aria-label="Comptabilité" id="cpTabs">
+<button type="button" data-v="journal" aria-selected="true">Journaux</button><button type="button" data-v="gl" aria-selected="false">Grand livre</button><button type="button" data-v="balance" aria-selected="false">Balance</button><button type="button" data-v="tiers" aria-selected="false">Comptes clients</button><button type="button" data-v="tva" aria-selected="false">TVA</button><button type="button" data-v="od" aria-selected="false">Écriture manuelle</button><button type="button" data-v="param" aria-selected="false" class="admin-only">Paramètres</button>
+</div>
+<div class="row" id="cpFilt" style="margin-top:12px;gap:10px;align-items:flex-end"></div>
+<div class="tw" id="cpBody" style="margin-top:12px"></div>
 </section>
 </div>
 
@@ -1484,11 +1501,12 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="gestion/planning.js?v=1"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
-<script type="module" src="gestion/securite.js?v=3"></script>
+<script type="module" src="gestion/securite.js?v=4"></script>
 <script type="module" src="gestion/location.js?v=5"></script>
 <script type="module" src="gestion/impression.js?v=4"></script>
 <script type="module" src="gestion/facturation.js?v=3"></script>
 <script type="module" src="gestion/procedures.js?v=3"></script>
+<script type="module" src="gestion/comptabilite.js?v=1"></script>
 <script type="module" src="ged/ged-ui.js?v=1"></script>
 </body>
 </html>
