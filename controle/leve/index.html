@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GéoPrisme Levé</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f3266">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="../../images/logo.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#1f3266;--navy-d:#152350;--rose:#c92a80;--ink:#16202a;--muted:#5b6670;--line:#e3e5ee;--bg:#f3f5fa;--ok:#1f7a4d;--okb:#e3f4ea;--ko:#b3261e;--kob:#fbe7e6;--warn:#8a5a00;--warnb:#fff3d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;display:flex;flex-direction:column;overscroll-behavior:none}
+header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:17px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 span{color:#ffd6ec;font-weight:600}
+.fix{font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;background:#5b6670;color:#fff;white-space:nowrap}
+.fix.f4{background:#1f9d55}.fix.f5{background:#e0a100;color:#16202a}.fix.f1,.fix.f2{background:#d9480f}.fix.f0{background:#b3261e}
+.stat{display:flex;gap:10px;font-size:12.5px;color:#d9def0;width:100%;flex-wrap:wrap}
+.stat b{color:#fff}
+main{flex:1;overflow:auto;padding:12px 12px 90px}
+.scr{display:none;flex-direction:column;gap:12px}.scr.on{display:flex}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h2{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.coords{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font:600 20px ui-monospace,Consolas,monospace}
+.coords span{color:var(--muted);font:600 14px Inter,sans-serif;align-self:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;font-weight:600;color:#34404b;margin-bottom:4px}
+input,select,textarea{width:100%;font:16px Inter,system-ui,sans-serif;border:1px solid #c9cbd8;border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 18px;font:700 16px Inter,system-ui,sans-serif;cursor:pointer;background:var(--rose);color:#fff;min-height:52px;text-decoration:none;width:100%}
+.btn.sec{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.big{min-height:76px;font-size:21px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.muted{color:var(--muted);font-size:13.5px}
+.msg{padding:10px 12px;border-radius:12px;font-size:14px}
+.msg.ok{background:var(--okb);color:var(--ok)}.msg.ko{background:var(--kob);color:var(--ko)}.msg.warn{background:var(--warnb);color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--muted);text-transform:uppercase}
+td.n{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav button{flex:1;border:0;background:none;padding:10px 4px 12px;font:700 12.5px Inter,sans-serif;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--rose)}
+#map{width:100%;height:calc(100vh - 260px);min-height:320px;display:block;border-radius:14px;background:#fbfcfe;border:1px solid var(--line);touch-action:none}
+.arrow{width:180px;height:180px;margin:4px auto;display:block}
+.dist{font:800 40px ui-monospace,Consolas,monospace;text-align:center;color:var(--navy)}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--rose);width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:7px 12px;font:600 14px Inter,sans-serif}
+.chips button.on{background:var(--navy);color:#fff}
+#gate{position:fixed;inset:0;background:var(--navy);color:#fff;display:none;align-items:center;justify-content:center;padding:24px;z-index:50;text-align:center}
+#gate a{color:#ffd6ec}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:60;font-size:15px;max-width:90vw}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="gate"><div><h1 style="margin:0 0 10px">GéoPrisme Levé</h1><p>Connectez-vous d’abord à l’espace interne (une seule fois, avec du réseau).</p><p><a href="../#topographie">Ouvrir l’espace interne</a></p></div></div>
+<header>
+<h1>GéoPrisme <span>· Levé</span> <small id="hProj" style="font-weight:600;color:#d9def0;font-size:13px"></small></h1>
+<span id="hFix" class="fix">Non connecté</span>
+<div class="stat"><span>Sat <b id="hSat">–</b></span><span>Préc. H <b id="hH">–</b></span><span>V <b id="hV">–</b></span><span>Âge corr. <b id="hAge">–</b></span><span id="hSrc"></span></div>
+</header>
+<main>
+<!-- LEVÉ -->
+<section class="scr on" id="s-leve">
+<div class="card">
+<div class="coords"><span>X</span><b id="cX">–</b><span>Y</span><b id="cY">–</b><span>Z</span><b id="cZ">–</b></div>
+<p class="muted" id="cInfo" style="margin:6px 0 0"></p>
+</div>
+<div class="card">
+<div class="grid">
+<div><label for="pMat">Matricule</label><input id="pMat" inputmode="text" autocomplete="off"></div>
+<div><label for="pAnt">Hauteur d’antenne (m)</label><input id="pAnt" inputmode="decimal" value="1.800"></div>
+</div>
+<label for="pCode" style="margin-top:10px">Code</label>
+<div class="chips" id="codes"></div>
+<input id="pCode" style="margin-top:8px" placeholder="Code libre" autocomplete="off">
+<input id="pNote" style="margin-top:8px" placeholder="Remarque (facultatif)" autocomplete="off">
+</div>
+<button class="btn big" id="bMes" type="button">Mesurer</button>
+<div class="prog hide" id="mProg"><i></i></div>
+<div id="mMsg"></div>
+<div class="card"><h2>Derniers points</h2><div id="last" class="muted">Aucun point.</div></div>
+</section>
+
+<!-- CARTE -->
+<section class="scr" id="s-carte">
+<canvas id="map"></canvas>
+<div class="row"><button class="btn sec" id="bCenter" type="button">Me centrer</button><button class="btn sec" id="bFitAll" type="button">Tout voir</button></div>
+<p class="muted" id="mapInfo">Touchez un point ou un sommet du plan pour l’implanter.</p>
+</section>
+
+<!-- IMPLANTER -->
+<section class="scr" id="s-impl">
+<div class="card">
+<h2 id="tName">Aucune cible</h2>
+<p class="muted" id="tXY">Choisissez une cible : liste ci-dessous, ou touchez un point sur la carte.</p>
+<svg class="arrow" viewBox="-100 -100 200 200" id="arrow"><circle r="96" fill="#f3f5fa" stroke="#e3e5ee" stroke-width="3"/><text y="-78" text-anchor="middle" font-size="18" font-weight="800" fill="#1f3266">N</text><g id="arrowG"><path d="M0,-70 L22,-20 L8,-24 L8,60 L-8,60 L-8,-24 L-22,-20 Z" fill="#c92a80"/></g><circle id="onTarget" r="30" fill="#1f9d55" class="hide"/></svg>
+<div class="dist" id="tDist">–</div>
+<div class="grid" style="text-align:center;margin-top:6px"><div><div class="muted">Vers le nord</div><b id="tDN" style="font:700 22px ui-monospace,monospace">–</b></div><div><div class="muted">Vers l’est</div><b id="tDE" style="font:700 22px ui-monospace,monospace">–</b></div></div>
+<div class="muted" style="text-align:center;margin-top:6px" id="tDZ"></div>
+</div>
+<button class="btn" id="bStakeMes" type="button">Mesurer le point implanté</button>
+<div class="card"><h2>Cibles</h2><input id="tSearch" placeholder="Rechercher un matricule ou un code" autocomplete="off"><div id="tList" style="max-height:300px;overflow:auto;margin-top:8px"></div></div>
+</section>
+
+<!-- CHANTIER -->
+<section class="scr" id="s-chantier">
+<div class="card">
+<h2>Récepteur GNSS</h2>
+<div class="row" style="flex-direction:column">
+<button class="btn" id="bBt" type="button">Connecter le récepteur (Bluetooth)</button>
+<button class="btn sec" id="bGeo" type="button">GPS du téléphone (précision métrique)</button>
+<button class="btn sec" id="bDemo" type="button">Mode démo (sans récepteur)</button>
+<button class="btn sec hide" id="bDisc" type="button">Déconnecter</button>
+</div>
+<p class="muted" id="connInfo" style="margin-top:8px">Le récepteur doit d’abord être appairé dans les réglages Bluetooth d’Android.</p>
+<details style="margin-top:6px"><summary class="muted">Envoyer une commande au récepteur</summary>
+<input id="cmd" placeholder="Ex. commande d’activation des trames NMEA" style="margin-top:8px"><button class="btn sec" id="bCmd" type="button" style="margin-top:8px">Envoyer</button>
+<pre id="nmea" style="font-size:11px;max-height:140px;overflow:auto;background:#f3f5fa;padding:8px;border-radius:10px;margin-top:8px"></pre></details>
+</div>
+<div class="card">
+<h2>Chantier</h2>
+<label for="proj">Chantier en cours</label><select id="proj"></select>
+<div class="row" style="margin-top:8px"><button class="btn sec" id="bNewProj" type="button">Nouveau</button><button class="btn sec" id="bRenProj" type="button">Renommer</button></div>
+<div class="grid" style="margin-top:10px">
+<div><label for="crs">Projection</label><select id="crs"><option value="30">UTM 30N (WGS84)</option><option value="29">UTM 29N (WGS84)</option></select></div>
+<div><label for="epochs">Mesures par point</label><select id="epochs"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>30</option></select></div>
+<div><label for="maxH">Précision H max (cm)</label><input id="maxH" inputmode="decimal" value="3"></div>
+<div><label for="acceptFloat">Accepter FLOAT</label><select id="acceptFloat"><option value="0">Non</option><option value="1">Oui (marqué)</option></select></div>
+</div>
+<label for="zmode" style="margin-top:10px">Altitude enregistrée</label><select id="zmode"><option value="msl">Altitude (géoïde du récepteur) − hauteur d’antenne</option><option value="ell">Hauteur ellipsoïdale − hauteur d’antenne</option></select>
+</div>
+<div class="card">
+<h2>Calage sur point connu</h2>
+<p class="muted" style="margin:0 0 8px">Si la base est posée sur une position non connue, mesurez un point de coordonnées connues : la translation est appliquée à tous les points suivants.</p>
+<div class="grid"><div><label for="kX">X connu</label><input id="kX" inputmode="decimal"></div><div><label for="kY">Y connu</label><input id="kY" inputmode="decimal"></div><div><label for="kZ">Z connu</label><input id="kZ" inputmode="decimal"></div><div style="align-self:end"><button class="btn sec" id="bCal" type="button">Mesurer et caler</button></div></div>
+<p id="calInfo" class="muted" style="margin:8px 0 0"></p>
+<button class="btn sec" id="bCalReset" type="button" style="margin-top:8px">Annuler le calage</button>
+</div>
+<div class="card">
+<h2>Importer</h2>
+<label for="fPlan">Plan en fond de carte (DWG ou DXF)</label><input type="file" id="fPlan" accept=".dwg,.dxf">
+<label for="fPts" style="margin-top:10px">Points à implanter (CSV : Matricule;X;Y;Z;Code)</label><input type="file" id="fPts" accept=".csv,.txt">
+<p id="impInfo" class="muted"></p>
+</div>
+<div class="card">
+<h2>Exporter</h2>
+<div class="row" style="flex-direction:column"><button class="btn" id="bCsv" type="button">CSV des points levés</button><button class="btn sec" id="bDxf" type="button">DXF des points</button></div>
+<p class="muted" style="margin-top:8px">Le CSV se charge tel quel dans l’outil de contrôle GNSS de l’espace interne. Exportez chaque soir : les points sont gardés dans le téléphone, pas sur Internet.</p>
+<p id="stor" class="muted"></p>
+</div>
+</section>
+</main>
+<nav>
+<button data-s="leve" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/></svg>Levé</button>
+<button data-s="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
+<button data-s="impl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Implanter</button>
+<button data-s="chantier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 16 10 5 10-5M2 12l10 5 10-5"/></svg>Chantier</button>
+</nav>
+<div id="toast" class="toast hide" role="status"></div>
+<script type="module" src="leve.js?v=1"></script>
+</body>
+</html>
