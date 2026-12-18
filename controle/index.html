@@ -57,6 +57,7 @@ th{background:#f3f5fa;color:#34404b;font-weight:700;font-size:12.5px;text-transf
 .tabs a:hover{color:#fff}
 .tabs a[aria-selected=true]{color:#fff;border-bottom-color:var(--rose)}
 .tab-panel{display:flex;flex-direction:column;gap:20px}
+body.dossiers-seul .tabs a:not([data-tab=dossiers]),body.dossiers-seul #dtCtl{display:none}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .mod{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit}
 button.mod{cursor:pointer}
@@ -719,15 +720,15 @@ $('btnDemo').addEventListener('click', function () {
 {
   const tabs = document.querySelectorAll('.tabs a'), names = ['dossiers', 'topographie', 'foncier', 'sig', 'photogrammetrie', 'copropriete'];
   function show() {
-    const h = location.hash.replace('#', ''), cur = names.includes(h) ? h : 'dossiers';
+    const h = location.hash.replace('#', ''), cur = document.body.classList.contains('dossiers-seul') ? 'dossiers' : (names.includes(h) ? h : 'dossiers');
     tabs.forEach(a => a.setAttribute('aria-selected', a.dataset.tab === cur ? 'true' : 'false'));
     names.forEach(n => document.getElementById('panel-' + n).classList.toggle('hide', n !== cur));
     const act = document.querySelector('.tabs a[aria-selected=true]'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
-  addEventListener('hashchange', show); show();
+  addEventListener('hashchange', show); addEventListener('gp-acces', show); show();
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=1"></script>
+<script src="gestion.js?v=2"></script>
 </body>
 </html>
