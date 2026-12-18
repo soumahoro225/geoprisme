@@ -60,7 +60,7 @@ async function load(f) {
     S.roles.ilotTxt = new Set(txtLayers.filter(l => /ILOT|ÎLOT/i.test(l)));
     buildPaths(); rebuildIdx(); renderLayers(); clearSel();
     $('dtViewer').classList.remove('hide'); drop.classList.add('has');
-    drop.querySelector('strong').textContent = f.name + ' · changer de plan';
+    drop.querySelector('strong').textContent = 'Plan chargé : ' + f.name; drop.querySelector('span').textContent = 'Cliquez ici ou glissez un autre fichier pour changer de plan';
     const small = ex[2] - ex[0] < 200 && Math.abs(ex[0]) < 1000;
     status(M.polys.length.toLocaleString('fr-FR') + ' traits, ' + M.texts.length.toLocaleString('fr-FR') + ' textes, ' + Object.keys(M.layers).length + ' calques.' + (small ? ' Attention : les coordonnées semblent être en unités de feuille, pas en mètres réels.' : ''), small);
     resize(); fit();

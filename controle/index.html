@@ -80,6 +80,9 @@ button.mod{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:95;font-size:14px}
 body:not(.is-admin) .admin-only{display:none!important}
 body.is-admin .tech-only{display:none!important}
+.drop#dtDrop{display:block;margin-top:4px}
+#dtDrop strong{display:block;overflow-wrap:anywhere}
+#dtDrop span{display:block;margin-top:4px}
 .dt-cv{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fbfcfe}
 #dtCanvas{display:block;width:100%;height:560px;touch-action:none;cursor:crosshair}
 .dt-xy{position:absolute;right:8px;bottom:6px;font:12px ui-monospace,Consolas,monospace;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:6px;color:var(--muted)}
@@ -332,7 +335,7 @@ body.is-admin .tech-only{display:none!important}
 <section class="card" id="dtCard">
 <h2>Dossier technique de morcellement</h2>
 <p class="sub">Chargez le plan du lotissement, cliquez sur la parcelle, complétez la fiche : les 5 pièces sont générées (DOSSIER, RAPPORT, TABLEAU, RETOUR en RTF et CALQUE en DXF). Le plan reste sur cet ordinateur.</p>
-<label class="drop" id="dtDrop" for="dtFile"><strong>Choisir le plan du lotissement</strong><br><span class="muted">DWG ou DXF, en coordonnées réelles (WGS84 / UTM 30N) · ou glissez-le ici</span><input type="file" id="dtFile" accept=".dwg,.dxf" class="hide"></label>
+<label class="drop" id="dtDrop" for="dtFile"><strong>Choisir le plan du lotissement</strong><span class="muted">DWG ou DXF, en coordonnées réelles (WGS84 / UTM 30N) · ou glissez-le ici</span><input type="file" id="dtFile" accept=".dwg,.dxf" class="hide"></label>
 <p id="dtStatus" class="muted" style="margin:10px 0 0" role="status"></p>
 <div id="dtViewer" class="hide" style="margin-top:12px">
 <div class="row noprint" style="justify-content:space-between">
@@ -830,7 +833,7 @@ $('btnDemo').addEventListener('click', function () {
   addEventListener('hashchange', show); addEventListener('gp-acces', show); show();
 }
 </script>
-<script type="module" src="dt/dt-ui.js?v=2"></script>
+<script type="module" src="dt/dt-ui.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="gestion.js?v=3"></script>
 </body>
