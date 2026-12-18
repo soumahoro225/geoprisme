@@ -78,6 +78,9 @@ body.comptoir-seul .subtabs [data-grp=gest]:not([data-sub=loc]):not([data-sub=im
 .tot{font-size:18px;color:var(--navy);font-weight:800}
 body:not(.factu) .factu-only{display:none!important}
 .lgn td.r,.lgn th.r{text-align:right}.lgn .lDes{min-width:260px}
+.prog{display:inline-block;width:90px;height:8px;background:#e6e5ee;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+.et{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}.et .ic{font-size:18px;line-height:1.2}.et.cur{background:#fff8e6}.et.done .lb{color:var(--muted)}
+body.lecture-seule #dtProcNew{display:none!important}
 .subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -188,6 +191,7 @@ body.is-admin .tech-only{display:none!important}
 <div class="subtabs" role="tablist" aria-label="Gestion">
 <button type="button" role="tab" data-sub="aff" data-grp="gest" aria-selected="true">Affaires</button>
 <button type="button" role="tab" data-sub="plan" data-grp="gest" aria-selected="false">Planning</button>
+<button type="button" role="tab" data-sub="proc" data-grp="gest" aria-selected="false">Procédures</button>
 <button type="button" role="tab" data-sub="loc" data-grp="gest" aria-selected="false" class="comptoir-only">Location</button>
 <button type="button" role="tab" data-sub="imp" data-grp="gest" aria-selected="false" class="comptoir-only">Impressions</button>
 <button type="button" role="tab" data-sub="fac" data-grp="gest" aria-selected="false" class="factu-only">Facturation</button>
@@ -292,6 +296,8 @@ body.is-admin .tech-only{display:none!important}
 <div style="align-self:flex-end"><button class="btn small" type="submit">Planifier</button></div>
 </form>
 <div class="factu-only"><div class="row" style="justify-content:space-between;margin:20px 0 8px"><h3 style="margin:0;font-size:16px;color:var(--navy)">Devis et factures</h3><button class="btn small sec" type="button" id="dtNewDev">+ Devis pour cette affaire</button></div><div class="tw" id="dtFac"></div></div>
+<div class="row" style="justify-content:space-between;margin:20px 0 8px"><h3 style="margin:0;font-size:16px;color:var(--navy)">Procédures administratives</h3><div class="row noprint" id="dtProcNew"><select id="dtProcMod" style="width:auto" aria-label="Modèle de procédure"></select><button class="btn small sec" type="button" id="dtProcGo">Démarrer</button></div></div>
+<div class="tw" id="dtProc"></div>
 <h3 style="margin:20px 0 8px;font-size:16px;color:var(--navy)">Documents de l'affaire</h3>
 <div class="tw" id="dtDocs"><p class="muted" style="margin:0">Chargement…</p></div>
 <form id="gdForm" class="ivf">
@@ -347,6 +353,26 @@ body.is-admin .tech-only{display:none!important}
 <h2>Tarifs d’impression (FCFA par feuille)</h2>
 <p class="sub">Prix appliqués automatiquement aux nouvelles commandes ; ils restent modifiables ligne par ligne.</p>
 <form id="imTarifs"><div class="tw" id="imTarifGrid"></div><div class="row" style="margin-top:10px"><button class="btn" type="submit">Enregistrer les tarifs</button></div></form>
+</section>
+</div>
+
+<div id="sub-proc" class="subpanel gest hide">
+<section class="card">
+<div><h2>Procédures administratives</h2><p class="sub">ACD, certificat foncier, bornage, morcellement… : l’étape où en est chaque dossier, depuis combien de temps il attend, les pièces qui manquent et les relances. Une procédure se démarre depuis la fiche d’une affaire.</p></div>
+<div class="kpis" id="prKpi"></div>
+<div class="filters"><div><label class="lbl" for="prQ">Rechercher</label><input type="text" id="prQ" placeholder="Affaire, client, n° de dépôt…"></div><div><label class="lbl" for="prF">Afficher</label><select id="prF"><option value="en_cours">En cours</option><option value="retard">En retard sur le délai prévu</option><option value="bloquee">Bloquées</option><option value="terminee">Terminées</option><option value="">Toutes</option></select></div></div>
+<div class="tw" id="prList" style="margin-top:12px"></div>
+</section>
+<section class="card hide" id="prPanel">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><h2 id="prTitle" style="margin:0"></h2><button class="btn small sec" type="button" id="prClose">Fermer</button></div>
+<div id="prBody" style="margin-top:12px"></div>
+</section>
+<section class="card admin-only">
+<h2>Modèles de procédure</h2>
+<p class="sub">Les étapes proposées par défaut sont indicatives : adaptez-les à la pratique de vos services (une étape par ligne, au format « libellé | délai en jours »).</p>
+<div class="params"><div><label class="lbl" for="pmSel">Modèle</label><select id="pmSel"></select></div><div><label class="lbl" for="pmNom">Nom</label><input type="text" id="pmNom"></div><div><label class="lbl" for="pmAdm">Administration</label><input type="text" id="pmAdm"></div></div>
+<div class="grid2" style="margin-top:8px"><div><label class="lbl" for="pmEt">Étapes</label><textarea id="pmEt" style="min-height:200px;font-family:inherit"></textarea></div><div><label class="lbl" for="pmPi">Pièces à fournir (une par ligne)</label><textarea id="pmPi" style="min-height:200px;font-family:inherit"></textarea></div></div>
+<div class="row" style="margin-top:8px"><button class="btn" type="button" id="pmSave">Enregistrer le modèle</button><label class="task" style="border:0"><input type="checkbox" id="pmActif" checked> <span>Proposé au démarrage</span></label></div>
 </section>
 </div>
 
@@ -1432,10 +1458,11 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="gestion/planning.js?v=1"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
-<script type="module" src="gestion/securite.js?v=2"></script>
+<script type="module" src="gestion/securite.js?v=3"></script>
 <script type="module" src="gestion/location.js?v=2"></script>
 <script type="module" src="gestion/impression.js?v=2"></script>
 <script type="module" src="gestion/facturation.js?v=1"></script>
+<script type="module" src="gestion/procedures.js?v=1"></script>
 <script type="module" src="ged/ged-ui.js?v=1"></script>
 </body>
 </html>

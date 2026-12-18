@@ -39,7 +39,7 @@ $('seForm').addEventListener('submit', async e => {
 });
 
 // ---------- sauvegarde ----------
-const TABLES = ['profils', 'clients', 'dossiers', 'taches', 'journal', 'interventions', 'materiel', 'intervention_materiel', 'absences', 'documents', 'document_versions', 'pointages', 'pointage_temps', 'pointage_depenses', 'locations', 'location_lignes', 'impressions', 'impression_lignes', 'tarifs_impression', 'devis', 'devis_lignes', 'factures', 'facture_lignes', 'paiements', 'relances', 'ecad_localites', 'ecad_couches', 'parametres', 'connexions', 'alertes'];
+const TABLES = ['profils', 'clients', 'dossiers', 'taches', 'journal', 'interventions', 'materiel', 'intervention_materiel', 'absences', 'documents', 'document_versions', 'pointages', 'pointage_temps', 'pointage_depenses', 'locations', 'location_lignes', 'impressions', 'impression_lignes', 'tarifs_impression', 'devis', 'devis_lignes', 'factures', 'facture_lignes', 'paiements', 'relances', 'procedure_modeles', 'procedures', 'procedure_etapes', 'procedure_pieces', 'ecad_localites', 'ecad_couches', 'parametres', 'connexions', 'alertes'];
 function csv(rows) {
   if (!rows.length) return '';
   const cols = [...new Set(rows.flatMap(r => Object.keys(r)))];
