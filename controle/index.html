@@ -69,6 +69,9 @@ body:not(.is-admin) #ivForm{display:none}
 .plus{border:1px dashed #b9bfd6;background:none;border-radius:8px;width:100%;color:var(--muted);cursor:pointer;font-size:15px;padding:2px}
 body:not(.is-admin) .plus{display:none}
 @media print{.plg{min-width:0}.plus{display:none}#sub-plan .card{border:0}}
+.bar{height:10px;border-radius:5px;background:var(--navy);display:inline-block;vertical-align:middle;margin-right:6px}.bar.t{background:var(--rose)}
+.ac-tot{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:15px}.ac-tot strong{color:var(--navy);font-size:20px}
+.lect-only{display:none}body.lecture-seule .lect-only{display:block}body.lecture-seule .ivf,body.lecture-seule #gdForm,body.lecture-seule #dtNoteForm,body.lecture-seule .gd-acts,body.lecture-seule #acSub{display:none!important}
 .subtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .subtabs button{border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:10px 18px;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 .subtabs button[aria-selected=true]{background:var(--navy);color:#fff}
@@ -179,11 +182,15 @@ body.is-admin .tech-only{display:none!important}
 <div class="subtabs" role="tablist" aria-label="Gestion">
 <button type="button" role="tab" data-sub="aff" data-grp="gest" aria-selected="true">Affaires</button>
 <button type="button" role="tab" data-sub="plan" data-grp="gest" aria-selected="false">Planning</button>
+<button type="button" role="tab" data-sub="act" data-grp="gest" aria-selected="false">Activité</button>
 <button type="button" role="tab" data-sub="docs" data-grp="gest" aria-selected="false">Documents</button>
 <button type="button" role="tab" data-sub="mat" data-grp="gest" aria-selected="false">Matériel</button>
 <button type="button" role="tab" data-sub="cli" data-grp="gest" aria-selected="false" class="admin-only">Clients</button>
 <button type="button" role="tab" data-sub="equipe" data-grp="gest" aria-selected="false" class="admin-only">Équipe</button>
+<button type="button" role="tab" data-sub="secu" data-grp="gest" aria-selected="false" class="admin-only">Sécurité</button>
 </div>
+<p id="secBanner" class="msg hide admin-only" style="margin:12px 0 0;cursor:pointer"></p>
+<p class="msg lect-only" style="margin:12px 0 0">Votre compte est en lecture seule : vous pouvez consulter, mais pas modifier.</p>
 </section>
 
 <div id="sub-aff" class="subpanel gest">
@@ -336,6 +343,29 @@ body.is-admin .tech-only{display:none!important}
 </section>
 </div>
 
+<div id="sub-act" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Point d’activité de la semaine</h2><p class="sub">Chaque semaine, chaque agent indique le temps passé et les achats effectués, affaire par affaire, puis soumet sa feuille. La direction la valide ou la renvoie avec une remarque.</p></div>
+<div class="row"><button class="btn small sec" type="button" id="acPrev" aria-label="Semaine précédente">◀</button><button class="btn small sec" type="button" id="acToday">Cette semaine</button><button class="btn small sec" type="button" id="acNext" aria-label="Semaine suivante">▶</button></div>
+</div>
+<div class="row" style="justify-content:space-between;margin-top:10px"><h3 id="acWeek" style="margin:0;color:var(--navy);font-size:17px"></h3><div class="admin-only"><label class="lbl" for="acAgent" style="display:inline">Agent</label> <select id="acAgent" style="width:auto"></select></div></div>
+<div class="tw admin-only" id="acSheets" style="margin-top:10px"></div>
+<div id="acSheet" style="margin-top:12px"></div>
+</section>
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-end">
+<div><h2>Indicateurs d’activité</h2><p class="sub admin-only">Par agent et par affaire, sur la période choisie.</p><p class="sub tech-only">Votre activité sur la période choisie.</p></div>
+<div class="row"><div><label class="lbl" for="inPer">Période</label><select id="inPer" style="width:auto"><option value="mois">Ce mois</option><option value="mprec">Mois précédent</option><option value="trim">3 derniers mois</option><option value="annee">Cette année</option></select></div><label class="task" style="border:0;padding:6px 0"><input type="checkbox" id="inVal"> <span>Feuilles validées seulement</span></label></div>
+</div>
+<div class="kpis" id="inKpi"></div>
+<h3 style="margin:14px 0 6px;color:var(--navy);font-size:16px">Par agent</h3>
+<div class="tw" id="inAgents"></div>
+<h3 style="margin:18px 0 6px;color:var(--navy);font-size:16px" class="admin-only">Par affaire</h3>
+<div class="tw admin-only" id="inAff"></div>
+</section>
+</div>
+
 <div id="sub-docs" class="subpanel gest hide">
 <section class="card">
 <div><h2>Documents</h2><p class="sub">Tous les documents des affaires que vous suivez. La recherche porte sur le titre, les mots-clés, la référence de l’affaire, le nom du fichier et le texte des documents (PDF, Word, Excel, DWG, DXF…).</p></div>
@@ -347,6 +377,34 @@ body.is-admin .tech-only{display:none!important}
 <div id="gdArchWrap" style="align-self:flex-end"><label class="task" style="border:0;padding:6px 0"><input type="checkbox" id="gdArch"> <span>Afficher les archives</span></label></div>
 </div>
 <div class="tw" id="gdList" style="margin-top:12px"></div>
+</section>
+</div>
+
+<div id="sub-secu" class="subpanel gest hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Alertes</h2><p class="sub">Tentatives d’accès suspectes : mots de passe erronés répétés sur un même compte.</p></div><button class="btn small sec" type="button" id="seAllSeen">Tout marquer comme vu</button></div>
+<div class="tw" id="seAlertes"></div>
+</section>
+<section class="card">
+<h2>Règles de sécurité</h2>
+<form id="seForm" class="params" style="align-items:end">
+<div><label class="lbl" for="seInact">Déconnexion après inactivité (minutes)</label><input type="number" id="seInact" min="5" max="480" step="5"></div>
+<div><label class="lbl" for="seSeuil">Alerte après N mots de passe erronés (15 min)</label><input type="number" id="seSeuil" min="3" max="20"></div>
+<div><label class="lbl" for="seDuree">Durée de vie des mots de passe (jours)</label><input type="number" id="seDuree" min="30" max="365"></div>
+<div><label class="lbl" for="seLong">Longueur minimale des mots de passe</label><input type="number" id="seLong" min="6" max="32"></div>
+<div><button class="btn" type="submit">Enregistrer</button></div>
+</form>
+<p class="muted" style="font-size:13px;margin:8px 0 0">Les droits de chaque compte (accès aux affaires, outils métier, archives, lecture seule) se règlent dans le sous-onglet Équipe.</p>
+</section>
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2>Journal des connexions</h2><p class="sub">Qui s’est connecté, quand, depuis quel appareil et quelle adresse IP. Les 500 derniers événements.</p></div>
+<div class="row"><div><label class="lbl" for="seQ">Filtrer</label><input type="text" id="seQ" placeholder="E-mail, IP, appareil…"></div><div><label class="lbl" for="seEv">Événement</label><select id="seEv"><option value="">Tous</option><option value="connexion">Connexion</option><option value="ouverture">Ouverture (session déjà active)</option><option value="deconnexion">Déconnexion</option><option value="inactivite">Déconnexion pour inactivité</option><option value="echec">Mot de passe erroné</option><option value="mdp_change">Changement de mot de passe</option></select></div></div></div>
+<div class="tw" id="seJournal" style="margin-top:10px"></div>
+</section>
+<section class="card">
+<h2>Sauvegarde</h2>
+<p class="sub">Télécharge toutes les données de la gestion (affaires, clients, interventions, matériel, planning, activité, fiches des documents, journal) en un fichier ZIP : un fichier JSON complet et un CSV par table, lisible dans Excel. Les fichiers déposés dans la GED ne sont pas inclus ; ils restent dans le stockage Supabase.</p>
+<button class="btn" type="button" id="seExport">Exporter une sauvegarde</button> <span class="muted" id="seExpSt" role="status"></span>
 </section>
 </div>
 
@@ -393,7 +451,7 @@ body.is-admin .tech-only{display:none!important}
 </div>
 
 <div id="dlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="modal-in"><h3 id="dlgT" style="margin:0 0 8px;color:var(--ko)">Supprimer le dossier ?</h3><p id="dlgText"></p><div class="row"><button class="btn" type="button" id="dlgYes" style="background:#b3261e">Supprimer définitivement</button><button class="btn sec" type="button" id="dlgNo">Annuler</button></div></div></div>
-<div id="pwdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="pwdT"><form class="modal-in" id="pwdForm"><h3 id="pwdT" style="margin:0 0 8px;color:var(--navy)">Changer mon mot de passe</h3><label class="lbl" for="pwd1">Nouveau mot de passe (10 caractères minimum)</label><input type="password" id="pwd1" autocomplete="new-password"><label class="lbl" for="pwd2">Confirmer</label><input type="password" id="pwd2" autocomplete="new-password"><p id="pwdMsg" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p><div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" id="pwdCancel">Annuler</button></div></form></div>
+<div id="pwdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="pwdT"><form class="modal-in" id="pwdForm"><h3 id="pwdT" style="margin:0 0 8px;color:var(--navy)">Changer mon mot de passe</h3><label class="lbl" for="pwd1">Nouveau mot de passe (<span id="pwdLen">10</span> caractères minimum, ni nom, ni suite simple, lettres et chiffres ou symboles)</label><input type="password" id="pwd1" autocomplete="new-password"><label class="lbl" for="pwd2">Confirmer</label><input type="password" id="pwd2" autocomplete="new-password"><p id="pwdMsg" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p><div class="row"><button class="btn" type="submit">Enregistrer</button><button class="btn sec" type="button" id="pwdCancel">Annuler</button></div></form></div>
 <div id="gdDlg" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="gdDT"><div class="modal-in" style="max-width:760px;max-height:90vh;overflow:auto">
 <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 id="gdDT" style="margin:0;color:var(--navy)"></h3><p class="muted" id="gdDSub" style="margin:4px 0 0"></p></div><button class="btn small sec" type="button" id="gdClose">Fermer</button></div>
 <div id="gdDBody" style="margin-top:12px"></div>
@@ -1295,9 +1353,11 @@ $('btnDemo').addEventListener('click', function () {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="gestion.js?v=8"></script>
+<script src="gestion.js?v=9"></script>
 <script type="module" src="gestion/planning.js?v=1"></script>
 <script type="module" src="gestion/materiel.js?v=1"></script>
+<script type="module" src="gestion/activite.js?v=1"></script>
+<script type="module" src="gestion/securite.js?v=1"></script>
 <script type="module" src="ged/ged-ui.js?v=1"></script>
 </body>
 </html>

@@ -31,33 +31,76 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function cliOf(d) { return d && d.client_id ? clients.filter(function (c) { return c.id === d.client_id; })[0] : null; }
 
+  // ---------- sécurité : appareil, paramètres, inactivité ----------
+  var PARAM = { inactivite_min: 30, seuil_echecs: 5, duree_mdp_jours: 90, longueur_mdp: 10 }, mdpForce = false;
+  function appareil() {
+    var u = navigator.userAgent, b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Navigateur';
+    var o = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : /Windows NT 10/.test(u) ? 'Windows 10/11' : /Windows NT 6\.1/.test(u) ? 'Windows 7' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'macOS' : /Linux/.test(u) ? 'Linux' : '';
+    return b + (o ? ' · ' + o : '') + ' · écran ' + screen.width + '×' + screen.height;
+  }
+  function noter(ev) { return sb.rpc('noter_connexion', { p_evenement: ev, p_appareil: appareil() }).then(function () {}, function () {}); }
+  var tInact = null, tAvert = null;
+  function inactivite() {
+    var ms = Math.max(1, +PARAM.inactivite_min || 30) * 60000;
+    clearTimeout(tInact); clearTimeout(tAvert);
+    tAvert = setTimeout(function () { toast('Sans activité, vous serez déconnecté dans une minute.'); }, Math.max(0, ms - 60000));
+    tInact = setTimeout(function () { noter('inactivite').then(function () { return sb.auth.signOut(); }).then(function () { location.href = location.pathname + '?inactif=' + PARAM.inactivite_min; }); }, ms);
+  }
+  function suivreActivite() {
+    var last = 0;
+    ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'].forEach(function (ev) { addEventListener(ev, function () { var n = Date.now(); if (n - last > 15000) { last = n; inactivite(); } }, { passive: true }); });
+    inactivite();
+  }
+  var TRIVIAUX = ['password', 'motdepasse', 'azerty', 'qwerty', 'abc123', 'admin', 'geoprisme', 'bienvenue', 'soleil', 'abidjan', 'cotedivoire', 'iloveyou', 'welcome', 'letmein'];
+  function mdpTrivial(m) {
+    var b = m.toLowerCase(), loc = ((me && me.email) || '').split('@')[0].toLowerCase(), nom = ((me && me.nom) || '').toLowerCase().split(/\s+/);
+    if (/^(.)\1+$/.test(m)) return 'un seul caractère répété';
+    if ('0123456789012345678901234567890'.indexOf(b) >= 0 || 'abcdefghijklmnopqrstuvwxyz'.indexOf(b) >= 0 || '98765432109876543210'.indexOf(b) >= 0) return 'une suite trop simple';
+    if (/^\d+$/.test(m)) return 'uniquement des chiffres';
+    if (TRIVIAUX.some(function (t) { return b.indexOf(t) >= 0 && b.replace(/[^a-z]/g, '').length <= t.length + 2; })) return 'un mot de passe trop courant';
+    if (loc && loc.length > 2 && b.indexOf(loc.replace(/[^a-z]/g, '')) >= 0) return 'votre identifiant';
+    if (nom.some(function (x) { return x.length > 2 && b.indexOf(x) >= 0; })) return 'votre nom';
+    if (!/[a-zA-Z]/.test(m) || !/[^a-zA-Z]/.test(m)) return 'pas de mélange de lettres et de chiffres ou symboles';
+    return '';
+  }
+
   // ---------- login ----------
   function gateMsg(t) { $('gErr').textContent = t; }
   function init() {
     if (!window.supabase || !window.supabase.createClient) { gateMsg('Connexion indisponible : vérifiez votre accès à Internet puis rechargez la page.'); return; }
     sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
-    sb.auth.getSession().then(function (r) { if (r.data && r.data.session) enter(r.data.session.user); });
+    sb.auth.getSession().then(function (r) { if (r.data && r.data.session) enter(r.data.session.user, false); });
+    var qi = /[?&]inactif=(\d+)/.exec(location.search); if (qi) gateMsg('Vous avez été déconnecté après ' + qi[1] + ' minutes sans activité. Reconnectez-vous.');
     $('gateForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var btn = $('gBtn'); btn.disabled = true; btn.textContent = 'Connexion…'; gateMsg('');
       sb.auth.signInWithPassword({ email: $('gUser').value.trim(), password: $('gPass').value }).then(function (r) {
         btn.disabled = false; btn.textContent = 'Se connecter'; $('gPass').value = '';
-        if (r.error) { gateMsg(/invalid/i.test(r.error.message) ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible : ' + r.error.message); return; }
-        enter(r.data.user);
+        if (r.error) {
+          if (/invalid/i.test(r.error.message)) sb.rpc('noter_echec', { p_email: $('gUser').value.trim(), p_appareil: appareil() }).then(function () {}, function () {});
+          gateMsg(/invalid/i.test(r.error.message) ? 'E-mail ou mot de passe incorrect.' : 'Connexion impossible : ' + r.error.message); return;
+        }
+        enter(r.data.user, true);
       });
     });
-    $('btnLogout').addEventListener('click', function () { sb.auth.signOut().then(function () { location.reload(); }); });
+    $('btnLogout').addEventListener('click', function () { noter('deconnexion').then(function () { return sb.auth.signOut(); }).then(function () { try { sessionStorage.removeItem('gp_ouvert'); } catch (e) {} location.href = location.pathname; }); });
     $('gForgot').addEventListener('click', function () {
       var em = $('gUser').value.trim(); if (!em) { gateMsg('Saisissez d\u2019abord votre e-mail, puis cliquez à nouveau.'); return; }
       sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function (r) { gateMsg(r.error ? 'Envoi impossible : ' + r.error.message : 'Si ce compte existe, un e-mail de réinitialisation vient d\u2019être envoyé.'); });
     });
     sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') openPwd(true); });
   }
-  function enter(user) {
+  function enter(user, fresh) {
     sb.from('profils').select('*').eq('id', user.id).single().then(function (r) {
-      me = r.data || { id: user.id, nom: user.email, role: 'technicien' };
+      me = r.data || { id: user.id, nom: user.email, role: 'technicien' }; me.email = user.email;
       if (me.actif === false) { gateMsg('Ce compte est désactivé. Contactez la direction.'); sb.auth.signOut(); return; }
       var g = $('gate'); if (g) g.remove();
+      if (/[?&]inactif=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+      var deja = false; try { deja = sessionStorage.getItem('gp_ouvert') === user.id; sessionStorage.setItem('gp_ouvert', user.id); } catch (e) {}
+      if (fresh || !deja) noter(fresh ? 'connexion' : 'ouverture');
+      document.body.classList.toggle('lecture-seule', me.role !== 'admin' && me.lecture_seule === true);
+      sb.from('parametres').select('*').then(function (pr) { (pr.data || []).forEach(function (x) { PARAM[x.cle] = x.valeur; }); suivreActivite(); });
+      sb.rpc('mdp_expire').then(function (x) { if (x && x.data === true) { mdpForce = true; openPwd(false); $('pwdMsg').textContent = 'Votre mot de passe a plus de ' + PARAM.duree_mdp_jours + ' jours : choisissez-en un nouveau pour continuer.'; } }, function () {});
       $('who').textContent = (me.nom || user.email) + (me.role === 'admin' ? ' · admin' : '');
       $('userBox').classList.remove('hide');
       document.body.classList.toggle('is-admin', me.role === 'admin');
@@ -415,9 +458,9 @@
   // ---------- team ----------
   function renderTeam() {
     if (me.role !== 'admin') return;
-    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
+    $('teamList').innerHTML = '<table class="stack"><thead><tr><th>Nom</th><th>Initiales</th><th>Rôle</th><th>Actif</th><th>Dossiers</th><th>Outils métier</th><th>Archives</th><th>Lecture seule</th><th>Affaires en cours</th></tr></thead><tbody>' + team.map(function (p) {
       var n = dossiers.filter(function (d) { return d.technicien_id === p.id && d.statut !== 'livre' && d.statut !== 'annule'; }).length;
-      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td>' + n + '</td></tr>';
+      return '<tr><td><input type="text" data-p="' + esc(p.id) + '" data-f="nom" value="' + esc(p.nom) + '" aria-label="Nom"></td><td><input type="text" data-p="' + esc(p.id) + '" data-f="initiales" value="' + esc(p.initiales) + '" aria-label="Initiales" style="max-width:90px"></td><td><select data-p="' + esc(p.id) + '" data-f="role" aria-label="Rôle"' + (p.id === me.id ? ' disabled' : '') + '><option value="technicien"' + (p.role === 'technicien' ? ' selected' : '') + '>Technicien</option><option value="admin"' + (p.role === 'admin' ? ' selected' : '') + '>Admin</option></select></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="actif"' + (p.actif !== false ? ' checked' : '') + (p.id === me.id ? ' disabled' : '') + ' aria-label="Actif"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_dossiers"' + (p.acces_dossiers !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Accès aux dossiers"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="outils_metier"' + (p.outils_metier !== false ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours tous les onglets"' : '') + ' aria-label="Outils métier"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="acces_archives"' + (p.acces_archives || p.role === 'admin' ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin voit toujours les archives"' : '') + ' aria-label="Accès aux archives"></td><td><input type="checkbox" data-p="' + esc(p.id) + '" data-f="lecture_seule"' + (p.lecture_seule ? ' checked' : '') + (p.role === 'admin' ? ' disabled title="Un admin a tous les droits"' : '') + ' aria-label="Lecture seule"></td><td>' + n + '</td></tr>';
     }).join('') + '</tbody></table>';
     Array.prototype.forEach.call($('teamList').querySelectorAll('[data-p]'), function (el) {
       el.addEventListener('change', function () {
@@ -428,12 +471,14 @@
   }
 
   // ---------- password change ----------
-  function openPwd(recovery) { $('pwdDlg').classList.remove('hide'); $('pwdMsg').textContent = recovery ? 'Choisissez votre nouveau mot de passe.' : ''; $('pwd1').focus(); }
+  function openPwd(recovery) { $('pwdDlg').classList.remove('hide'); $('pwdCancel').classList.toggle('hide', mdpForce); $('pwdLen').textContent = PARAM.longueur_mdp; $('pwdMsg').textContent = recovery ? 'Choisissez votre nouveau mot de passe.' : ''; $('pwd1').focus(); }
   function savePwd(e) {
     e.preventDefault(); var a = $('pwd1').value, b = $('pwd2').value;
-    if (a.length < 10) { $('pwdMsg').textContent = 'Au moins 10 caractères.'; return; }
+    var lg = Math.max(6, +PARAM.longueur_mdp || 10), tr = mdpTrivial(a);
+    if (a.length < lg) { $('pwdMsg').textContent = 'Au moins ' + lg + ' caractères.'; return; }
+    if (tr) { $('pwdMsg').textContent = 'Mot de passe refusé : ' + tr + '.'; return; }
     if (a !== b) { $('pwdMsg').textContent = 'Les deux mots de passe sont différents.'; return; }
-    sb.auth.updateUser({ password: a }).then(function (r) { $('pwd1').value = ''; $('pwd2').value = ''; if (r.error) { $('pwdMsg').textContent = 'Échec : ' + r.error.message; return; } $('pwdDlg').classList.add('hide'); toast('Mot de passe modifié.'); });
+    sb.auth.updateUser({ password: a }).then(function (r) { $('pwd1').value = ''; $('pwd2').value = ''; if (r.error) { $('pwdMsg').textContent = 'Échec : ' + r.error.message; return; } noter('mdp_change'); mdpForce = false; $('pwdDlg').classList.add('hide'); toast('Mot de passe modifié.'); });
   }
 
   var tmo; function toast(t) { var el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(tmo); tmo = setTimeout(function () { el.classList.add('hide'); }, 3500); }
@@ -465,7 +510,7 @@
   $('clT').addEventListener('change', function (e) { clFilt.t = e.target.value; renderClients(); });
   $('btnPwd').addEventListener('click', function () { openPwd(false); });
   $('pwdForm').addEventListener('submit', savePwd);
-  $('pwdCancel').addEventListener('click', function () { $('pwdDlg').classList.add('hide'); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('dlg').classList.add('hide'); $('pwdDlg').classList.add('hide'); } });
+  $('pwdCancel').addEventListener('click', function () { if (!mdpForce) $('pwdDlg').classList.add('hide'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('dlg').classList.add('hide'); if (!mdpForce) $('pwdDlg').classList.add('hide'); } });
   init();
 })();
