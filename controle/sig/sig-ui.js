@@ -1,6 +1,6 @@
 // GéoPrisme – Conversion DWG/DXF vers SIG : interface (onglet SIG)
-import * as D from '../dt/dt-core.js?v=3';
-import * as G from './sig-core.js?v=2';
+import * as D from '../dt/dt-core.js?v=4';
+import * as G from './sig-core.js?v=3';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -41,7 +41,7 @@ async function load(f) {
     const lt = txt.filter(l => !/ILOT|ÎLOT/i.test(l) && /LOT|PARC|NUM/i.test(l));
     S.roles = {
       lim: new Set(g.lots), ilot: new Set(g.ilots),
-      num: new Set(lt.length ? lt : txt.filter(l => !/ILOT|ÎLOT|MAT|ALT|COD|TOPO/i.test(l))), inum: new Set(txt.filter(l => /ILOT|ÎLOT/i.test(l))),
+      num: new Set(D.guessTextRoles(M).lot.length ? D.guessTextRoles(M).lot : (lt.length ? lt : txt.filter(l => !/ILOT|ÎLOT|MAT|ALT|COD|TOPO/i.test(l)))), inum: new Set(D.guessTextRoles(M).ilot.length ? D.guessTextRoles(M).ilot : txt.filter(l => /ILOT|ÎLOT/i.test(l))),
       lig: new Set(Object.keys(M.layers).filter(has)), txt: new Set(txt)
     };
     renderLayers();

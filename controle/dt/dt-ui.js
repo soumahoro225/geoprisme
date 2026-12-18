@@ -1,5 +1,5 @@
 // GéoPrisme – Dossier technique : interface (onglet Foncier)
-import * as D from './dt-core.js?v=3';
+import * as D from './dt-core.js?v=4';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

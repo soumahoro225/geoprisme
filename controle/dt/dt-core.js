@@ -217,9 +217,18 @@ export function robustExtents(M) {
 export function guessLayers(M) {
   const names = Object.keys(M.layers);
   const has = l => M.polys.some(p => p.l === l);
-  const lots = names.filter(n => has(n) && /(^|[^A-Z])(LOT|LOTS|PARC|PARCEL|PARCELLE|PARCELLES|PARCELLAIRE|MORCEL)/i.test(n) && !/ILOT|ÎLOT|NUM|TEXT|TXT|COT/i.test(n));
-  const ilots = names.filter(n => has(n) && /ILOT|ÎLOT|BLOC/i.test(n) && !/NUM|TEXT|TXT/i.test(n));
+  const lots = names.filter(n => has(n) && /(^|[^A-Z])(LOT|LOTS|PARC|PARCEL|PARCELLE|PARCELLES|PARCELLAIRE|MORCEL)/i.test(n) && !/ILOT|ÎLOT|NUM|NOM|TEXT|TXT|COT|SURF|SUPERF|NON APPROUV|ANCIEN/i.test(n));
+  const ilots = names.filter(n => has(n) && /ILOT|ÎLOT|BLOC/i.test(n) && !/NUM|NOM|TEXT|TXT|SURF|SUPERF|COTAT|ANCIEN/i.test(n));
   return { lots: lots.length ? lots : names.filter(has), ilots };
+}
+
+// Rôles des calques de textes : numéros de lots, d'îlots, identifiant de parcelle, sections
+export function guessTextRoles(M) {
+  const by = {}; for (const t of M.texts) { const b = by[t.l] || (by[t.l] = { n: 0, num: 0 }); b.n++; if (/^[A-Za-z]?\d+[A-Za-z]?$/.test(t.s.trim())) b.num++; }
+  const EXCL = /SURF|SUPERF|COTAT|COTE|POINT|SOMMET|EQUIP|ÉQUIP|QUARTIER|TOPO|MAT|ALT|COD|CROIS|CARTOUCHE|CADRE|ANNOT/i;
+  const pick = (re, bonus, excl) => Object.entries(by).filter(([l, b]) => re.test(l) && !EXCL.test(l) && (!excl || !excl.test(l)) && b.num >= 3).map(([l, b]) => [l, b.num * (bonus && bonus.test(l) ? 1.5 : 1)]).sort((a, b) => b[1] - a[1]);
+  const lot = pick(/LOT|PARC|NUM|NOM/i, /LOT/i, /ILOT|ÎLOT|PARCEL|SECTION/i), ilot = pick(/ILOT|ÎLOT/i), id = pick(/PARCEL/i), sec = Object.keys(by).filter(l => /SECTION/i.test(l));
+  return { lot: lot.length ? [lot[0][0]] : [], ilot: ilot.length ? [ilot[0][0]] : [], id: id.length ? [id[0][0]] : [], sectionTxt: sec, sectionLim: Object.keys(M.layers).filter(l => /SECTION/i.test(l) && M.polys.some(p => p.l === l)) };
 }
 
 // ---------------------------------------------------------------- index spatial des segments
@@ -257,39 +266,42 @@ export function segIndex(M, layerSet, closeOpen) {
 const EPS = 0.002;  // tolérance de croisement (m)
 const SNAP = 0.004; // fusion des sommets (m)
 export function buildGraph(segs) {
-  // 1. découpe aux intersections
+  // 1. découpe aux intersections (grille : chaque paire n'est testée que dans sa première case commune)
   const n = segs.length, cuts = segs.map(() => [0, 1]);
-  // grille locale pour les paires
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const s of segs) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); }
-  const cell = Math.max(1, Math.sqrt(((x1 - x0 + 1) * (y1 - y0 + 1)) / Math.max(1, n)) * 1.5);
-  const G = new Map();
+  const lens = segs.map(s => Math.hypot(s[2] - s[0], s[3] - s[1])).sort((p, q) => p - q);
+  const cell = Math.max(0.5, (lens[Math.floor(lens.length / 2)] || 1) * 2);
+  const G = new Map(), rng = new Array(n), big = [];
   segs.forEach((s, k) => {
     const ia = Math.floor((Math.min(s[0], s[2]) - EPS) / cell), ib = Math.floor((Math.max(s[0], s[2]) + EPS) / cell), ja = Math.floor((Math.min(s[1], s[3]) - EPS) / cell), jb = Math.floor((Math.max(s[1], s[3]) + EPS) / cell);
-    for (let i = ia; i <= ib; i++) for (let j = ja; j <= jb; j++) { const key = i * 73856093 ^ j * 19349663; let a = G.get(key); if (!a) G.set(key, a = []); a.push(k); }
+    rng[k] = [ia, ib, ja, jb];
+    if ((ib - ia + 1) * (jb - ja + 1) > 4096) { big.push(k); return; }
+    for (let i = ia; i <= ib; i++) for (let j = ja; j <= jb; j++) { const key = i + ',' + j; let a = G.get(key); if (!a) G.set(key, a = []); a.push(k); }
   });
-  const done = new Set();
-  for (const a of G.values()) {
-    for (let u = 0; u < a.length; u++) for (let v = u + 1; v < a.length; v++) {
-      const i = a[u], j = a[v], key = i < j ? i * n + j : j * n + i; if (done.has(key)) continue; done.add(key);
-      const s = segs[i], t = segs[j];
-      const rx = s[2] - s[0], ry = s[3] - s[1], qx = t[2] - t[0], qy = t[3] - t[1];
-      const ls = Math.hypot(rx, ry), lt = Math.hypot(qx, qy); if (ls < 1e-9 || lt < 1e-9) continue;
-      const den = rx * qy - ry * qx;
-      const wx = t[0] - s[0], wy = t[1] - s[1];
-      if (Math.abs(den) / (ls * lt) > 1e-9) {
-        const ts = (wx * qy - wy * qx) / den, tt = (wx * ry - wy * rx) / den;
-        const es = EPS / ls, et = EPS / lt;
-        if (ts > -es && ts < 1 + es && tt > -et && tt < 1 + et) { cuts[i].push(Math.min(1, Math.max(0, ts))); cuts[j].push(Math.min(1, Math.max(0, tt))); }
-      } else {
-        // colinéaires : projeter les extrémités
-        const dist = Math.abs(wx * ry - wy * rx) / ls; if (dist > EPS) continue;
-        for (const [P, Q, k, L, R] of [[t, s, i, ls, [rx, ry]], [s, t, j, lt, [qx, qy]]]) {
-          for (const e of [[P[0], P[1]], [P[2], P[3]]]) { const tt2 = ((e[0] - Q[0]) * R[0] + (e[1] - Q[1]) * R[1]) / (L * L); if (tt2 > 0 && tt2 < 1) cuts[k].push(tt2); }
-        }
+  function test(i, j) {
+    const s = segs[i], t = segs[j];
+    const rx = s[2] - s[0], ry = s[3] - s[1], qx = t[2] - t[0], qy = t[3] - t[1];
+    const ls = Math.hypot(rx, ry), lt = Math.hypot(qx, qy); if (ls < 1e-9 || lt < 1e-9) return;
+    if (Math.max(s[0], s[2]) + EPS < Math.min(t[0], t[2]) || Math.max(t[0], t[2]) + EPS < Math.min(s[0], s[2]) || Math.max(s[1], s[3]) + EPS < Math.min(t[1], t[3]) || Math.max(t[1], t[3]) + EPS < Math.min(s[1], s[3])) return;
+    const den = rx * qy - ry * qx, wx = t[0] - s[0], wy = t[1] - s[1];
+    if (Math.abs(den) / (ls * lt) > 1e-9) {
+      const ts = (wx * qy - wy * qx) / den, tt = (wx * ry - wy * rx) / den, es = EPS / ls, et = EPS / lt;
+      if (ts > -es && ts < 1 + es && tt > -et && tt < 1 + et) { cuts[i].push(Math.min(1, Math.max(0, ts))); cuts[j].push(Math.min(1, Math.max(0, tt))); }
+    } else {
+      const dist = Math.abs(wx * ry - wy * rx) / ls; if (dist > EPS) return;
+      for (const [P, Q, k, L, R] of [[t, s, i, ls, [rx, ry]], [s, t, j, lt, [qx, qy]]]) {
+        for (const e of [[P[0], P[1]], [P[2], P[3]]]) { const tt2 = ((e[0] - Q[0]) * R[0] + (e[1] - Q[1]) * R[1]) / (L * L); if (tt2 > 0 && tt2 < 1) cuts[k].push(tt2); }
       }
     }
   }
+  for (const [key, a] of G) {
+    const [ci, cj] = key.split(',').map(Number);
+    for (let u = 0; u < a.length; u++) for (let v = u + 1; v < a.length; v++) {
+      const i = a[u], j = a[v], ri = rng[i], rj = rng[j];
+      if (Math.max(ri[0], rj[0]) !== ci || Math.max(ri[2], rj[2]) !== cj) continue; // paire déjà vue dans une case précédente
+      test(i, j);
+    }
+  }
+  for (const i of big) for (let j = 0; j < n; j++) if (j !== i && !(big.includes(j) && j < i)) test(i, j);
   // 2. sommets fusionnés
   const nodes = [], nmap = new Map();
   const nodeId = (x, y) => {

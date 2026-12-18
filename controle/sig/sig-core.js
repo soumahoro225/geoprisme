@@ -1,5 +1,5 @@
 // GéoPrisme – Conversion DWG/DXF vers formats SIG (cœur sans DOM, testable sous Node)
-import * as D from '../dt/dt-core.js?v=3';
+import * as D from '../dt/dt-core.js?v=4';
 
 // ---------------------------------------------------------------- projections
 export const CRS = {
@@ -37,7 +37,7 @@ export function convert(M, opts) {
     const idx = D.segIndex(M, new Set([...opts.lim, ...(opts.ilotLim || [])]), opts.lim);
     const g = D.buildGraph(idx.segs);
     const faces = D.allFaces(g, 1);
-    const numTexts = M.texts.filter(t => opts.numTxt(t.l));
+    const numTexts = M.texts.filter(t => opts.numTxt(t.l)), idTexts = opts.idTxt ? M.texts.filter(t => opts.idTxt(t.l)) : [];
     const used = new Set();
     let sansNum = 0, multi = 0;
     for (const f of faces) {
@@ -48,15 +48,12 @@ export function convert(M, opts) {
       if (!num) { sansNum++; if (opts.seulementNumerotees) continue; }
       if (num.includes('&')) multi++;
       const C = D.compute(D.orderCW(P));
-      out.parcelles.push({ poly: P, a: { NUM: num, ILOT: '', SURF_M2: round(C.surface, 3), PERIM_M: round(C.perim, 3), NB_SOMMET: P.length, CONTROLE: !num ? 'SANS_NUMERO' : num.includes('&') ? 'PLUSIEURS_NUMEROS' : 'OK' } });
+      const idp = opts.idTxt ? D.guessNumber(idTexts.filter(t => inBox(P, t) && D.pointIn(P, t.x, t.y))) : '';
+      out.parcelles.push({ poly: P, a: Object.assign({ NUM: num, ILOT: '' }, opts.idTxt ? { ID_PARCEL: idp } : {}, opts.sectionLim ? { SECTION: '' } : {}, { SURF_M2: round(C.surface, 3), PERIM_M: round(C.perim, 3), NB_SOMMET: P.length, CONTROLE: !num ? 'SANS_NUMERO' : num.includes('&') ? 'PLUSIEURS_NUMEROS' : 'OK' }) });
     }
     // numéros de lots non placés dans une parcelle fermée
     const orphelins = numTexts.filter(t => !used.has(t) && /^[A-Za-z]?\d+[A-Za-z]?$/.test(t.s.trim()));
-    // doublons
-    const cnt = {}; out.parcelles.forEach(p => { if (p.a.NUM) cnt[p.a.NUM] = (cnt[p.a.NUM] || 0) + 1; });
-    const doublons = Object.keys(cnt).filter(k => cnt[k] > 1);
-    out.parcelles.forEach(p => { if (doublons.includes(p.a.NUM)) p.a.CONTROLE = 'NUMERO_EN_DOUBLE'; });
-    rep.parcelles = { total: out.parcelles.length, sansNum, multi, orphelins: orphelins.map(t => ({ s: t.s, x: t.x, y: t.y })), doublons, faces: faces.length };
+    rep.parcelles = { total: out.parcelles.length, sansNum, multi, orphelins: orphelins.map(t => ({ s: t.s, x: t.x, y: t.y })), doublons: [], faces: faces.length };
   }
   // -- îlots
   if (opts.ilotLim && opts.ilotLim.size) {
@@ -65,7 +62,7 @@ export function convert(M, opts) {
     const T0 = M.texts.filter(t => opts.ilotTxt(t.l));
     for (const f of faces) {
       const P = f.poly; const T = T0.filter(t => inBox(P, t) && D.pointIn(P, t.x, t.y)); const num = D.guessNumber(T);
-      if (!num && opts.seulementNumerotees) continue;
+      if (!num && opts.seulementNumerotees && T0.length) continue;
       out.ilots.push({ poly: P, a: { NUM: num, SURF_M2: round(Math.abs(D.polyArea(P)), 3), NB_LOTS: 0 } });
     }
     // rattachement parcelle -> îlot
@@ -75,6 +72,23 @@ export function convert(M, opts) {
       if (il) { p.a.ILOT = il.a.NUM; il.a.NB_LOTS++; }
     }
     rep.ilots = { total: out.ilots.length, sansNum: out.ilots.filter(i => !i.a.NUM).length };
+  }
+  // -- sections (facultatif)
+  if (opts.sectionLim && opts.sectionLim.size) {
+    const idx = D.segIndex(M, opts.sectionLim, opts.sectionLim), faces = D.allFaces(D.buildGraph(idx.segs), 100);
+    const T0 = M.texts.filter(t => opts.sectionTxt && opts.sectionTxt(t.l));
+    const secs = faces.map(f => ({ poly: f.poly, nom: (T0.find(t => D.pointIn(f.poly, t.x, t.y)) || { s: '' }).s.trim() }));
+    for (const p of out.parcelles) { const ip = D.interiorPoint(p.poly); const sc = secs.find(x => inBox(x.poly, { x: ip[0], y: ip[1] }) && D.pointIn(x.poly, ip[0], ip[1])); if (sc) p.a.SECTION = sc.nom; }
+    rep.sections = secs.length;
+  }
+  // -- doublons : même numéro dans le même îlot (ou même numéro tout court s'il n'y a pas d'îlots)
+  if (out.parcelles.length) {
+    const avecIlot = out.ilots.length > 0, key = p => avecIlot ? p.a.ILOT + '|' + p.a.NUM : p.a.NUM;
+    const cnt = {}, cntNum = {}; out.parcelles.forEach(p => { if (p.a.NUM) { cnt[key(p)] = (cnt[key(p)] || 0) + 1; cntNum[p.a.NUM] = (cntNum[p.a.NUM] || 0) + 1; } });
+    const dk = new Set(Object.keys(cnt).filter(k => cnt[k] > 1));
+    out.parcelles.forEach(p => { if (p.a.NUM && dk.has(key(p))) p.a.CONTROLE = 'NUMERO_EN_DOUBLE'; });
+    rep.parcelles.doublons = [...dk].map(k => avecIlot ? 'lot ' + k.split('|')[1] + (k.split('|')[0] ? ' (îlot ' + k.split('|')[0] + ')' : ' (hors îlot)') : k);
+    rep.parcelles.numerosRepetes = Object.keys(cntNum).filter(k => cntNum[k] > 1).length;
   }
   // -- sommets des parcelles (uniques)
   const key = p => p[0].toFixed(3) + ',' + p[1].toFixed(3); const som = new Map();

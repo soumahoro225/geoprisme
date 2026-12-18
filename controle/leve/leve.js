@@ -235,7 +235,7 @@ $('bCalReset').addEventListener('click', async () => { if (!P().cal || !confirm(
 
 // ------------------------------------------------------------ import
 let D = null, libre = null;
-async function core() { if (!D) D = await import('../dt/dt-core.js?v=3'); return D; }
+async function core() { if (!D) D = await import('../dt/dt-core.js?v=4'); return D; }
 async function loadPlan(name, buf, silent) {
   try {
     const d = await core(); const head = new TextDecoder('latin1').decode(new Uint8Array(buf.slice(0, 6)));

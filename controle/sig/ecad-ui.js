@@ -1,6 +1,6 @@
 // GéoPrisme – e-cadastre : cartothèque des localités et SIG web (Leaflet + Supabase)
-import * as D from '../dt/dt-core.js?v=3';
-import * as G from './sig-core.js?v=2';
+import * as D from '../dt/dt-core.js?v=4';
+import * as G from './sig-core.js?v=3';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -165,29 +165,33 @@ async function store(genre, nom, gj, source, surf) {
   E.couches.push(ins.data); E.data[ins.data.id] = gj;
 }
 $('ecFile').addEventListener('change', async () => {
-  const f = $('ecFile').files[0]; if (!f || !E.cur) return; $('ecFile').disabled = true;
-  try {
-    const base = f.name.replace(/\.[^.]+$/, '');
-    if (/\.(geo)?json$/i.test(f.name)) {
-      up('Lecture du GeoJSON…'); const gj = JSON.parse(await f.text()); if (!gj.features) throw new Error('ce fichier n’est pas une collection GeoJSON');
-      const genre = /ilot/i.test(f.name) ? 'ilots' : /parcel|lot/i.test(f.name) ? 'parcelles' : 'autre';
-      await store(genre, base, gj, f.name, null);
-    } else {
-      up('Lecture du plan…'); const M = await readPlan(f);
-      const g = D.guessLayers(M), txt = [...new Set(M.texts.map(t => t.l))], lt = txt.filter(l => !/ILOT|ÎLOT/i.test(l) && /LOT|PARC|NUM/i.test(l));
-      const numL = new Set(lt.length ? lt : txt.filter(l => !/ILOT|ÎLOT|MAT|ALT|COD|TOPO/i.test(l))), ilL = new Set(txt.filter(l => /ILOT|ÎLOT/i.test(l)));
-      up('Reconstruction des parcelles…'); await new Promise(r => setTimeout(r, 20));
-      const { out, rep } = G.convert(M, { lim: new Set(g.lots), ilotLim: new Set(g.ilots), numTxt: l => numL.has(l), ilotTxt: l => ilL.has(l), seulementNumerotees: true });
-      if (!out.parcelles.length) throw new Error('aucune parcelle fermée et numérotée trouvée (calques des lots : ' + (g.lots.join(', ') || 'aucun') + ')');
-      const crs = E.cur.zone_utm === 29 ? 32629 : 32630;
-      const surf = out.parcelles.reduce((s, p) => s + p.a.SURF_M2, 0);
-      up('Envoi des parcelles…'); await store('parcelles', base + ' – parcelles', JSON.parse(G.toGeoJSON('poly', out.parcelles, crs)), f.name, surf);
-      if (out.ilots.length) { up('Envoi des îlots…'); await store('ilots', base + ' – îlots', JSON.parse(G.toGeoJSON('poly', out.ilots, crs)), f.name, out.ilots.reduce((s, p) => s + p.a.SURF_M2, 0)); }
-      const P = rep.parcelles; up(`${out.parcelles.length} parcelles et ${out.ilots.length} îlots ajoutés.${P.doublons.length ? ' Numéros en double : ' + P.doublons.join(', ') + '.' : ''}${P.orphelins.length ? ' ' + P.orphelins.length + ' numéro(s) hors contour fermé.' : ''}`);
-    }
-    for (const k of Object.keys(E.layers)) { E.map.removeLayer(E.layers[k]); E.ctl.removeLayer(E.layers[k]); } E.layers = {};
-    await loadLayers();
-  } catch (e) { console.error(e); up('Impossible : ' + e.message); }
+  const files = [...$('ecFile').files]; if (!files.length || !E.cur) return; $('ecFile').disabled = true;
+  const bilans = [];
+  for (const f of files) {
+    try {
+      const base = f.name.replace(/\.[^.]+$/, '');
+      if (/\.(geo)?json$/i.test(f.name)) {
+        up('Lecture de ' + f.name + '…'); const gj = JSON.parse(await f.text()); if (!gj.features) throw new Error('ce fichier n’est pas une collection GeoJSON');
+        const genre = /ilot|îlot/i.test(f.name) ? 'ilots' : /parcel|lot/i.test(f.name) ? 'parcelles' : 'autre';
+        const surf = gj.features.reduce((s, x) => s + (+(x.properties || {}).SURF_M2 || 0), 0) || null;
+        up('Envoi de ' + f.name + '…'); await store(genre, base, gj, f.name, surf); bilans.push(f.name + ' : ' + gj.features.length + ' objets');
+      } else {
+        up('Lecture de ' + f.name + '…'); const M = await readPlan(f);
+        const g = D.guessLayers(M), r = D.guessTextRoles(M);
+        up('Reconstruction des parcelles de ' + f.name + '…'); await new Promise(res => setTimeout(res, 20));
+        const { out, rep } = G.convert(M, { lim: new Set(g.lots), ilotLim: new Set(g.ilots), numTxt: l => r.lot.includes(l), ilotTxt: l => r.ilot.includes(l), idTxt: r.id.length ? l => r.id.includes(l) : null, sectionLim: r.sectionLim.length ? new Set(r.sectionLim) : null, sectionTxt: l => r.sectionTxt.includes(l), seulementNumerotees: true });
+        if (!out.parcelles.length) throw new Error('aucune parcelle fermée et numérotée trouvée (calques des lots : ' + (g.lots.join(', ') || 'aucun') + ', numéros : ' + (r.lot.join(', ') || 'aucun') + ')');
+        const crs = E.cur.zone_utm === 29 ? 32629 : 32630, surf = out.parcelles.reduce((s, p) => s + p.a.SURF_M2, 0);
+        up('Envoi des parcelles…'); await store('parcelles', base + ' – parcelles', JSON.parse(G.toGeoJSON('poly', out.parcelles, crs)), f.name, surf);
+        if (out.ilots.length) { up('Envoi des îlots…'); await store('ilots', base + ' – îlots', JSON.parse(G.toGeoJSON('poly', out.ilots, crs)), f.name, out.ilots.reduce((s, p) => s + p.a.SURF_M2, 0)); }
+        const P = rep.parcelles;
+        bilans.push(`${f.name} : ${out.parcelles.length} parcelles, ${out.ilots.length} îlots (calques ${g.lots.join(', ')} ; numéros ${r.lot.join(', ')})${P.doublons.length ? ' · ' + P.doublons.length + ' doublon(s)' : ''}${P.orphelins.length ? ' · ' + P.orphelins.length + ' numéro(s) hors contour fermé' : ''}`);
+      }
+    } catch (e) { console.error(e); bilans.push(f.name + ' : impossible, ' + e.message); }
+  }
+  up(bilans.join(' — '));
+  for (const k of Object.keys(E.layers)) { E.map.removeLayer(E.layers[k]); E.ctl.removeLayer(E.layers[k]); } E.layers = {};
+  await loadLayers();
   $('ecFile').disabled = false; $('ecFile').value = '';
 });
 addEventListener('resize', () => { if (E.map && !$('ecView').classList.contains('hide')) setTimeout(() => E.map.invalidateSize(), 50); });
