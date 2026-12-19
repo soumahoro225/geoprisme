@@ -25,7 +25,8 @@ function wireDrop(drop, input, fn) {
   ['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('has'); }));
   drop.addEventListener('drop', ev => { ev.preventDefault(); if (ev.dataTransfer.files[0]) fn(ev.dataTransfer.files); });
 }
-wireDrop($('clDrop'), $('clFile'), async files => {
+wireDrop($('clDrop'), $('clFile'), files => chargerPlan(files));
+async function chargerPlan(files) {
   const f = files[0];
   try {
     status('Lecture de ' + f.name + '…'); const M = await readPlan(f); if (!M.polys.length) throw new Error('aucun trait');
@@ -40,7 +41,7 @@ wireDrop($('clDrop'), $('clFile'), async files => {
     status(M.polys.length.toLocaleString('fr-FR') + ' traits, ' + M.texts.length.toLocaleString('fr-FR') + ' textes. Calques des lots : ' + g.lots.join(', ') + '.');
     S.clicks = []; S.P = null; resize(); fit();
   } catch (e) { console.error(e); status('Impossible de lire ce plan : ' + e.message, true); }
-});
+}
 
 // ------------------------------------------------------------ visionneuse
 const cv = $('clCanvas'), ctx = cv.getContext('2d'); let W = 0, H = 0, dpr = 1;
@@ -69,8 +70,9 @@ function paint() {
   addEventListener('resize', () => { if (S.M) resize(); });
   document.querySelectorAll('[data-sub=cl]').forEach(b => b.addEventListener('click', () => setTimeout(() => { if (S.M) resize(); }, 30)));
 }
-function pick(px, py, add) {
-  const w = toW(px, py); S.clicks = add && S.P ? S.clicks.concat([w]) : [w];
+function pick(px, py, add) { pickW(toW(px, py), add); }
+function pickW(w, add) {
+  S.clicks = add && S.P ? S.clicks.concat([w]) : [w];
   const r = D.findParcel(S.idx, S.clicks); if (r.error) { status(r.error, true); if (add) S.clicks.pop(); return; }
   S.P = D.orderCW(r.poly);
   const nums = S.clicks.map(c => { const o = S.clicks.length > 1 ? D.findParcel(S.idx, [c]) : r; return o.poly ? D.guessNumber(D.textsInside(S.M, o.poly, l => S.lotTxt.has(l))) : ''; }).filter(Boolean);
@@ -217,3 +219,7 @@ $('clForm').addEventListener('submit', async e => {
   btn.disabled = false;
 });
 window.__gpCL = { S, toS };
+
+// Accès pour l'envoi d'un lot depuis OGECI Géofoncier (foncier-ogeci.js)
+window.gpFoncier = window.gpFoncier || {};
+window.gpFoncier.cl = { charger: f => chargerPlan([f]), choisir: w => { pickW(w, false); if (S.P) fit(S.P); return !!S.P; } };

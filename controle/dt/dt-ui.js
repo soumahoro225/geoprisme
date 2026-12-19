@@ -162,9 +162,9 @@ function setMode(m) {
 }
 function clearSel() { S.clicks = []; S.ilotClicks = []; S.parcel = null; S.ilot = null; S.bornes = []; S.ilotKeep = []; $('dtSelInfo').classList.add('hide'); $('dtFormCard').classList.add('hide'); $('dtOutCard').classList.add('hide'); }
 
-function pick(px, py, add) {
+function pick(px, py, add) { if (S.M) pickW(toWorld(px, py), add); }
+function pickW(w, add) {
   if (!S.M) return;
-  const w = toWorld(px, py);
   if (S.mode === 'ilot') {
     S.ilotClicks = add ? (S.ilotClicks || []).concat([w]) : [w];
     const r = D.findParcel(S.idxIlots || S.idxLots, S.ilotClicks);
@@ -297,3 +297,7 @@ $('dtForm') && $('dtForm').addEventListener('submit', async e => {
 addEventListener('hashchange', () => { if (location.hash === '#foncier' && S.M) setTimeout(resize, 30); });
 // Accès de diagnostic (console)
 window.__gpDT = { S, toScreen: (x, y) => [(x - S.org[0] - S.view.cx) * S.view.s + W / 2, -(y - S.org[1] - S.view.cy) * S.view.s + H / 2] };
+
+// Accès pour l'envoi d'un lot depuis OGECI Géofoncier (foncier-ogeci.js)
+window.gpFoncier = window.gpFoncier || {};
+window.gpFoncier.dt = { charger: f => load(f), choisir: w => { setMode('lot'); pickW(w, false); if (S.parcel) fit(S.parcel); return !!S.parcel; } };

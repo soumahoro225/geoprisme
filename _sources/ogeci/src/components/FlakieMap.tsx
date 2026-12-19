@@ -47,6 +47,7 @@ export default function FlakieMap({onSelect,onDataChange,onViewportChange,onFilt
         const nextCollection=payload.data as ParcelFeatureCollection;
         hasFittedData.current=false;
         setCollection(nextCollection);
+        (window as unknown as {__ogeciIlots?:unknown}).__ogeciIlots=nextCollection.ilots||[];
         onFilterOptionsChangeRef.current?.({
           experts:uniqueValues(nextCollection.features.map(feature=>feature.properties.expertGeo)),
           approvals:uniqueValues(nextCollection.features.map(feature=>feature.properties.approved)),
