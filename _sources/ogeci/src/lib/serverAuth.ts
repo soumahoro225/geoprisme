@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-const url=undefined||"https://etgpfrleojjfswdyhuaz.supabase.co";
-const key=undefined||"sb_publishable_SSmBo5rdDeRWYyRVYb0L2Q_En1biEZ4";
+const url=undefined||"https://qcnrrzhopwiizhqpjrwu.supabase.co";
+const key=undefined||"sb_publishable_X1a443itSvKikmtkcQ7sPA_Fej-nQt7";
 
 export const clientForRequest=(request:Request)=>createClient(url,key,{global:{headers:{Authorization:request.headers.get("authorization")||""}},auth:{persistSession:false,autoRefreshToken:false}});
 
