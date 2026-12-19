@@ -1127,11 +1127,10 @@ body.is-admin .tech-only{display:none!important}
 <div class="tab-panel hide" id="panel-ogeci">
 <section class="card" style="padding-bottom:12px">
 <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px">
-<div><h2>OGECI Géofoncier</h2><p class="sub">Plateforme nationale foncière de l’OGECI : carte des lots et îlots, fiche du lot, dossier technique, rapports et imports. Connectez-vous avec votre compte OGECI (distinct de votre compte GéoPrisme).</p></div>
-<div class="row noprint" style="gap:8px"><button class="btn small sec" type="button" id="ogReload">Recharger</button><a class="btn small" id="ogOpen" href="https://ogeci-foncier.vercel.app/" target="_blank" rel="noopener">Ouvrir en plein écran ↗</a></div>
+<div><h2>OGECI Géofoncier</h2><p class="sub">Plateforme nationale foncière de l’OGECI : carte des lots et îlots, fiche du lot, dossier technique, rapports et imports. Hébergée sur geoprisme.com/ogeci. Connectez-vous avec votre compte OGECI (distinct de votre compte GéoPrisme).</p></div>
+<div class="row noprint" style="gap:8px"><button class="btn small sec" type="button" id="ogReload">Recharger</button><a class="btn small" id="ogOpen" href="/ogeci/" target="_blank" rel="noopener">Ouvrir en plein écran ↗</a></div>
 </div>
-<iframe id="ogFrame" title="OGECI Géofoncier" data-src="https://ogeci-foncier.vercel.app/" style="width:100%;height:calc(100vh - 230px);min-height:560px;border:1px solid var(--line,#e3e7ef);border-radius:12px;margin-top:12px;background:#fff" allow="geolocation; clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<p class="muted" style="font-size:13px;margin:8px 0 0">Si la connexion ne tient pas dans ce cadre (certains navigateurs bloquent les sessions dans un cadre), utilisez « Ouvrir en plein écran ».</p>
+<iframe id="ogFrame" title="OGECI Géofoncier" data-src="/ogeci/" style="width:100%;height:calc(100vh - 230px);min-height:560px;border:1px solid var(--line,#e3e7ef);border-radius:12px;margin-top:12px;background:#fff" allow="geolocation; clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </section>
 </div>
 </main>

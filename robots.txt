@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /signature.html
 Disallow: /controle/
+Disallow: /ogeci/
 
 Sitemap: https://geoprisme.com/sitemap.xml

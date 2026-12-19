@@ -1,0 +1,12 @@
+{
+  "meta": {
+    "name": "Démonstration OGECI",
+    "crs": "EPSG:4326",
+    "source": "Aucune donnée parcellaire publiée",
+    "lotCount": 0,
+    "ilotCount": 0,
+    "bboxWgs84": [[4.35, -8.60], [10.74, -2.49]]
+  },
+  "ilots": [],
+  "lots": []
+}
