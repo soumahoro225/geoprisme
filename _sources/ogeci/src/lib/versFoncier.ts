@@ -2,7 +2,7 @@
 // Un petit plan DXF (UTM 30N, EPSG:32630) est construit avec le lot, ses voisins et les îlots, puis transmis
 // par le stockage local du navigateur (même site) à /controle/#foncier, qui le charge et sélectionne le lot.
 import proj4 from "proj4";
-import type { MapLot, IlotFeature } from "./domain";
+import type { MapLot, IlotFeature, ParcelFeature } from "./domain";
 
 const UTM30 = "+proj=utm +zone=30 +datum=WGS84 +units=m +no_defs";
 const toUtm = (lon: number, lat: number) => proj4("EPSG:4326", UTM30, [lon, lat]) as [number, number];
@@ -24,8 +24,13 @@ export function envoyerVersFoncier(outil: "dt" | "cl", lot: MapLot, lots: MapLot
   const [lat0, lon0] = lot.centroid, R = 300; // mètres autour du lot
   const proche = (lat: number, lon: number) => Math.abs(lat - lat0) * 111000 < R && Math.abs(lon - lon0) * 111000 * Math.cos(lat0 * Math.PI / 180) < R;
   const ents: string[] = [];
-  for (const l of lots) {
-    if (l.id !== lot.id && !proche(l.centroid[0], l.centroid[1])) continue;
+  // tous les lots de la base (la liste affichée peut être filtrée par la recherche)
+  const tous = ((window as unknown as { __ogeciLots?: ParcelFeature[] }).__ogeciLots) || [];
+  const liste = tous.length ? tous.map(ft => ({ id: ft.id, lot: ft.properties.lot, geometry: ft.geometry, lat: ft.properties.centroid[1], lon: ft.properties.centroid[0] }))
+    : lots.map(l => ({ id: l.id, lot: l.lot, geometry: l.geometry, lat: l.centroid[0], lon: l.centroid[1] }));
+  if (!liste.some(l => l.id === lot.id)) liste.push({ id: lot.id, lot: lot.lot, geometry: lot.geometry, lat: lot.centroid[0], lon: lot.centroid[1] });
+  for (const l of liste) {
+    if (l.id !== lot.id && !proche(l.lat, l.lon)) continue;
     for (const r of rings(l.geometry)) { ents.push(poly("LOTS", r)); const [x, y] = centre(r); if (l.lot && l.lot !== "—") ents.push(text("NUM_LOT", l.lot, x, y, 1.5)); }
   }
   for (const il of ilots) {
