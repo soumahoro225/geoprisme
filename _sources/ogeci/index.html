@@ -8,5 +8,9 @@
 <meta name="description" content="Géoportail national des géomètres-experts de Côte d’Ivoire.">
 <link rel="icon" href="./favicon.svg">
 </head>
-<body class="antialiased"><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<body class="antialiased"><div id="root"></div><script type="module" src="/src/main.tsx"></script><script>
+// Si l'appli ne démarre pas (ancienne version gardée en cache par le navigateur), on recharge une fois sans cache.
+setTimeout(function () { try { var r = document.getElementById('root'); if (r && !r.children.length && !sessionStorage.getItem('ogeci-recharge')) { sessionStorage.setItem('ogeci-recharge', '1'); location.replace(location.pathname + '?r=' + Date.now() + location.hash); } else if (r && r.children.length) { sessionStorage.removeItem('ogeci-recharge'); } } catch (e) {} }, 5000);
+</script>
+</body>
 </html>

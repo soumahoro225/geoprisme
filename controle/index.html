@@ -1503,10 +1503,10 @@ $('btnDemo').addEventListener('click', function () {
     const cl = document.body.classList, ok = cl.contains('dossiers-seul') ? ['dossiers'] : cl.contains('sans-dossiers') ? names.slice(1) : names, h = location.hash.replace('#', ''), cur = ok.includes(h) ? h : ok[0];
     tabs.forEach(a => a.setAttribute('aria-selected', a.dataset.tab === cur ? 'true' : 'false'));
     names.forEach(n => document.getElementById('panel-' + n).classList.toggle('hide', n !== cur));
-    const og = document.getElementById('ogFrame'); if (cur === 'ogeci' && og && !og.src) og.src = og.dataset.src;
+    const og = document.getElementById('ogFrame'); if (cur === 'ogeci' && og && !og.getAttribute('src')) og.src = og.dataset.src + '?t=' + Date.now();
     const act = document.querySelector('.tabs a[aria-selected=true]'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
-  document.getElementById('ogReload').addEventListener('click', () => { const og = document.getElementById('ogFrame'); og.src = og.dataset.src; });
+  document.getElementById('ogReload').addEventListener('click', () => { const og = document.getElementById('ogFrame'); og.src = og.dataset.src + '?t=' + Date.now(); });
   addEventListener('hashchange', show); addEventListener('gp-acces', show); show();
 }
 </script>
