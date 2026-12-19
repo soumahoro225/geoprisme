@@ -61,9 +61,8 @@ function Dashboard(){
         <div><h1>OGECI Foncier</h1><p>Plateforme nationale des géomètres-experts · <span className="mono">{fmt(mapData?.meta.lotCount??0)} lots</span></p></div>
         <div className="header-spacer"/>
         <span className="user-role">{profile.full_name||profile.email}<b>{profile.role}</b></span>
-        {profile.role==="administrateur"&&<button className="btn ghost" onClick={()=>setUsersOpen(true)}>Utilisateurs</button>}
         {(profile.role==="administrateur"||profile.role==="geometre")&&<button className="btn ghost" onClick={()=>setImportOpen(true)}>Importer des données</button>}
-        <button className="btn module-btn" onClick={()=>setCabinetOpen(true)}>Gestion de cabinet</button>
+        <a className="btn module-btn" href="/controle/#dossiers" target="_top" style={{textDecoration:"none"}}>Gestion de cabinet</a>
         <select className="select" aria-label="Lotissement"><option>Aucune couche publiée</option></select>
         <button className="btn" onClick={()=>setDrawer(true)}>Filtres &amp; exports</button>
         <button className="logout-btn" onClick={signOut} aria-label="Se déconnecter">↪</button>
