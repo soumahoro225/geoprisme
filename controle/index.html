@@ -181,6 +181,7 @@ body.is-admin .tech-only{display:none!important}
 <a href="#sig" role="tab" data-tab="sig">SIG</a>
 <a href="#photogrammetrie" role="tab" data-tab="photogrammetrie">Photogrammétrie</a>
 <a href="#copropriete" role="tab" data-tab="copropriete">Étude de copropriété</a>
+<a href="#ogeci" role="tab" data-tab="ogeci">OGECI Géofoncier</a>
 </div>
 </nav>
 </header>
@@ -1123,6 +1124,16 @@ body.is-admin .tech-only{display:none!important}
 <p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
 </section>
 </div>
+<div class="tab-panel hide" id="panel-ogeci">
+<section class="card" style="padding-bottom:12px">
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px">
+<div><h2>OGECI Géofoncier</h2><p class="sub">Plateforme nationale foncière de l’OGECI : carte des lots et îlots, fiche du lot, dossier technique, rapports et imports. Connectez-vous avec votre compte OGECI (distinct de votre compte GéoPrisme).</p></div>
+<div class="row noprint" style="gap:8px"><button class="btn small sec" type="button" id="ogReload">Recharger</button><a class="btn small" id="ogOpen" href="https://ogeci-foncier.vercel.app/" target="_blank" rel="noopener">Ouvrir en plein écran ↗</a></div>
+</div>
+<iframe id="ogFrame" title="OGECI Géofoncier" data-src="https://ogeci-foncier.vercel.app/" style="width:100%;height:calc(100vh - 230px);min-height:560px;border:1px solid var(--line,#e3e7ef);border-radius:12px;margin-top:12px;background:#fff" allow="geolocation; clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<p class="muted" style="font-size:13px;margin:8px 0 0">Si la connexion ne tient pas dans ce cadre (certains navigateurs bloquent les sessions dans un cadre), utilisez « Ouvrir en plein écran ».</p>
+</section>
+</div>
 </main>
 
 <script>
@@ -1488,13 +1499,15 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
 {
-  const tabs = document.querySelectorAll('.tabs a'), names = ['dossiers', 'topographie', 'foncier', 'sig', 'photogrammetrie', 'copropriete'];
+  const tabs = document.querySelectorAll('.tabs a'), names = ['dossiers', 'topographie', 'foncier', 'sig', 'photogrammetrie', 'copropriete', 'ogeci'];
   function show() {
     const cl = document.body.classList, ok = cl.contains('dossiers-seul') ? ['dossiers'] : cl.contains('sans-dossiers') ? names.slice(1) : names, h = location.hash.replace('#', ''), cur = ok.includes(h) ? h : ok[0];
     tabs.forEach(a => a.setAttribute('aria-selected', a.dataset.tab === cur ? 'true' : 'false'));
     names.forEach(n => document.getElementById('panel-' + n).classList.toggle('hide', n !== cur));
+    const og = document.getElementById('ogFrame'); if (cur === 'ogeci' && og && !og.src) og.src = og.dataset.src;
     const act = document.querySelector('.tabs a[aria-selected=true]'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
+  document.getElementById('ogReload').addEventListener('click', () => { const og = document.getElementById('ogFrame'); og.src = og.dataset.src; });
   addEventListener('hashchange', show); addEventListener('gp-acces', show); show();
 }
 </script>
