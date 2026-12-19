@@ -18,7 +18,7 @@ const pill = d => d.archive_le ? '<span class="pill arch">Archivé le ' + dfr(d.
 const lock = d => d.version === 0 ? '<span class="muted">sans fichier</span>' : d.verrouille ? '🔒 v' + d.version : '<strong style="color:#8a5a00">🔓 v' + d.version + ' ouvert</strong>';
 
 function opts(sel, obj, first) { sel.innerHTML = (first ? '<option value="">' + first + '</option>' : '') + Object.keys(obj).map(k => '<option value="' + k + '">' + (Array.isArray(obj[k]) ? obj[k][0] : obj[k]) + '</option>').join(''); }
-opts($('gdCat'), CAT); opts($('gdFEtat'), ETAT, 'Tous'); opts($('gdFCat'), CAT, 'Toutes');
+opts($('gdCat'), CAT); opts($('gdnCat'), CAT); opts($('gdFEtat'), ETAT, 'Tous'); opts($('gdFCat'), CAT, 'Toutes');
 
 // ---------- chargement ----------
 async function load() {
@@ -46,7 +46,7 @@ function renderList() {
     const fts = hits || new Map();
     rows = rows.filter(d => loc.has(d.id) || fts.has(d.id)).sort((x, y) => (fts.get(y.id)?.rang || 0) - (fts.get(x.id)?.rang || 0));
   }
-  $('gdList').innerHTML = rows.length ? table(rows, true) : '<p class="muted">' + (docs.length ? 'Aucun document ne correspond.' : 'Aucun document pour l’instant. Déposez-les depuis la fiche d’une affaire.') + '</p>';
+  $('gdList').innerHTML = rows.length ? table(rows, true) : '<p class="muted">' + (docs.length ? 'Aucun document ne correspond.' : 'Aucun document pour l’instant. Ajoutez-en avec le formulaire ci-dessous.') + '</p>';
   wire($('gdList'));
 }
 function table(rows, withAff) {
@@ -84,7 +84,8 @@ function renderAffaire(id) {
 }
 
 // ---------- dépôt ----------
-function status(t, warn) { const el = $('gdStatus'); el.textContent = t; el.style.color = warn ? '#b3261e' : ''; }
+let statusId = 'gdStatus';
+function status(t, warn) { const el = $(statusId); el.textContent = t; el.style.color = warn ? '#b3261e' : ''; }
 async function deposer(doc, f, commentaire) {
   const a = dossier(doc.dossier_id);
   status('Lecture du texte de ' + f.name + ' pour la recherche…');
@@ -100,20 +101,36 @@ async function deposer(doc, f, commentaire) {
   await G.journal(doc.dossier_id, 'Document ' + docRef(doc).split(' · ').pop() + ' « ' + doc.titre + ' » : ' + (r.data.version > 1 ? 'nouvelle version v' + r.data.version : 'déposé') + ' (' + f.name + ').' + (commentaire ? ' ' + commentaire : ''));
   return r.data.version;
 }
-$('gdForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const files = [...$('gdFile').files]; if (!files.length || !cur) { status('Choisissez au moins un fichier.', true); return; }
-  const btn = $('gdGo'); btn.disabled = true; let ok = 0;
+// p = préfixe des champs : 'gd' (fiche d'une affaire) ou 'gdn' (onglet Documents)
+async function ajouter(p, dossierId) {
+  statusId = p + 'Status';
+  const files = [...$(p + 'File').files];
+  if (!dossierId) { status('Choisissez l’affaire.', true); return; }
+  if (!files.length) { status('Choisissez au moins un fichier.', true); return; }
+  const btn = $(p + 'Go'); btn.disabled = true; let ok = 0;
   for (const f of files) {
-    const titre = files.length === 1 && $('gdTitre').value.trim() ? $('gdTitre').value.trim() : f.name.replace(/\.[^.]+$/, '');
-    const r = await sb().from('documents').insert({ dossier_id: cur, titre, categorie: $('gdCat').value, mots_cles: $('gdMots').value.trim() }).select().single();
+    const titre = files.length === 1 && $(p + 'Titre').value.trim() ? $(p + 'Titre').value.trim() : f.name.replace(/\.[^.]+$/, '');
+    const r = await sb().from('documents').insert({ dossier_id: dossierId, titre, categorie: $(p + 'Cat').value, mots_cles: $(p + 'Mots').value.trim() }).select().single();
     if (r.error) { status('Création refusée : ' + r.error.message, true); continue; }
     try { await deposer(r.data, f); ok++; } catch (err) { status(f.name + ' : envoi impossible, ' + err.message + '. La fiche est créée, vous pourrez y déposer le fichier.', true); }
   }
   btn.disabled = false;
-  if (ok) { $('gdFile').value = ''; $('gdTitre').value = ''; status(ok + ' document' + (ok > 1 ? 's déposés et verrouillés.' : ' déposé et verrouillé.')); G.toast(ok + ' document' + (ok > 1 ? 's' : '') + ' déposé' + (ok > 1 ? 's' : '') + '.'); }
+  if (ok) { $(p + 'File').value = ''; $(p + 'Titre').value = ''; status(ok + ' document' + (ok > 1 ? 's déposés et verrouillés.' : ' déposé et verrouillé.')); G.toast(ok + ' document' + (ok > 1 ? 's' : '') + ' déposé' + (ok > 1 ? 's' : '') + '.'); }
+  statusId = 'gdStatus';
   dispatchEvent(new Event('gp-reload'));
-});
+}
+$('gdForm').addEventListener('submit', e => { e.preventDefault(); ajouter('gd', cur); });
+$('gdnForm').addEventListener('submit', e => { e.preventDefault(); ajouter('gdn', +$('gdnAff').value); });
+function remplirAffaires() {
+  G = G || window.gpG; const sel = $('gdnAff'); if (!sel || !G) return; const v = sel.value;
+  const ds = (G.dossiers || []).filter(d => d.statut !== 'annule').slice().sort((a, b) => (b.id - a.id));
+  sel.innerHTML = '<option value="">— Choisir l’affaire —</option>' + ds.map(d => '<option value="' + d.id + '">' + esc(G.refTxt(d) + ' · ' + (d.client_nom || '') + (d.objet ? ' · ' + d.objet : '')) + '</option>').join('');
+  if (v) sel.value = v;
+  $('gdNewCard').classList.toggle('hide', !ds.length && !admin());
+  const st = $('gdnStatus'), msg = 'Aucune affaire pour l’instant : créez d’abord une affaire dans « Affaires ».';
+  if (!ds.length) st.textContent = msg; else if (st.textContent === msg) st.textContent = '';
+}
+addEventListener('gp-data', remplirAffaires); if (window.gpG) setTimeout(remplirAffaires, 0);
 addEventListener('gp-reload', () => { const b = $('btnRefresh'); if (b) b.click(); });
 
 // ---------- fiche document ----------

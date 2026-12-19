@@ -515,6 +515,18 @@ body.is-admin .tech-only{display:none!important}
 </div>
 <div class="tw" id="gdList" style="margin-top:12px"></div>
 </section>
+<section class="card" id="gdNewCard">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Ajouter un document</h2><p class="sub">Rattachez le document à une affaire : il prend sa référence (ex. 001/12/2026/GP · D03), puis il est verrouillé dès le dépôt.</p></div></div>
+<form id="gdnForm" class="ivf">
+<div style="flex:2 1 260px"><label class="lbl" for="gdnAff">Affaire</label><select id="gdnAff" required></select></div>
+<div style="flex:2 1 260px"><label class="lbl" for="gdnFile">Fichiers (Word, Excel, DWG, DXF, PDF, photos…)</label><input type="file" id="gdnFile" multiple required></div>
+<div style="flex:2 1 200px"><label class="lbl" for="gdnTitre">Titre (un seul fichier ; sinon le nom du fichier)</label><input type="text" id="gdnTitre"></div>
+<div><label class="lbl" for="gdnCat">Catégorie</label><select id="gdnCat"></select></div>
+<div style="flex:2 1 200px"><label class="lbl" for="gdnMots">Mots-clés</label><input type="text" id="gdnMots" placeholder="bornage, lot 45"></div>
+<div style="align-self:flex-end"><button class="btn small" type="submit" id="gdnGo">Ajouter</button></div>
+<p class="muted" id="gdnStatus" role="status" style="flex:1 1 100%;margin:0;font-size:13px"></p>
+</form>
+</section>
 </div>
 
 <div id="sub-secu" class="subpanel gest hide">
@@ -1532,6 +1544,6 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="gestion/procedures.js?v=3"></script>
 <script type="module" src="gestion/comptabilite.js?v=2"></script>
 <script type="module" src="gestion/achats.js?v=1"></script>
-<script type="module" src="ged/ged-ui.js?v=1"></script>
+<script type="module" src="ged/ged-ui.js?v=2"></script>
 </body>
 </html>
