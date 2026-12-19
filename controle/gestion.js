@@ -87,7 +87,7 @@
     $('btnLogout').addEventListener('click', function () { noter('deconnexion').then(function () { return sb.auth.signOut(); }).then(function () { try { sessionStorage.removeItem('gp_ouvert'); } catch (e) {} location.href = location.pathname; }); });
     $('gForgot').addEventListener('click', function () {
       var em = $('gUser').value.trim(); if (!em) { gateMsg('Saisissez d\u2019abord votre e-mail, puis cliquez à nouveau.'); return; }
-      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function (r) { gateMsg(r.error ? 'Envoi impossible : ' + r.error.message : 'Si ce compte existe, un e-mail de réinitialisation vient d\u2019être envoyé.'); });
+      sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function (r) { gateMsg(r.error ? 'Envoi impossible : ' + r.error.message : 'Si ce compte existe, un e-mail vient d\u2019être envoyé avec un lien pour choisir un nouveau mot de passe. Rien reçu après quelques minutes (pensez aux indésirables) ? Demandez un lien à la direction.'); });
     });
     sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY' || (LIEN_MDP && ev === 'SIGNED_IN')) { LIEN_MDP = false; mdpForce = true; openPwd(true); } });
   }
