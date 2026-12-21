@@ -141,7 +141,7 @@ export async function fabriquerPdf(o: { cab: Pick<Cabinet, "nom" | "geometre" | 
   const p = doc.addPage([595.28, 841.89]);
   const F = await doc.embedFont(StandardFonts.Helvetica), FB = await doc.embedFont(StandardFonts.HelveticaBold);
   const vert = rgb(0.043, 0.478, 0.275), gris = rgb(0.38, 0.42, 0.4), noir = rgb(0.09, 0.13, 0.11);
-  const T = (s: string, x: number, y: number, size = 10, f = F, c = noir) => p.drawText(s, { x, y, size, font: f, color: c });
+  const T = (s: string, x: number, y: number, size = 10, f = F, c = noir) => p.drawText(s.replace(/[\u202f\u00a0\u2009]/g, " ").replace(/[^\x20-\x7e\u00a0-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u20ac\u0152\u0153]/g, "?"), { x, y, size, font: f, color: c });
   p.drawRectangle({ x: 0, y: 791, width: 595.28, height: 51, color: vert });
   T("ORDRE DES GÉOMÈTRES-EXPERTS DE CÔTE D'IVOIRE · REGISTRE NATIONAL", 36, 820, 9, FB, rgb(1, 1, 1));
   T("Document de démonstration – données fictives – sans valeur juridique", 36, 804, 8, F, rgb(0.85, 0.95, 0.9));
