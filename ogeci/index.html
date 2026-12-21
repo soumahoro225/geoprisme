@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="fr">
-<head>
+<head><script>
+// Si l'appli ne démarre pas (ancienne version gardée en cache par le navigateur), on recharge une fois sans cache.
+setTimeout(function () { try { var r = document.getElementById('root'); if (r && !r.children.length && !sessionStorage.getItem('ogeci-recharge')) { sessionStorage.setItem('ogeci-recharge', '1'); location.replace(location.pathname + '?r=' + Date.now() + location.hash); } else if (r && r.children.length) { sessionStorage.removeItem('ogeci-recharge'); } } catch (e) {} }, 5000);
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Plateforme Nationale Foncière de l’OGECI</title>
 <meta name="description" content="Géoportail national des géomètres-experts de Côte d’Ivoire.">
 <link rel="icon" href="./favicon.svg">
-  <script type="module" crossorigin src="/ogeci/assets/index-RDXPAl0U.js"></script>
-  <link rel="stylesheet" crossorigin href="/ogeci/assets/index-D2c4Il_s.css">
+  <script type="module" crossorigin src="/ogeci/assets/index-Ce7NiRVV.js"></script>
+  <link rel="stylesheet" crossorigin href="/ogeci/assets/index-by-XlzG3.css">
 </head>
 <body class="antialiased"><div id="root"></div><script>
 // Si l'appli ne démarre pas (ancienne version gardée en cache par le navigateur), on recharge une fois sans cache.

@@ -87,7 +87,7 @@ export async function initialiser(lots: MapLot[], prog?: (m: string) => void) {
     if (r.error) throw new Error(r.error.message);
     cabs.push(r.data as Cabinet);
   }
-  const choix = lots.filter(l => l.lot && l.lot !== "—" && l.area > 50).slice(0, 400);
+  const choix = lots.filter(l => /^[1-9]\d*$/.test(String(l.ilot)) && /^[1-9]\d*$/.test(String(l.lot)) && l.area > 100 && l.area < 5000).slice(0, 400);
   for (let k = 0; k < 8 && choix.length; k++) {
     const lot = choix[(k * 47) % choix.length], cab = cabs[k % 5 === 3 ? 0 : k % 5];
     prog?.(`Émission du dossier ${k + 1}/8…`);
