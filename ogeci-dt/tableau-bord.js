@@ -73,6 +73,7 @@ function rendre() {
     k(fr(surf / 10000, 1) + ' ha', 'surface totale bornée', '') +
     k(fr(ok.length ? surf / ok.length : 0) + ' m²', 'contenance moyenne', '') +
     k(fr(verifs), 'vérifications par QR code', 'contrôles d’authenticité');
+  if (carte) carte._cadre = false;
   dessinerCarte(); lotissements(ok); graphiques(ok, okp, an); tableau(cur);
 }
 
@@ -85,7 +86,7 @@ function dessinerCarte() {
     const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri' });
     L.control.layers({ Plan: plan, Satellite: sat }, {}, { position: 'topright' }).addTo(carte); L.control.scale({ imperial: false }).addTo(carte);
   }
-  setTimeout(() => carte.invalidateSize(), 50);
+  carte.invalidateSize();
   if (calque) { carte.removeLayer(calque); calque = null; }
   if (carte._leg) { carte.removeControl(carte._leg); carte._leg = null; }
   const an = +$('ogAnnee').value, pts = filtrees(an).filter(l => !l.annule && l.lat != null);
@@ -118,7 +119,7 @@ function dessinerCarte() {
     });
   }
   calque.addTo(carte);
-  if (pts.length && !carte._cadre) { carte.fitBounds(L.latLngBounds(pts.map(l => [l.lat, l.lng])).pad(0.15), { maxZoom: 12 }); carte._cadre = true; }
+  if (!carte._cadre) { carte._cadre = true; const cadrer = () => { carte.invalidateSize(); if (pts.length) carte.fitBounds(L.latLngBounds(pts.map(l => [l.lat, l.lng])).pad(0.1), { maxZoom: 12 }); else carte.setView([7.6, -5.5], 6.5); }; cadrer(); setTimeout(cadrer, 120); }
 }
 const chaleur = t => `hsl(${Math.round(55 - 55 * t)}, 90%, ${Math.round(60 - 18 * t)}%)`;
 function legende(items) {

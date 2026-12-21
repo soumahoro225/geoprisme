@@ -1,6 +1,6 @@
 // OGECI Géofoncier · Dossiers techniques des géomètres-experts (registre national)
 // Réutilise l'outil Dossier technique de GéoPrisme (/controle/dt) en l'inscrivant dans le registre national ogeci_dt_registre.
-import { initTableau, charger as chargerTableau } from './tableau-bord.js?v=1';
+import { initTableau, charger as chargerTableau } from './tableau-bord.js?v=2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SB = window.supabase.createClient('https://qcnrrzhopwiizhqpjrwu.supabase.co', 'sb_publishable_X1a443itSvKikmtkcQ7sPA_Fej-nQt7', { auth: { persistSession: true, autoRefreshToken: true } });
