@@ -6,7 +6,10 @@
 <title>OGECI Géofoncier – Dossiers techniques</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/ogeci/logo-ogeci.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -142,19 +145,41 @@
 </div>
 
 <div id="ogStats" class="hide">
-<section class="card">
-<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2>Dossiers techniques générés</h2><p class="sub" id="ogStatsSub">Registre national, dossiers valides (les annulés sont comptés à part).</p></div>
-<div class="row"><div><label class="lbl" for="ogAnnee">Année</label><select id="ogAnnee"></select></div><button class="btn small sec" type="button" id="ogCsv">Exporter (CSV)</button></div></div>
-<div class="kpis" id="ogKpis"></div>
-<h3 class="dt-h">Par mois</h3>
-<div class="og-bars" id="ogBars"></div>
-<h3 class="dt-h" id="ogParExpertT">Par géomètre-expert</h3>
-<div class="tw" id="ogParExpert"></div>
+<section class="card tb-filtres">
+<div class="row" style="justify-content:space-between;align-items:flex-end;gap:12px">
+<div><h2>Tableau de bord national des dossiers techniques</h2><p class="sub" id="ogStatsSub" style="margin:0">Registre national de l’OGECI.</p></div>
+<div class="row tb-ctl">
+<div><label class="lbl" for="ogAnnee">Année</label><select id="ogAnnee"></select></div>
+<div><label class="lbl" for="tbRegion">Région</label><select id="tbRegion"><option value="">Toutes</option></select></div>
+<div id="tbExpertBox"><label class="lbl" for="tbExpert">Géomètre-expert</label><select id="tbExpert"><option value="">Tous</option></select></div>
+<button class="btn small sec" type="button" id="ogCsv">Exporter (CSV)</button>
+<button class="btn small sec" type="button" id="tbPrint">Imprimer</button>
+</div></div>
+<label class="tb-demo hide" id="tbDemoBox"><input type="checkbox" id="tbDemo"> Aperçu avec des données fictives (présentation)</label>
+<p class="msg hide" id="tbDemoMsg">Aperçu de démonstration : dossiers fictifs générés dans le navigateur, rien n’est enregistré.</p>
 </section>
+<div class="tb-kpis" id="ogKpis"></div>
+<div class="tb-grid">
+<section class="card tb-carte"><div class="row" style="justify-content:space-between"><h3 class="dt-h" style="margin:0">Carte des dossiers techniques</h3>
+<div class="row tb-seg" id="tbMode"><button type="button" data-m="points" class="on">Points</button><button type="button" data-m="grille">Densité</button><button type="button" data-m="regions">Par région</button></div></div>
+<div id="tbMap"></div><p class="muted" id="tbMapNote" style="font-size:12px;margin:6px 0 0"></p></section>
+<section class="card"><h3 class="dt-h" style="margin-top:0">Lotissements les plus actifs</h3><div id="tbLots"></div></section>
+</div>
+<div class="tb-grid2">
+<section class="card"><h3 class="dt-h" style="margin-top:0">Évolution mensuelle</h3><div class="tb-ch"><canvas id="chMois"></canvas></div></section>
+<section class="card"><h3 class="dt-h" style="margin-top:0">Par région</h3><div class="tb-ch"><canvas id="chRegion"></canvas></div></section>
+<section class="card"><h3 class="dt-h" style="margin-top:0" id="chExpertT">Géomètres-experts les plus actifs</h3><div class="tb-ch"><canvas id="chExpert"></canvas></div></section>
+<section class="card"><h3 class="dt-h" style="margin-top:0">Nature des dossiers et contenances</h3><div class="tb-ch tb-2"><div><canvas id="chNature"></canvas></div><div><canvas id="chSurf"></canvas></div></div></section>
+</div>
+<section class="card"><h3 class="dt-h" style="margin-top:0" id="ogParExpertT">Par géomètre-expert</h3><div class="tw" id="ogParExpert"></div></section>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="tableau.js?v=1"></script>
-<script type="module" src="app.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
