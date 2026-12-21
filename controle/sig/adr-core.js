@@ -1,5 +1,5 @@
 // GéoPrisme – Adressage : rues déduites des façades de lots, numérotation, noms importés (sans DOM)
-import * as D from '../dt/dt-core.js?v=4';
+import * as D from '../dt/dt-core.js?v=5';
 
 // ------------------------------------------------------------ lecture des noms (CSV, TXT, Excel .xlsx)
 export async function lireNoms(file, JSZip) {

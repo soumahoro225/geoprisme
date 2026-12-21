@@ -1,5 +1,5 @@
 // GéoPrisme – Adressage : interface (SIG)
-import * as D from '../dt/dt-core.js?v=4';
+import * as D from '../dt/dt-core.js?v=5';
 import * as G from './sig-core.js?v=3';
 import * as A from './adr-core.js?v=1';
 

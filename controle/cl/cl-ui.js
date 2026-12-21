@@ -1,5 +1,5 @@
 // GéoPrisme – Certificat de localisation : interface (Foncier)
-import * as D from '../dt/dt-core.js?v=4';
+import * as D from '../dt/dt-core.js?v=5';
 import * as C from './cl-core.js?v=2';
 
 const $ = id => document.getElementById(id);

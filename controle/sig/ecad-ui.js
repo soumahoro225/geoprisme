@@ -1,5 +1,5 @@
 // GéoPrisme – e-cadastre : cartothèque des localités et SIG web (Leaflet + Supabase)
-import * as D from '../dt/dt-core.js?v=4';
+import * as D from '../dt/dt-core.js?v=5';
 import * as G from './sig-core.js?v=3';
 
 const $ = id => document.getElementById(id);

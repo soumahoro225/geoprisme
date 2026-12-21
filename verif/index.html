@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vérifier un dossier technique – GéoPrisme Ingénierie</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Vérification de l'authenticité d'un dossier technique généré par GéoPrisme Ingénierie.">
+<link rel="icon" type="image/png" href="/images/logo.png">
+<style>
+:root{--navy:#1f3266;--rose:#c92a80;--ink:#16202a;--muted:#5b6670;--line:#e6e5ee;--bg:#f6f7fb;--ok:#1f7a4d;--ok-bg:#e3f4ea;--ko:#b3261e;--ko-bg:#fbe7e6;--warn:#8a5a00;--warn-bg:#fff3d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:16px 20px}
+header .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:14px}
+header img{height:44px;width:auto;background:#fff;border-radius:8px;padding:3px}
+header h1{margin:0;font-size:18px;font-weight:800}
+header p{margin:0;color:#d9def0;font-size:13px}
+main{max-width:720px;margin:0 auto;padding:22px 16px;display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+h2{margin:0 0 6px;font-size:18px;color:var(--navy)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 200px;font:600 18px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid #c9cbd8;border-radius:10px;padding:10px 12px}
+button{border:0;border-radius:999px;padding:12px 22px;font:700 15px Inter,system-ui,sans-serif;background:var(--rose);color:#fff;cursor:pointer;min-height:46px}
+.verdict{border-radius:14px;padding:18px 20px}
+.verdict strong{display:block;font-size:22px;font-weight:800}
+.ok{background:var(--ok-bg);color:var(--ok)}.ko{background:var(--ko-bg);color:var(--ko)}.warn{background:var(--warn-bg);color:var(--warn)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:14px 0 0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.muted{color:var(--muted);font-size:14px}
+.hide{display:none}
+a{color:var(--navy)}
+</style>
+</head>
+<body>
+<header><div class="in"><img src="/images/logo.png" alt="GéoPrisme Ingénierie"><div><h1>Vérification d’un dossier technique</h1><p>GéoPrisme Ingénierie · Abidjan</p></div></div></header>
+<main>
+<section class="card">
+<h2>Code de vérification</h2>
+<p class="muted" style="margin:0 0 12px">Scannez le QR code imprimé sur le dossier, ou saisissez le code à 8 caractères (ex. K7QM-3XPA) indiqué en pied de page.</p>
+<form id="f"><input id="c" autocomplete="off" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" aria-label="Code de vérification"><button>Vérifier</button></form>
+</section>
+<section class="card hide" id="res" aria-live="polite"></section>
+<p class="muted">Cette page confirme qu’un dossier a bien été établi avec l’application de GéoPrisme Ingénierie et indique s’il est toujours valide. Elle n’affiche aucune donnée personnelle. Elle ne remplace pas les vérifications auprès du Cadastre. Contact : <a href="mailto:contact@geoprisme.com">contact@geoprisme.com</a> · <a href="https://geoprisme.com/">geoprisme.com</a></p>
+</main>
+<script>
+const URL_SB = 'https://qcnrrzhopwiizhqpjrwu.supabase.co', CLE = 'sb_publishable_X1a443itSvKikmtkcQ7sPA_Fej-nQt7';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+async function verifier(code) {
+  const c = norm(code), res = $('res');
+  res.classList.remove('hide');
+  if (c.length !== 8) { res.innerHTML = '<div class="verdict warn"><strong>Code incomplet</strong>Le code compte 8 caractères (lettres et chiffres).</div>'; return; }
+  $('c').value = c.slice(0, 4) + '-' + c.slice(4);
+  res.innerHTML = '<p class="muted">Vérification en cours…</p>';
+  try {
+    const r = await fetch(URL_SB + '/rest/v1/rpc/verifier_dt', { method: 'POST', headers: { apikey: CLE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: c }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const t = (await r.json())[0];
+    if (!t) { res.innerHTML = '<div class="verdict ko"><strong>Code inconnu</strong>Aucun dossier technique de GéoPrisme Ingénierie ne correspond à ce code. Vérifiez la saisie ; si le code est correct, ce document n’a pas été établi avec notre application.</div>'; return; }
+    const d = new Date(t.genere_le);
+    const lignes = [['N° du dossier', t.numero], ['Nature', 'Dossier technique de ' + String(t.nature || '').toLowerCase()], ['Lotissement', t.lotissement], ['Îlot', t.ilot], ['Lot', t.lot], ['Centre', t.centre],
+      ['Surface', t.surface_m2 != null ? Number(t.surface_m2).toLocaleString('fr-FR', { minimumFractionDigits: 3 }) + ' m²' : ''], ['Bornes', t.nb_bornes], ['Établi le', d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })]]
+      .filter(([, v]) => v !== '' && v != null);
+    res.innerHTML = (t.annule
+      ? '<div class="verdict ko"><strong>Dossier annulé</strong>Ce dossier a été établi par GéoPrisme Ingénierie puis annulé le ' + new Date(t.annule_le).toLocaleDateString('fr-FR') + '. Il ne doit plus être utilisé.</div>'
+      : '<div class="verdict ok"><strong>Dossier authentique</strong>Ce dossier technique a bien été établi avec l’application de GéoPrisme Ingénierie. Comparez les informations ci-dessous avec le document présenté.</div>') +
+      '<dl>' + lignes.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl>';
+  } catch (e) {
+    res.innerHTML = '<div class="verdict warn"><strong>Vérification impossible pour le moment</strong>Vérifiez votre connexion Internet puis réessayez.</div>';
+  }
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); verifier($('c').value); });
+const p = new URLSearchParams(location.search).get('c');
+if (p) verifier(p); else $('c').focus();
+</script>
+</body>
+</html>

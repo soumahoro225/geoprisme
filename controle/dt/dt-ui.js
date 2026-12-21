@@ -1,5 +1,6 @@
 // GéoPrisme – Dossier technique : interface (onglet Foncier)
-import * as D from './dt-core.js?v=4';
+import * as T from './dt-trace.js?v=1';
+import * as D from './dt-core.js?v=5';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -264,12 +265,16 @@ $('dtForm') && $('dtForm').addEventListener('submit', async e => {
   if (!d.lot) miss.push('lot'); if (!d.centre) miss.push('centre'); if (!d.demandeurs.length) miss.push('demandeur'); if (!d.dateBornage) miss.push('date du bornage');
   if (d.bornes.some(b => !b.mat)) miss.push('matricules des bornes');
   $('dtFormMsg').textContent = miss.length ? 'Généré avec des champs vides : ' + miss.join(', ') + '.' : '';
+  // traçabilité : enregistrement au registre, numéro et QR code (obligatoire)
+  let trace;
+  try { trace = await T.enregistrer(d); } catch (err) { $('dtFormMsg').textContent = 'Dossier non généré : enregistrement au registre impossible (' + err.message + '). Vérifiez la connexion puis recommencez.'; return; }
+  const qr = await T.matrice(trace.url), img = await T.png(qr), pied = T.piedRTF(img, trace);
   const fn = (p, q) => D.baseName(d.lot) + '_' + p + '_1.' + q;
   const files = [
-    [fn('DOSSIER', 'RTF'), D.rtfDossier(d), 'application/rtf'],
-    [fn('RAPPORT', 'RTF'), D.rtfRapport(d), 'application/rtf'],
-    [fn('TABLEAU', 'RTF'), D.rtfTableau(d), 'application/rtf'],
-    [fn('RETOUR', 'RTF'), D.rtfRetour(d), 'application/rtf']
+    [fn('DOSSIER', 'RTF'), T.avecPied(D.rtfDossier(d), pied), 'application/rtf'],
+    [fn('RAPPORT', 'RTF'), T.avecPied(D.rtfRapport(d), pied), 'application/rtf'],
+    [fn('TABLEAU', 'RTF'), T.avecPied(D.rtfTableau(d), pied), 'application/rtf'],
+    [fn('RETOUR', 'RTF'), T.avecPied(D.rtfRetour(d), pied), 'application/rtf']
   ];
   const ech = +$('dt_ech').value || 0, echSit = +$('dt_echSit').value || 5000;
   const cal = D.buildCalque(d, S.M, {
@@ -277,6 +282,7 @@ $('dtForm') && $('dtForm').addEventListener('submit', async e => {
     layersPlan: S.roles.cal, layersSit: new Set([...S.roles.lots].filter(l => S.roles.cal.has(l))), layersIlot: new Set([...S.roles.ilots].filter(l => S.roles.cal.has(l))),
     lotTextFilter: l => S.roles.lotTxt.has(l), ilotTextFilter: l => S.roles.ilotTxt.has(l)
   });
+  T.qrCalque(cal, qr, trace);
   files.push([fn('CALQUE', 'dxf'), D.toDXF(cal), 'application/dxf']);
   urls.splice(0).forEach(u => URL.revokeObjectURL(u));
   let html = '';
@@ -290,6 +296,10 @@ $('dtForm') && $('dtForm').addEventListener('submit', async e => {
   $('dtDownloads').innerHTML = html;
   $('dtOutSub').textContent = `Lot ${d.lot} · îlot ${d.ilot} · ${d.bornes.length} bornes · ${D.f3(d.calc.surface)} m² (${D.pad2(d.calc.ha)} ha ${D.pad2(d.calc.a)} a ${D.pad2(d.calc.ca)} ca) · calque au 1/${cal.echelle}`;
   $('dtPreview').innerHTML = D.toSVG(cal);
+  $('dtTrace').innerHTML = '<img src="' + img.dataUrl + '" alt="QR code de vérification" width="96" height="96" style="border:1px solid var(--line);border-radius:8px">' +
+    '<div><div style="font-size:17px;font-weight:800;color:var(--navy)">' + esc(trace.numero) + '</div><div>Code de vérification : <code>' + esc(trace.code) + '</code></div>' +
+    '<div class="muted" style="font-size:13px">' + (trace.nouveau ? 'Enregistré au registre.' : 'Dossier identique déjà enregistré : même numéro et même QR code.') + ' <a href="' + esc(trace.url) + '" target="_blank" rel="noopener">Tester la vérification ↗</a></div></div>';
+  T.chargerRegistre();
   $('dtOutCard').classList.remove('hide'); $('dtOutCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 

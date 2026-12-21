@@ -724,7 +724,7 @@ export function buildCalque(d, M, opts) {
 function norm(v) { const l = Math.hypot(v[0], v[1]); return l ? [v[0] / l, v[1] / l] : [0, 0]; }
 
 // ---------------------------------------------------------------- écriture DXF (R12, lisible par AutoCAD, BricsCAD, QGIS)
-const LAYER_COLORS = { CADRES: 7, RENSEIGNEMENTS: 7, LOT: 1, BORNE: 1, NOMSOMMET: 1, DISTANCE: 5, ANGLE: 3, LOTVOISIN1: 6, LOTVOISIN2: 8, ILOTVOISIN2: 3, NUMLOTVOISIN: 7, NUMILOTVOISIN: 7, CERCLE: 30, CROISILLON: 4, COORDONNEES: 5 };
+const LAYER_COLORS = { CADRES: 7, RENSEIGNEMENTS: 7, LOT: 1, BORNE: 1, NOMSOMMET: 1, DISTANCE: 5, ANGLE: 3, LOTVOISIN1: 6, LOTVOISIN2: 8, ILOTVOISIN2: 3, NUMLOTVOISIN: 7, NUMILOTVOISIN: 7, CERCLE: 30, CROISILLON: 4, COORDONNEES: 5, QRCODE: 7 };
 export function toDXF(cal) {
   const out = []; const w = (c, v) => out.push(String(c), String(v));
   const num = v => (Math.round(v * 1e6) / 1e6).toString();
@@ -744,6 +744,7 @@ export function toDXF(cal) {
     if (e.k === 'line') { w(0, 'LINE'); w(8, e.l); w(10, num(e.a[0])); w(20, num(e.a[1])); w(30, 0); w(11, num(e.b[0])); w(21, num(e.b[1])); w(31, 0); }
     else if (e.k === 'pl') { w(0, 'POLYLINE'); w(8, e.l); w(66, 1); w(10, 0); w(20, 0); w(30, 0); w(70, e.closed ? 1 : 0); for (const p of e.pts) { w(0, 'VERTEX'); w(8, e.l); w(10, num(p[0])); w(20, num(p[1])); w(30, 0); } w(0, 'SEQEND'); w(8, e.l); }
     else if (e.k === 'circle') { w(0, 'CIRCLE'); w(8, e.l); w(10, num(e.x)); w(20, num(e.y)); w(30, 0); w(40, num(e.r)); }
+    else if (e.k === 'solid') { w(0, 'SOLID'); w(8, e.l); w(10, num(e.x0)); w(20, num(e.y0)); w(30, 0); w(11, num(e.x1)); w(21, num(e.y0)); w(31, 0); w(12, num(e.x0)); w(22, num(e.y1)); w(32, 0); w(13, num(e.x1)); w(23, num(e.y1)); w(33, 0); }
     else if (e.k === 'text') {
       w(0, 'TEXT'); w(8, e.l); w(10, num(e.x)); w(20, num(e.y)); w(30, 0); w(40, num(e.h)); w(1, enc(e.s)); if (e.rot) w(50, num(e.rot * 180 / Math.PI)); w(7, 'ROMANC');
       if (e.al === 'm' || e.al === 'c') { w(72, e.al === 'm' ? 4 : 1); w(11, num(e.x)); w(21, num(e.y)); w(31, 0); }
@@ -763,6 +764,7 @@ export function toSVG(cal) {
     const c = SVG_COL[e.l] || '#16202a', sw = e.l === 'LOT' ? 0.04 : 0.015;
     if (e.k === 'line') s += `<line x1="${x(e.a[0])}" y1="${y(e.a[1])}" x2="${x(e.b[0])}" y2="${y(e.b[1])}" stroke="${c}" stroke-width="${sw}"/>`;
     else if (e.k === 'pl') s += `<${e.closed ? 'polygon' : 'polyline'} points="${e.pts.map(p => x(p[0]) + ',' + y(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${sw}"/>`;
+    else if (e.k === 'solid') s += `<rect x="${x(e.x0)}" y="${y(e.y1)}" width="${(e.x1 - e.x0).toFixed(3)}" height="${(e.y1 - e.y0).toFixed(3)}" fill="#16202a"/>`;
     else if (e.k === 'circle') s += `<circle cx="${x(e.x)}" cy="${y(e.y)}" r="${x(e.r)}" fill="none" stroke="${c}" stroke-width="0.015"/>`;
     else if (e.k === 'text') {
       const anchor = e.al === 'm' || e.al === 'c' ? 'middle' : 'start', base = e.al === 'm' ? 'central' : 'alphabetic';

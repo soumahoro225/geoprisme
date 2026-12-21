@@ -1,5 +1,5 @@
 // GéoPrisme – Conversion DWG/DXF vers formats SIG (cœur sans DOM, testable sous Node)
-import * as D from '../dt/dt-core.js?v=4';
+import * as D from '../dt/dt-core.js?v=5';
 
 // ---------------------------------------------------------------- projections
 export const CRS = {

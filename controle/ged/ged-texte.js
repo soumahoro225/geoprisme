@@ -33,7 +33,7 @@ function rtf(s) { return s.replace(/\\'([0-9a-f]{2})/gi, (_, h) => new TextDecod
 
 let libre = null;
 async function plan(buf, e, st) {
-  const D = await import('../dt/dt-core.js?v=4');
+  const D = await import('../dt/dt-core.js?v=5');
   let M;
   if (e === 'dwg') {
     if (!libre) { st && st('Chargement du lecteur DWG (une seule fois)…'); const mod = await import('../dt/vendor/libredwg/dist/libredwg-web.js'); libre = { lib: await mod.LibreDwg.create(new URL('../dt/vendor/libredwg/wasm', import.meta.url).href), T: mod.Dwg_File_Type }; }
