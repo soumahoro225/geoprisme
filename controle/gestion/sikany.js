@@ -39,20 +39,25 @@ const article = id => mat.find(x => x.id === id) || { code: '?', designation: '?
 
 function render() {
   const q = $('skQ').value.trim().toLowerCase(), c = $('skC').value, nv = $('skN').value;
+  // liste des articles (filtrée par catégorie et niveau), en gardant le choix courant
+  const choix = $('skA').value, dispoA = mat.filter(m => (!c || m.categorie === c) && (!nv || m.niveau === nv)).sort((a, b) => a.designation.localeCompare(b.designation, 'fr'));
+  $('skA').innerHTML = '<option value="">Tous les articles (' + dispoA.length + ')</option>' + Object.keys(CAT).filter(k => dispoA.some(m => m.categorie === k)).map(k => '<optgroup label="' + esc(CAT[k]) + '">' + dispoA.filter(m => m.categorie === k).map(m => '<option value="' + m.id + '">' + esc(m.designation) + ' (' + esc(m.code) + ')</option>').join('') + '</optgroup>').join('');
+  if (choix && dispoA.some(m => String(m.id) === choix)) $('skA').value = choix;
+  const art = +$('skA').value || 0;
   const totalQ = mat.reduce((s, m) => s + m.quantite, 0), sortis = mvt.filter(m => !m.retour_le).reduce((s, m) => s + m.quantite, 0);
   const valeur = mat.reduce((s, m) => s + (+m.valeur || 0) * (m.quantite || 0), 0);
   $('skKpi').innerHTML = [[mat.length, 'articles (' + totalQ + ' unités)'], [totalQ - sortis, 'unités au magasin'], [sortis, 'unités sorties'], [mvt.filter(enRetard).length, 'sorties en retard'], [mat.filter(m => m.etat !== 'bon').length, 'articles à réparer / indisponibles'], [valeur ? fcfa(valeur) : '—', 'valeur de l’inventaire']]
     .map(k => '<div class="kpi"><strong>' + k[0] + '</strong><span>' + k[1] + '</span></div>').join('');
-  $('skCatBox').classList.toggle('hide', vue !== 'inv'); $('skNivBox').classList.toggle('hide', vue !== 'inv');
+  
   if (vue === 'inv') {
-    const rows = mat.filter(m => (!c || m.categorie === c) && (!nv || m.niveau === nv) && (!q || [m.code, m.designation, m.marque, m.modele, m.numero_serie, m.emplacement].join(' ').toLowerCase().includes(q)));
+    const rows = mat.filter(m => (!art || m.id === art) && (!c || m.categorie === c) && (!nv || m.niveau === nv) && (!q || [m.code, m.designation, m.marque, m.modele, m.numero_serie, m.emplacement].join(' ').toLowerCase().includes(q)));
     $('skList').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>Code</th><th>Article</th><th>Catégorie</th><th>Niveau</th><th>Emplacement</th><th>Quantité</th><th>Disponible</th><th>État</th></tr></thead><tbody>' + rows.map(m => {
       const d = m.quantite - dehors(m.id);
       return '<tr class="skRow" data-m="' + m.id + '" tabindex="0"><td><strong>' + esc(m.code) + '</strong></td><td>' + esc(m.designation) + '<br><span class="muted">' + esc([m.marque, m.modele, m.numero_serie && 'n° ' + m.numero_serie].filter(Boolean).join(' · ')) + '</span></td><td>' + esc(CAT[m.categorie] || m.categorie) + '</td><td>' + esc(NIVEAU[m.niveau] || '') + '</td><td>' + esc(m.emplacement || '—') + '</td><td>' + (m.quantite || '<span class="muted">à compter</span>') + '</td><td>' + (!m.quantite || (m.etat !== 'bon' && m.quantite <= 1) ? '—' : '<span class="pill ' + (d > 0 ? 'ok' : 'warn') + '">' + d + ' / ' + m.quantite + '</span>') + '</td><td><span class="pill ' + ETAT[m.etat][1] + '">' + ETAT[m.etat][0] + '</span></td></tr>';
     }).join('') + '</tbody></table>' : '<p class="muted">' + (mat.length ? 'Aucun article ne correspond.' : 'Inventaire SIKANY vide. ' + (admin() ? 'Ajoutez les articles avec « Nouvel article » ou « Catalogue type d’une école ».' : 'Un administrateur doit saisir l’inventaire.')) + '</p>';
     $('skList').querySelectorAll('.skRow').forEach(tr => { tr.addEventListener('click', () => ouvrir(+tr.dataset.m)); tr.addEventListener('keydown', e => { if (e.key === 'Enter') ouvrir(+tr.dataset.m); }); });
   } else {
-    const rows = mvt.filter(m => (vue === 'cours' ? !m.retour_le : true) && (!q || [m.numero, m.beneficiaire, m.promotion, m.motif, article(m.materiel_id).code, article(m.materiel_id).designation].join(' ').toLowerCase().includes(q)));
+    const rows = mvt.filter(m => (!art || m.materiel_id === art) && (!c || article(m.materiel_id).categorie === c) && (!nv || article(m.materiel_id).niveau === nv) && (vue === 'cours' ? !m.retour_le : true) && (!q || [m.numero, m.beneficiaire, m.promotion, m.motif, article(m.materiel_id).code, article(m.materiel_id).designation].join(' ').toLowerCase().includes(q)));
     $('skList').innerHTML = tableMvt(rows, true) || '<p class="muted">' + (vue === 'cours' ? 'Aucune sortie en cours : tout le matériel est rentré.' : 'Aucun mouvement enregistré.') + '</p>';
     brancherMvt($('skList'));
   }
@@ -184,7 +189,7 @@ $('skCsv').addEventListener('click', () => {
   const t = '\ufeff' + lignes.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'SIKANY_' + (vue === 'inv' ? 'inventaire' : 'sorties') + '_' + today() + '.csv'; a.click();
 });
-$('skQ').addEventListener('input', render); $('skC').addEventListener('change', render); $('skN').addEventListener('change', render);
+$('skQ').addEventListener('input', render); $('skC').addEventListener('change', render); $('skN').addEventListener('change', render); $('skA').addEventListener('change', render);
 addEventListener('gp-data', () => { if (charge) charger(); });
 let o = 'gp'; try { o = localStorage.getItem('gp_mat_onglet') || 'gp'; } catch (e) { /* rien */ }
 onglet(o === 'sik' ? 'sik' : 'gp');

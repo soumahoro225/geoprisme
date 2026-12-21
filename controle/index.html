@@ -438,7 +438,7 @@ body.is-admin .tech-only{display:none!important}
 <div class="msg hide" id="skCatPanel" style="margin:0 0 12px"><strong>Ajouter les articles types d’une école</strong><div class="row" id="skCatNiv" style="margin:8px 0;gap:16px"><label><input type="checkbox" value="maternelle" checked> Maternelle</label><label><input type="checkbox" value="primaire" checked> Primaire</label><label><input type="checkbox" value="secondaire" checked> Secondaire</label><label><input type="checkbox" value="commun" checked> Tous niveaux (mobilier, informatique, cantine, sport…)</label></div><span id="skCatInfo"></span> <button class="btn small" type="button" id="skCatGo">Ajouter à l’inventaire</button></div>
 <div class="kpis" id="skKpi"></div>
 <div class="subtabs" id="skVues" style="margin-top:4px"><button type="button" data-v="inv" aria-selected="true">Inventaire</button><button type="button" data-v="cours" aria-selected="false">Sorties en cours</button><button type="button" data-v="hist" aria-selected="false">Historique</button></div>
-<div class="filters"><div><label class="lbl" for="skQ">Rechercher</label><input type="text" id="skQ" placeholder="Code, désignation, bénéficiaire, n° de bon…"></div><div id="skCatBox"><label class="lbl" for="skC">Catégorie</label><select id="skC"></select></div><div id="skNivBox"><label class="lbl" for="skN">Niveau</label><select id="skN"></select></div><div><button class="btn small sec" type="button" id="skCsv" style="margin-top:28px">Exporter (CSV)</button></div></div>
+<div class="filters"><div><label class="lbl" for="skQ">Rechercher</label><input type="text" id="skQ" placeholder="Code, désignation, bénéficiaire, n° de bon…"></div><div id="skCatBox"><label class="lbl" for="skC">Catégorie</label><select id="skC"></select></div><div id="skNivBox"><label class="lbl" for="skN">Niveau</label><select id="skN"></select></div><div><label class="lbl" for="skA">Article</label><select id="skA"><option value="">Tous les articles</option></select></div><div><button class="btn small sec" type="button" id="skCsv" style="margin-top:28px">Exporter (CSV)</button></div></div>
 <div class="tw" id="skList" style="margin-top:12px"></div>
 </section>
 
@@ -1642,7 +1642,7 @@ $('btnDemo').addEventListener('click', function () {
 <script src="gestion.js?v=15"></script>
 <script type="module" src="gestion/planning.js?v=2"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
-<script type="module" src="gestion/sikany.js?v=2"></script>
+<script type="module" src="gestion/sikany.js?v=3"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
 <script type="module" src="gestion/securite.js?v=5"></script>
 <script type="module" src="gestion/location.js?v=5"></script>
