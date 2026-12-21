@@ -96,7 +96,7 @@ function Depot({ onDepose }: { onDepose: () => void }) {
       <i>{f ? "✓" : "⇧"}</i><strong>{f ? f.name : pret ? "Déposez votre fichier DWG ici" : "Dépôt verrouillé"}</strong><span>{f ? taille(f.size) : pret ? "ou cliquez pour parcourir" : "nom de l'expert et date de mise à jour requis"}</span>
     </div>
     {etat && <p className="dx-occupe">{etat}</p>}
-    {M && <p className="import-success">Dessin lu : {M.nb.toLocaleString("fr-FR")} objets sur {M.calques.length} calques.</p>}
+    {M && (M.nb ? <p className="import-success">Dessin lu : {M.nb.toLocaleString("fr-FR")} objets sur {M.calques.length} calques.</p> : <p className="import-error">Aucun objet lisible dans ce dessin : il peut être partagé, mais sans aperçu sur la carte.</p>)}
     {f && <div className="import-fields">
       <label>Titre<input value={titre} onChange={e => setTitre(e.target.value)} /></label>
       <label>Système de coordonnées<select value={sys} onChange={e => setSys(e.target.value)}>{SYSTEMES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
