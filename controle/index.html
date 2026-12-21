@@ -1117,12 +1117,41 @@ body.is-admin .tech-only{display:none!important}
 
 <div class="tab-panel hide" id="panel-photogrammetrie">
 <section class="card">
-<h2>Photogrammétrie</h2>
-<p class="sub">Contrôle des orthophotos, MNT et nuages de points.</p>
-<span class="soon">En préparation</span>
-<h3 style="margin:16px 0 6px;font-size:15px;color:var(--navy)">Contrôles prévus</h3>
+<div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><h2>Moteur photogrammétrique GéoPrisme</h2>
+<p class="sub">Notre logiciel de calcul, développé par phases. Il tourne sur le poste de calcul (Windows, carte NVIDIA) : les photos y restent ; ici, on lit ses rapports.</p></div>
+<a class="btn small sec" href="https://github.com/soumahoro225/geoprisme-photogrammetrie" target="_blank" rel="noopener">Code et installation ↗</a></div>
+<div class="tw"><table class="stack"><thead><tr><th>Phase</th><th>Contenu</th><th>Commande</th><th>État</th></tr></thead><tbody>
+<tr><td>1</td><td>Importation et analyse des photographies : métadonnées (GPS, RTK, nacelle), netteté, exposition, bougé, GSD, emprises, lignes de vol, recouvrements, couverture</td><td><code>geoprisme-photo analyser DOSSIER</code></td><td><span class="pill ok">Disponible</span></td></tr>
+<tr><td>2</td><td>Points homologues : couples choisis par les emprises, ALIKED + LightGlue sur carte NVIDIA (sinon SIFT), vérification géométrique, graphe de connexion, export COLMAP</td><td><code>geoprisme-photo apparier DOSSIER</code></td><td><span class="pill ok">Disponible</span></td></tr>
+<tr><td>3</td><td>Orientations, calibration de la caméra, aérotriangulation avec les points d’appui GNSS</td><td>—</td><td><span class="pill na">À venir</span></td></tr>
+<tr><td>4</td><td>Reconstruction 3D et nuage de points dense</td><td>—</td><td><span class="pill na">À venir</span></td></tr>
+<tr><td>5</td><td>MNS, MNT, courbes de niveau et orthophotographie</td><td>—</td><td><span class="pill na">À venir</span></td></tr>
+<tr><td>6</td><td>Contrôle de précision avec des points GNSS indépendants (ISO 19157)</td><td>—</td><td><span class="pill na">À venir</span></td></tr>
+</tbody></table></div>
+<details class="adv" style="margin-top:10px"><summary>Installer le moteur sur le poste de calcul</summary>
+<ol style="margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.7">
+<li>Python 3.10 ou plus récent, puis dans le dossier du moteur : <code>pip install -e .</code></li>
+<li>Carte NVIDIA : pilote à jour, PyTorch avec CUDA (commande donnée par pytorch.org), puis <code>pip install git+https://github.com/cvg/LightGlue</code></li>
+<li>ExifTool (facultatif, recommandé) : <code>exiftool.exe</code> dans le PATH</li>
+<li>Vérifier : <code>geoprisme-photo diagnostic</code> doit afficher la carte graphique et « LightGlue : présent »</li>
+</ol>
+<p class="muted" style="font-size:13px;margin:8px 0 0">Les résultats sont écrits dans le dossier <code>geoprisme</code> à côté des photos : rapports HTML, fichiers <code>phase1_analyse.json</code> et <code>phase2_homologues.json</code>, base COLMAP.</p>
+</details>
+</section>
+
+<section class="card">
+<h2>Lire les résultats d’une mission</h2>
+<p class="sub">Déposez <strong>phase1_analyse.json</strong> et, si vous l’avez, <strong>phase2_homologues.json</strong> (dossier <code>geoprisme</code> de la mission). Les fichiers sont lus sur cet ordinateur : rien n’est envoyé.</p>
+<div class="drop" id="phDrop" tabindex="0" role="button"><strong>Choisir les fichiers du moteur</strong><br><span>phase1_analyse.json, phase2_homologues.json · ou glissez-les ici</span></div>
+<input type="file" id="phFile" accept=".json,application/json" multiple class="hide">
+<p class="muted" id="phStatus" role="status" style="font-size:13px;margin:8px 0 0"></p>
+<div id="phOut" class="hide" style="display:flex;flex-direction:column;gap:16px;margin-top:14px"></div>
+</section>
+
+<section class="card">
+<h2>Contrôle des livrables</h2>
+<p class="sub">Phase 6 du moteur, applicable aussi aux livrables d’un autre logiciel.</p>
 <ul class="plan"><li>Système de coordonnées et résolution au sol (GSD) conformes à la commande</li><li>RMSE sur des points de contrôle indépendants</li><li>Couverture complète de l’emprise, sans trou ni zone sans données</li><li>Cohérence du MNT avec des points GNSS au sol</li><li>Rapport de traitement joint, dates de vol et de traitement</li></ul>
-<p class="muted" style="font-size:14px;margin-top:14px">Pour lancer ce module, envoyez un exemple de livrable réel : il sert à régler la lecture des fichiers et les seuils.</p>
 </section>
 </div>
 
@@ -1517,6 +1546,7 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="topo/dwg-audit.js?v=1"></script>
 <script type="module" src="cl/cl-ui.js?v=4"></script>
 <script type="module" src="foncier-ogeci.js?v=1"></script>
+<script type="module" src="photo/photo-ui.js?v=1"></script>
 <script type="module" src="sig/ecad-ui.js?v=3"></script>
 <script type="module" src="sig/adr-ui.js?v=2"></script>
 <script>
