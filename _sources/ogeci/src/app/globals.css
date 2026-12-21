@@ -167,3 +167,8 @@
 .import-overlay .dx-dialog>header .dx-btn{width:auto;height:auto;border-radius:7px;font-size:11px;background:var(--green);color:#fff;padding:7px 11px;margin-left:auto}
 .import-overlay .dx-dialog>header .dx-btn+button{margin-left:0}
 .dx-txt{font:600 10px Arial;color:#17211c;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff;transform:translate(-50%,-50%);display:inline-block}
+.dwg-item>span{align-items:flex-start!important}.dwg-item small{display:block;color:var(--slate);font-size:10px;margin-top:2px}.dwg-item b{font-size:11px}
+.dwg-pastille{display:inline-block;width:11px;height:11px;border-radius:3px;margin-top:2px;flex:none}
+.dwg-charge{color:var(--green)!important;font-weight:700}.dwg-err{color:#b3261e!important}
+.dwg-txt{font:600 10px Arial;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff;transform:translate(-50%,-50%);display:inline-block}
+.dwg-card .muted{padding:10px 2px;font-style:normal}

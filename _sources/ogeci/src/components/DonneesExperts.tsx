@@ -15,7 +15,7 @@ export default function DonneesExperts() {
   const { profile } = useAuth();
   const [liste, setListe] = useState<X.Donnee[]>([]), [erreur, setErreur] = useState(""), [msg, setMsg] = useState(""), [occupe, setOccupe] = useState("");
   const [q, setQ] = useState(""), [vue, setVue] = useState<X.Donnee | null>(null), [maj, setMaj] = useState<X.Donnee | null>(null);
-  const charger = () => X.lister().then(l => { setListe(l); setErreur(""); }).catch(e => setErreur(e.message));
+  const charger = () => X.lister().then(l => { setListe(l); setErreur(""); window.dispatchEvent(new Event("ogeci-donnees-maj")); }).catch(e => setErreur(e.message));
   useEffect(() => { charger(); }, []);
   const admin = profile.role === "administrateur";
   const filtres = liste.filter(d => !q || `${d.titre} ${d.expert_nom} ${d.expert_cabinet} ${d.localite} ${d.description} ${d.fichier_nom}`.toLowerCase().includes(q.toLowerCase()));

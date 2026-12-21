@@ -63,7 +63,7 @@ export default function FlakieMap({onSelect,onDataChange,onViewportChange,onFilt
     let cancelled=false;
     import("leaflet").then(L=>{
       if(cancelled||!container.current)return;
-      const leafletMap=L.map(container.current,{preferCanvas:true,zoomControl:false,minZoom:5,maxZoom:21});map.current=leafletMap;
+      const leafletMap=L.map(container.current,{preferCanvas:true,zoomControl:false,minZoom:5,maxZoom:21});map.current=leafletMap;(window as unknown as {__ogeciMap?:unknown}).__ogeciMap=leafletMap;window.dispatchEvent(new Event("ogeci-carte-prete"));
       baseLayer.current=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(leafletMap);
       L.control.zoom({position:"topright"}).addTo(leafletMap);L.control.scale({imperial:false,position:"bottomright"}).addTo(leafletMap);
       leafletMap.fitBounds([[4.35,-8.60],[10.74,-2.49]],{padding:[18,18]});
