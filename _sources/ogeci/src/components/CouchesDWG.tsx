@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import proj4 from "proj4";
 import type { Map as LeafletMap, LayerGroup } from "leaflet";
 import * as X from "../lib/donneesExperts";
+import { useAuth } from "./AuthGate";
 
 // Données DWG partagées par les géomètres-experts, superposées à la carte foncière.
 const COULEURS = ["#d81b60", "#1e88e5", "#8e24aa", "#f4511e", "#00897b", "#6d4c41", "#3949ab", "#c0ca33", "#5e35b1", "#e53935"];
@@ -10,6 +11,14 @@ const carte = () => (window as unknown as { __ogeciMap?: LeafletMap }).__ogeciMa
 const projeter = (sys: string) => { const def = `+proj=utm +zone=${sys.slice(-2)} +datum=WGS84 +units=m +no_defs`; return (p: [number, number]) => { const [lon, lat] = proj4(def, "EPSG:4326", p); return [lat, lon] as [number, number]; }; };
 
 export default function CouchesDWG() {
+  const { profile } = useAuth();
+  const admin = profile.role === "administrateur";
+  const [msg, setMsg] = useState("");
+  async function supprimer(d: X.Donnee) {
+    if (!confirm(`Supprimer définitivement le plan « ${d.titre} » (${d.expert_nom}) ? Le fichier sera effacé de la plateforme pour tous les confrères.`)) return;
+    try { couches.current.get(d.id)?.remove(); couches.current.delete(d.id); cache.current.delete(d.id); await X.supprimer(d); setMsg(`« ${d.titre} » a été supprimé.`); window.dispatchEvent(new Event("ogeci-donnees-maj")); }
+    catch (e) { setMsg((e as Error).message); }
+  }
   const [liste, setListe] = useState<X.Donnee[]>([]), [actives, setActives] = useState<Record<string, "charge" | "ok" | string>>({}), [emprises, setEmprises] = useState(true), [ouvert, setOuvert] = useState(true);
   const couches = useRef(new Map<string, LayerGroup>()), cadre = useRef<LayerGroup | null>(null), cache = useRef(new Map<string, X.Dessin>());
   const geo = liste.filter(d => d.systeme.startsWith("EPSG:326"));
@@ -70,8 +79,9 @@ export default function CouchesDWG() {
       {geo.length ? geo.map(d => {
         const etat = actives[d.id];
         return <label key={d.id} className="dwg-item"><span><i className="dwg-pastille" style={{ background: couleur(d) }} /><span><b>{d.titre}</b><small>{d.expert_nom} · mise à jour du {jour(d.date_maj)}{d.localite ? ` · ${d.localite}` : ""}</small>{etat && etat !== "ok" && <small className={etat === "charge" ? "dwg-charge" : "dwg-err"}>{etat === "charge" ? "Chargement du dessin…" : etat}</small>}</span></span>
-          <input type="checkbox" checked={!!etat && etat !== "charge" && !etat.startsWith("Erreur")} disabled={etat === "charge"} onChange={() => basculer(d)} /></label>;
+          <span className="dwg-acts"><input type="checkbox" checked={!!etat && etat !== "charge" && !etat.startsWith("Erreur")} disabled={etat === "charge"} onChange={() => basculer(d)} />{(admin || d.depose_par === profile.id) && <button type="button" className="dwg-suppr" title="Supprimer ce plan de la plateforme" onClick={e => { e.preventDefault(); e.stopPropagation(); supprimer(d); }}>Supprimer</button>}</span></label>;
       }) : <p className="muted">Aucune donnée DWG géoréférencée partagée pour l'instant. Ajoutez-en avec « Importer des données ».</p>}
+      {msg && <p className="dwg-msg">{msg}</p>}
       {liste.length > geo.length && <p className="muted">{liste.length - geo.length} donnée(s) non géoréférencée(s) : visibles seulement dans « Importer des données ».</p>}
     </div>}
   </section>;

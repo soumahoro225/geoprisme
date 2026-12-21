@@ -172,3 +172,6 @@
 .dwg-charge{color:var(--green)!important;font-weight:700}.dwg-err{color:#b3261e!important}
 .dwg-txt{font:600 10px Arial;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff;transform:translate(-50%,-50%);display:inline-block}
 .dwg-card .muted{padding:10px 2px;font-style:normal}
+.dwg-acts{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dwg-suppr{border:1px solid #efc9c5;background:#fff;color:#b3261e;border-radius:6px;padding:3px 7px;font-size:9px;font-weight:700;cursor:pointer}.dwg-suppr:hover{background:#fdeeee}
+.dwg-msg{font-size:11px;color:var(--green);font-weight:700;margin:8px 2px}
