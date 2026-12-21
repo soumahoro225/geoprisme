@@ -66,7 +66,7 @@ function remplirCabinet() {
 
 async function pret() {
   $('ogMoi').classList.remove('hide'); $('ogMoiNom').textContent = expert.expert_nom; $('ogMoiCab').textContent = [expert.expert_cabinet, expert.region].filter(Boolean).join(' · ');
-  if (!outilCharge) { outilCharge = true; await import('/controle/dt/dt-ui.js?v=8'); }
+  if (!outilCharge) { outilCharge = true; await import('/controle/dt/dt-ui.js?v=9'); }
   remplirCabinet(); setTimeout(remplirCabinet, 300);
   vue(location.hash === '#stats' ? 'stats' : location.hash === '#mes' ? 'mes' : 'monter');
   recevoirOgeci();

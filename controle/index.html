@@ -919,6 +919,11 @@ body.is-admin .tech-only{display:none!important}
 <div class="row dt-modes" role="group" aria-label="Mode de sélection"><button type="button" class="btn small" data-mode="lot" aria-pressed="true">Choisir la parcelle</button><button type="button" class="btn small sec" data-mode="ilot" aria-pressed="false">Choisir l’îlot</button></div>
 <div class="row"><button type="button" class="btn small sec" id="dtFit">Ajuster la vue</button><button type="button" class="btn small sec" id="dtClear">Effacer la sélection</button></div>
 </div>
+<form id="dtFind" class="row dt-find" autocomplete="off" style="margin:10px 0 0;gap:8px;align-items:flex-end">
+<div><label class="lbl" for="dtFindLot" style="margin-top:0">N° du lot</label><input type="text" id="dtFindLot" placeholder="ex. 1247 ou 1401&amp;1403" style="width:190px"></div>
+<div><label class="lbl" for="dtFindIlot" style="margin-top:0">Îlot (facultatif)</label><input type="text" id="dtFindIlot" placeholder="ex. 153" style="width:120px"></div>
+<button class="btn small" type="submit">Trouver le lot</button>
+</form>
 <p class="muted" style="font-size:13px;margin:8px 0" id="dtHint">Clic : choisir la parcelle · Maj + clic : ajouter un lot voisin (fusion, ex. 1401&amp;1403) · molette ou pincement : zoom · glisser : déplacer</p>
 <div class="dt-cv"><canvas id="dtCanvas" aria-label="Plan du lotissement"></canvas><span id="dtXY" class="dt-xy"></span></div>
 <details class="adv" style="margin-top:10px"><summary>Calques du plan (<span id="dtLayCount">0</span>)</summary>
@@ -1551,7 +1556,7 @@ $('btnDemo').addEventListener('click', function () {
   addEventListener('hashchange', show); addEventListener('gp-acces', show); show();
 }
 </script>
-<script type="module" src="dt/dt-ui.js?v=8"></script>
+<script type="module" src="dt/dt-ui.js?v=9"></script>
 <script type="module" src="sig/sig-ui.js?v=3"></script>
 <script type="module" src="topo/dwg-audit.js?v=1"></script>
 <script type="module" src="cl/cl-ui.js?v=4"></script>

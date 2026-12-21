@@ -306,6 +306,45 @@ $('dtForm') && $('dtForm').addEventListener('submit', async e => {
 // Onglet affiché après le chargement : recalcule la taille du canevas
 addEventListener('hashchange', () => { if (location.hash === '#foncier' && S.M) setTimeout(resize, 30); });
 // Accès de diagnostic (console)
+
+// ------------------------------------------------------------ recherche d'un lot par son numéro (saisie)
+const normNum = s => String(s || '').replace(/^\s*(lot|ilot|îlot|n°|no)\s*[:.]?\s*/i, '').replace(/\s+/g, '').replace(/^0+(?=\d)/, '').toUpperCase();
+const centreTxt = t => [t.x + Math.cos(t.rot) * t.h * 0.3 * t.s.length, t.y + Math.sin(t.rot) * t.h * 0.3 * t.s.length + t.h * 0.4];
+function ilotDe(pt) {
+  if (!S.idxIlots) return '';
+  const il = D.findParcel(S.idxIlots, [pt]); if (il.error || !il.poly) return '';
+  return normNum(D.guessNumber(D.textsInside(S.M, il.poly, l => S.roles.ilotTxt.has(l))));
+}
+function trouverLot(num, ilot) {
+  const n = normNum(num), i = normNum(ilot);
+  let c = S.M.texts.filter(t => S.roles.lotTxt.has(t.l) && normNum(t.s) === n);
+  if (!c.length) c = S.M.texts.filter(t => !S.roles.ilotTxt.has(t.l) && normNum(t.s) === n);
+  const pts = c.map(centreTxt).filter(p => !D.findParcel(S.idxLots, [p]).error);
+  if (!pts.length) return { pts: [], total: 0 };
+  // doublons du même lot (plusieurs étiquettes dans la même parcelle)
+  const uniques = []; for (const p of pts) { const poly = D.findParcel(S.idxLots, [p]).poly; if (!uniques.some(u => D.pointIn(poly, u[0], u[1]))) uniques.push(p); }
+  const filtres = i ? uniques.filter(p => ilotDe(p) === i) : uniques;
+  return { pts: filtres.length ? filtres : (i ? [] : uniques), total: uniques.length, ilotIgnore: false };
+}
+function rechercher() {
+  if (!S.M) { status('Chargez d’abord le plan du lotissement.', true); return; }
+  const saisie = ($('dtFindLot').value || '').trim(), ilot = ($('dtFindIlot') && $('dtFindIlot').value || '').trim();
+  if (!saisie) { $('dtFindLot').focus(); return; }
+  const nums = saisie.split(/\s*[&+,;]\s*/).filter(Boolean);
+  setMode('lot');
+  let premier = true, total = 0;
+  for (const n of nums) {
+    const r = trouverLot(n, ilot);
+    if (!r.pts.length) { status(r.total ? 'Lot ' + n + ' introuvable dans l’îlot ' + ilot + ' (il existe dans un autre îlot : videz le champ îlot pour le voir).' : 'Lot ' + n + ' introuvable sur ce plan. Vérifiez le numéro ou les calques « N° lots » ci-dessous.', true); return; }
+    total = Math.max(total, r.pts.length);
+    pickW(r.pts[0], !premier); premier = false;
+  }
+  if (S.parcel) fit(S.parcel);
+  if (ilot && !$('dt_ilot').value) $('dt_ilot').value = ilot;
+  if (total > 1) status(($('dtStatus').textContent || '') + ' Attention : ' + total + ' lots portent ce numéro sur le plan, précisez l’îlot.', true);
+}
+if ($('dtFind')) $('dtFind').addEventListener('submit', ev => { ev.preventDefault(); rechercher(); });
+
 window.__gpDT = { S, toScreen: (x, y) => [(x - S.org[0] - S.view.cx) * S.view.s + W / 2, -(y - S.org[1] - S.view.cy) * S.view.s + H / 2] };
 
 // Accès pour l'envoi d'un lot depuis OGECI Géofoncier (foncier-ogeci.js)
