@@ -15,9 +15,9 @@ export default function Tracabilite({ lots, selected, profile, onClose }: { lots
   const [erreur, setErreur] = useState(""), [occupe, setOccupe] = useState(""), [msg, setMsg] = useState("");
   const recharger = () => T.charger().then(d => { setData(d); setErreur(""); }).catch(e => setErreur(e.message));
   useEffect(() => { recharger(); }, []);
-  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(""), 3500); };
+  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(""), 9000); };
   const enCours = useRef(false);
-  const run = async (lib: string, f: () => Promise<unknown>) => { if (enCours.current) return; enCours.current = true; setOccupe(lib); try { await f(); await recharger(); } catch (e) { flash((e as Error).message); } finally { enCours.current = false; setOccupe(""); } };
+  const run = async (lib: string, f: () => Promise<unknown>) => { if (enCours.current) return; enCours.current = true; setOccupe(lib); try { await f(); await recharger(); } catch (e) { console.error("[traçabilité]", e); flash((e as Error).message); } finally { enCours.current = false; setOccupe(""); } };
   const admin = profile.role === "administrateur";
   const cabs = data?.cabinets || [], doss = data?.dossiers || [];
   const vide = data && !data.ordre;

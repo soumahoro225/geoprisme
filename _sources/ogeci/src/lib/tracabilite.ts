@@ -91,7 +91,7 @@ export async function initialiser(lots: MapLot[], prog?: (m: string) => void) {
   for (let k = 0; k < 8 && choix.length; k++) {
     const lot = choix[(k * 47) % choix.length], cab = cabs[k % 5 === 3 ? 0 : k % 5];
     prog?.(`Émission du dossier ${k + 1}/8…`);
-    await emettre(cab, lot, DEMANDEURS[k], new Date(Date.now() - (30 - k * 3) * 86400000));
+    try { await emettre(cab, lot, DEMANDEURS[k], new Date(Date.now() - (30 - k * 3) * 86400000)); } catch (e) { console.error("[traçabilité] dossier", k + 1, lot, e); throw new Error(`Dossier ${k + 1} (îlot ${lot.ilot}, lot ${lot.lot}) : ${(e as Error).message}`); }
   }
   const tous = await supabase.from("demo_dt_dossiers").select("id").order("id");
   if (tous.data && tous.data.length > 2) await supabase.from("demo_dt_dossiers").update({ statut: "annule", motif: "Erreur sur le demandeur (démonstration)" }).eq("id", tous.data[1].id);
