@@ -24,14 +24,14 @@
 <h2>Votre identité de géomètre-expert</h2>
 <p class="sub">Chaque dossier technique est inscrit au registre national à votre nom. Choisissez votre nom dans le tableau de l’Ordre (édition de janvier 2024). Un administrateur de l’Ordre peut corriger cette déclaration.</p>
 <form id="ogIdForm" class="params" autocomplete="off">
-<div><label class="lbl" for="og_nom">Nom du géomètre-expert *</label><input type="text" id="og_nom" list="ogExperts" required></div>
-<div><label class="lbl" for="og_cab">Cabinet</label><input type="text" id="og_cab"></div>
-<div><label class="lbl" for="og_region">Région</label><input type="text" id="og_region"></div>
+<div><label class="lbl" for="og_nom">Nom du géomètre-expert *</label><select id="og_nom" required><option value="">Choisir dans le tableau de l’Ordre…</option></select></div>
+<div><label class="lbl" for="og_cab">Cabinet</label><input type="text" id="og_cab" readonly></div>
+<div><label class="lbl" for="og_region">Région</label><input type="text" id="og_region" readonly></div>
 <div><label class="lbl" for="og_oge">N° OGE-CI</label><input type="text" id="og_oge"></div>
 <div style="grid-column:1/-1"><label class="lbl" for="og_adr">Adresse et téléphone du cabinet</label><input type="text" id="og_adr"></div>
 <div style="grid-column:1/-1"><p class="msg hide" id="ogIdMsg"></p><button class="btn" type="submit" style="margin-top:12px">Enregistrer mon identité</button></div>
 </form>
-<datalist id="ogExperts"></datalist>
+
 </section>
 
 <section class="card hide" id="ogMoi"><div class="og-id"><span>Dossiers inscrits au nom de <b id="ogMoiNom"></b> <span class="muted" id="ogMoiCab"></span></span><button class="btn small sec" type="button" id="ogMoiEdit">Modifier</button></div></section>
@@ -180,6 +180,6 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

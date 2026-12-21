@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SB = window.supabase.createClient('https://qcnrrzhopwiizhqpjrwu.supabase.co', 'sb_publishable_X1a443itSvKikmtkcQ7sPA_Fej-nQt7', { auth: { persistSession: true, autoRefreshToken: true } });
 window.gpSB = SB;
-let profil = null, expert = null, outilCharge = false;
+let profil = null, expert = null, outilCharge = false, TABLEAU = [];
 
 function gate(t) { $('ogGate').classList.remove('hide'); $('ogGateMsg').innerHTML = t; }
 
@@ -24,7 +24,10 @@ async function demarrer() {
     par: l => l.expert_nom || '—'
   };
   $('ogGate').classList.add('hide');
-  $('ogExperts').innerHTML = (window.TABLEAU_ORDRE || []).map(([r, n, c]) => '<option value="' + esc(n) + '">' + esc(c + ' · ' + r) + '</option>').join('');
+  const tb = await SB.from('ogeci_tableau').select('rang,region,geometre,cabinet').eq('actif', true).order('region').order('geometre');
+  TABLEAU = tb.data && tb.data.length ? tb.data.map(t => [t.region, t.geometre, t.cabinet]) : (window.TABLEAU_ORDRE || []);
+  const regions = [...new Set(TABLEAU.map(t => t[0]))];
+  $('og_nom').innerHTML = '<option value="">Choisir dans le tableau de l’Ordre…</option>' + regions.map(r => '<optgroup label="' + esc(r) + '">' + TABLEAU.filter(t => t[0] === r).map(t => '<option value="' + esc(t[1]) + '">' + esc(t[1] + ' · ' + t[2]) + '</option>').join('') + '</optgroup>').join('');
   const e = await SB.from('ogeci_comptes_experts').select('*').eq('user_id', profil.id).maybeSingle();
   if (e.error) return gate('Registre national indisponible : ' + esc(e.error.message));
   expert = e.data;
@@ -35,19 +38,19 @@ async function demarrer() {
 
 function montrerIdentite() {
   ['ogMonter', 'ogMes', 'ogStats', 'ogMoi'].forEach(i => $(i).classList.add('hide'));
-  $('ogIdCard').querySelector('.sub').textContent = 'Pour monter des dossiers techniques, déclarez d’abord votre identité de géomètre-expert : chaque dossier est inscrit au registre national à votre nom. Choisissez votre nom dans le tableau de l’Ordre (édition de janvier 2024). Le tableau de bord (onglet Statistiques) reste accessible sans cette déclaration.';
+  $('ogIdCard').querySelector('.sub').textContent = 'Pour monter des dossiers techniques, choisissez votre nom dans le tableau de l’Ordre (édition de janvier 2024) : chaque dossier est inscrit au registre national à votre nom. Un nom ne peut être rattaché qu’à un seul compte. Le tableau de bord (onglet Statistiques) reste accessible sans cette déclaration.';
   $('ogIdCard').classList.remove('hide');
   if (expert) { $('og_nom').value = expert.expert_nom; $('og_cab').value = expert.expert_cabinet; $('og_region').value = expert.region; $('og_oge').value = expert.numero_oge; $('og_adr').value = expert.adresse; }
 }
-$('og_nom').addEventListener('input', () => {
-  const t = (window.TABLEAU_ORDRE || []).find(x => x[1] === $('og_nom').value.trim().toUpperCase());
+$('og_nom').addEventListener('change', () => {
+  const t = TABLEAU.find(x => x[1] === $('og_nom').value);
   if (t) { $('og_cab').value = t[2]; $('og_region').value = t[0]; }
 });
 $('ogIdForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const v = { expert_nom: $('og_nom').value.trim(), expert_cabinet: $('og_cab').value.trim(), region: $('og_region').value.trim(), numero_oge: $('og_oge').value.trim(), adresse: $('og_adr').value.trim() };
   const m = $('ogIdMsg'); m.classList.add('hide');
-  if (v.expert_nom.length < 3) { m.textContent = 'Indiquez votre nom.'; m.classList.remove('hide'); return; }
+  if (!v.expert_nom) { m.textContent = 'Choisissez votre nom dans le tableau de l’Ordre.'; m.classList.remove('hide'); return; }
   const r = expert ? await SB.from('ogeci_comptes_experts').update(v).eq('user_id', profil.id).select().single() : await SB.from('ogeci_comptes_experts').insert(v).select().single();
   if (r.error) { m.textContent = r.error.message; m.classList.remove('hide'); return; }
   expert = r.data; $('ogIdCard').classList.add('hide'); await pret();
