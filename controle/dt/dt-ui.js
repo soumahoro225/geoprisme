@@ -1,5 +1,5 @@
 // GéoPrisme – Dossier technique : interface (onglet Foncier)
-import * as T from './dt-trace.js?v=1';
+import * as T from './dt-trace.js?v=2';
 import * as D from './dt-core.js?v=5';
 
 const $ = id => document.getElementById(id);

@@ -43,5 +43,6 @@ export function envoyerVersFoncier(outil: "dt" | "cl", lot: MapLot, lots: MapLot
   const point = centre(rings(lot.geometry)[0]);
   const paquet = { t: Date.now(), outil, nom: `OGECI_${lot.reference || "lot"}.dxf`, dxf, point, lot: lot.lot !== "—" ? lot.lot : "", ilot: lot.ilot !== "—" ? lot.ilot : "", localite: lot.locality && !/non renseign/i.test(lot.locality) ? lot.locality : "", reference: lot.reference };
   localStorage.setItem("gp-ogeci-envoi", JSON.stringify(paquet));
-  window.top!.location.href = "/controle/#foncier";
+  // dossier technique : outil des géomètres-experts (registre national) ; certificat : outil Foncier de GéoPrisme
+  window.top!.location.href = outil === "dt" ? "/ogeci-dt/" : "/controle/#foncier";
 }

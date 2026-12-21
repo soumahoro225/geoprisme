@@ -65,6 +65,7 @@ function Dashboard(){
         <div className="header-spacer"/>
         <span className="user-role">{profile.full_name||profile.email}<b>{profile.role}</b></span>
         <button className="btn ghost" onClick={()=>setImportOpen(true)}>Importer des données</button>
+        <a className="btn" href="/ogeci-dt/" style={{textDecoration:"none"}}>Dossiers techniques</a>
         <button className="btn trace-btn" onClick={()=>setTraceOpen(true)}>Traçabilité des dossiers</button>
         <a className="btn module-btn" href="/controle/#dossiers" target="_top" style={{textDecoration:"none"}}>Gestion de cabinet</a>
         <select className="select" aria-label="Lotissement"><option>Aucune couche publiée</option></select>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OGECI Géofoncier – Dossiers techniques</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="/ogeci/logo-ogeci.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top"><div class="in">
+<div><h1>OGECI Géofoncier <span>· Dossiers techniques</span></h1><p>Plateforme nationale de l’Ordre des géomètres-experts · registre national des dossiers techniques</p></div>
+<nav class="og-tabs hide" id="ogTabs"><button type="button" data-v="monter" class="on">Monter un dossier</button><button type="button" data-v="mes">Mes dossiers</button><button type="button" data-v="stats">Statistiques</button></nav>
+<a href="/ogeci/">← Retour à la carte</a>
+</div></header>
+<main>
+<section class="card" id="ogGate"><h2>Connexion</h2><p class="sub" id="ogGateMsg">Vérification de votre session…</p></section>
+
+<section class="card hide" id="ogIdCard">
+<h2>Votre identité de géomètre-expert</h2>
+<p class="sub">Chaque dossier technique est inscrit au registre national à votre nom. Choisissez votre nom dans le tableau de l’Ordre (édition de janvier 2024). Un administrateur de l’Ordre peut corriger cette déclaration.</p>
+<form id="ogIdForm" class="params" autocomplete="off">
+<div><label class="lbl" for="og_nom">Nom du géomètre-expert *</label><input type="text" id="og_nom" list="ogExperts" required></div>
+<div><label class="lbl" for="og_cab">Cabinet</label><input type="text" id="og_cab"></div>
+<div><label class="lbl" for="og_region">Région</label><input type="text" id="og_region"></div>
+<div><label class="lbl" for="og_oge">N° OGE-CI</label><input type="text" id="og_oge"></div>
+<div style="grid-column:1/-1"><label class="lbl" for="og_adr">Adresse et téléphone du cabinet</label><input type="text" id="og_adr"></div>
+<div style="grid-column:1/-1"><p class="msg hide" id="ogIdMsg"></p><button class="btn" type="submit" style="margin-top:12px">Enregistrer mon identité</button></div>
+</form>
+<datalist id="ogExperts"></datalist>
+</section>
+
+<section class="card hide" id="ogMoi"><div class="og-id"><span>Dossiers inscrits au nom de <b id="ogMoiNom"></b> <span class="muted" id="ogMoiCab"></span></span><button class="btn small sec" type="button" id="ogMoiEdit">Modifier</button></div></section>
+
+<div id="ogMonter" class="hide">
+<section class="card" id="dtCard">
+<h2>Dossier technique de morcellement</h2>
+<p class="sub">Chargez le plan du lotissement, cliquez sur la parcelle, complétez la fiche : les 5 pièces sont générées (DOSSIER, RAPPORT, TABLEAU, RETOUR en RTF et CALQUE en DXF). Le plan reste sur votre ordinateur ; seul le dossier est inscrit au registre national de l’Ordre.</p>
+<label class="drop" id="dtDrop" for="dtFile"><strong>Choisir le plan du lotissement</strong><span class="muted">DWG ou DXF, en coordonnées réelles (WGS84 / UTM 30N) · ou glissez-le ici</span><input type="file" id="dtFile" accept=".dwg,.dxf" class="hide"></label>
+<p id="dtStatus" class="muted" style="margin:10px 0 0" role="status"></p>
+<div id="dtViewer" class="hide" style="margin-top:12px">
+<div class="row noprint" style="justify-content:space-between">
+<div class="row dt-modes" role="group" aria-label="Mode de sélection"><button type="button" class="btn small" data-mode="lot" aria-pressed="true">Choisir la parcelle</button><button type="button" class="btn small sec" data-mode="ilot" aria-pressed="false">Choisir l’îlot</button></div>
+<div class="row"><button type="button" class="btn small sec" id="dtFit">Ajuster la vue</button><button type="button" class="btn small sec" id="dtClear">Effacer la sélection</button></div>
+</div>
+<p class="muted" style="font-size:13px;margin:8px 0" id="dtHint">Clic : choisir la parcelle · Maj + clic : ajouter un lot voisin (fusion, ex. 1401&amp;1403) · molette ou pincement : zoom · glisser : déplacer</p>
+<div class="dt-cv"><canvas id="dtCanvas" aria-label="Plan du lotissement"></canvas><span id="dtXY" class="dt-xy"></span></div>
+<details class="adv" style="margin-top:10px"><summary>Calques du plan (<span id="dtLayCount">0</span>)</summary>
+<p class="muted" style="font-size:13px;margin:4px 0 8px">« Lots » et « Îlots » servent à trouver les contours au clic. « N° lots » et « N° îlots » servent aux numéros. Les calques affichés sont reportés sur le plan au 1/500 du calque.</p>
+<div class="tw" style="max-height:300px"><table class="preview" id="dtLayers"></table></div>
+</details>
+<div id="dtSelInfo" class="hide" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section class="card hide" id="dtFormCard">
+<h2>Fiche du dossier</h2>
+<p class="sub">Les champs du cabinet sont mémorisés sur cet ordinateur. Les autres restent remplis tant que la page est ouverte : pratique pour enchaîner les lots d’un même lotissement.</p>
+<form id="dtForm" autocomplete="off">
+<h3 class="dt-h">Identification</h3>
+<div class="params">
+<div><label class="lbl" for="dt_centre">Centre</label><input type="text" id="dt_centre" placeholder="JACQUEVILLE SICOR EXTENSION1-EST"></div>
+<div><label class="lbl" for="dt_lotissement">Lotissement</label><input type="text" id="dt_lotissement"></div>
+<div><label class="lbl" for="dt_ilot">Îlot</label><input type="text" id="dt_ilot"></div>
+<div><label class="lbl" for="dt_lot">Lot(s)</label><input type="text" id="dt_lot" placeholder="1401&amp;1403"></div>
+<div><label class="lbl" for="dt_parcelle">Parcelle</label><input type="text" id="dt_parcelle"></div>
+<div><label class="lbl" for="dt_nature">Nature du dossier</label><input type="text" id="dt_nature" value="MORCELLEMENT"></div>
+<div><label class="lbl" for="dt_tf">Morcellement du TF</label><input type="text" id="dt_tf"></div>
+<div><label class="lbl" for="dt_tfNo">T.F. n°</label><input type="text" id="dt_tfNo"></div>
+<div><label class="lbl" for="dt_fusion">Fusion des TF</label><input type="text" id="dt_fusion"></div>
+<div><label class="lbl" for="dt_requisition">Réquisition</label><input type="text" id="dt_requisition"></div>
+<div><label class="lbl" for="dt_section">Section</label><input type="text" id="dt_section"></div>
+<div><label class="lbl" for="dt_noPlan">N° du plan</label><input type="text" id="dt_noPlan"></div>
+<div><label class="lbl" for="dt_livre">Livre foncier</label><input type="text" id="dt_livre"></div>
+<div><label class="lbl" for="dt_cedant">Cédant</label><input type="text" id="dt_cedant" value="ETAT-CI"></div>
+<div><label class="lbl" for="dt_bureau">Bureau du Cadastre</label><input type="text" id="dt_bureau" value="ABIDJAN"></div>
+<div><label class="lbl" for="dt_systeme">Système de coordonnées</label><input type="text" id="dt_systeme" value="WGS84"></div>
+</div>
+<label class="lbl" for="dt_demandeurs">Demandeur(s) – un par ligne</label>
+<textarea id="dt_demandeurs" style="min-height:90px;font-family:Inter,system-ui,sans-serif"></textarea>
+<h3 class="dt-h">Bornage et documents de base</h3>
+<div class="params">
+<div><label class="lbl" for="dt_dateBornage">Date du bornage</label><input type="date" id="dt_dateBornage"></div>
+<div><label class="lbl" for="dt_dateConsult">Consultation des documents cadastraux</label><input type="date" id="dt_dateConsult"></div>
+<div><label class="lbl" for="dt_noDossier">N° de dossier du cabinet</label><input type="text" id="dt_noDossier" placeholder="060/06/ABJ/…"></div>
+<div><label class="lbl" for="dt_cadSection">Cadastre : n° de la section du plan</label><input type="text" id="dt_cadSection"></div>
+<div><label class="lbl" for="dt_cadDossier">Cadastre : n° du dossier</label><input type="text" id="dt_cadDossier"></div>
+<div><label class="lbl" for="dt_topoProjet">Topographie : projet</label><input type="text" id="dt_topoProjet" placeholder="néant"></div>
+<div><label class="lbl" for="dt_topoDossier">Topographie : n° du dossier</label><input type="text" id="dt_topoDossier" placeholder="néant"></div>
+<div><label class="lbl" for="dt_bnetd">BNETD : document utilisé</label><input type="text" id="dt_bnetd" placeholder="néant"></div>
+<div><label class="lbl" for="dt_cabinetDoc">Géomètre privé : document utilisé</label><input type="text" id="dt_cabinetDoc" placeholder="néant"></div>
+<div><label class="lbl" for="dt_autres">Autres documents</label><input type="text" id="dt_autres" placeholder="néant"></div>
+</div>
+<h3 class="dt-h">Bornes de la parcelle</h3>
+<p class="muted" style="font-size:13px;margin:0 0 8px">Sens horaire, B1 au sommet le plus au nord, comme les dossiers du Cadastre. Saisissez les matricules (colonne POINT du calcul retour).</p>
+<div class="row" style="margin-bottom:8px"><button type="button" class="btn small sec" id="dtRot">B1 au sommet suivant</button><button type="button" class="btn small sec" id="dtRev">Inverser le sens</button></div>
+<div class="tw"><table id="dtBornes" class="dt-tab"></table></div>
+<div id="dtCalc" class="kpis"></div>
+<h3 class="dt-h">Sommets de l’îlot (rapport du géomètre)</h3>
+<p class="muted" style="font-size:13px;margin:0 0 8px">Décochez les sommets à ne pas reporter (décrochements, points intermédiaires). Pour changer d’îlot : bouton « Choisir l’îlot » au-dessus du plan.</p>
+<div class="tw"><table id="dtIlotTab" class="dt-tab"></table></div>
+<details class="adv" style="margin-top:14px"><summary>Cabinet et signature (mémorisés)</summary>
+<div class="params">
+<div><label class="lbl" for="dt_cabinet">Levé et dressé par</label><input type="text" id="dt_cabinet" data-keep value="GéoPrisme Ingénierie"></div>
+<div><label class="lbl" for="dt_cabinetAdr">Adresse et téléphone</label><input type="text" id="dt_cabinetAdr" data-keep value="Cocody, route d’Abatta - Tél : 07 79 02 05 40"></div>
+<div><label class="lbl" for="dt_lieu">Lieu</label><input type="text" id="dt_lieu" data-keep value="Abidjan"></div>
+<div><label class="lbl" for="dt_geometre">Géomètre-expert signataire</label><input type="text" id="dt_geometre" data-keep></div>
+<div><label class="lbl" for="dt_titre">Titre</label><input type="text" id="dt_titre" data-keep value="GEOMETRE-EXPERT AGREE"></div>
+<div><label class="lbl" for="dt_oge">N° OGE-CI</label><input type="text" id="dt_oge" data-keep></div>
+</div>
+</details>
+<details class="adv"><summary>Échelles du calque</summary>
+<div class="params">
+<div><label class="lbl" for="dt_ech">Plan de la parcelle</label><select id="dt_ech"><option value="">Automatique</option><option>200</option><option>250</option><option>500</option><option>1000</option><option>2000</option></select></div>
+<div><label class="lbl" for="dt_echSit">Plan de situation</label><select id="dt_echSit"><option>2000</option><option selected>5000</option><option>10000</option></select></div>
+</div>
+</details>
+<div class="row" style="margin-top:16px"><button class="btn" type="submit">Générer le dossier technique</button><span id="dtFormMsg" class="muted" style="font-size:14px"></span></div>
+</form>
+</section>
+
+<section class="card hide" id="dtOutCard">
+<h2>Dossier généré</h2>
+<p class="sub" id="dtOutSub"></p>
+<div id="dtTrace" class="row" style="gap:14px;align-items:center;margin-bottom:12px"></div>
+<div class="row" id="dtDownloads" style="margin-bottom:14px"></div>
+<div id="dtPreview" class="dt-prev"></div>
+<p class="muted" style="font-size:13px;margin-top:10px">Les RTF s’ouvrent dans Word. Le calque DXF s’ouvre dans AutoCAD (Enregistrer sous… DWG si besoin). Faites relire et signer le dossier par le géomètre-expert avant dépôt.</p>
+</section>
+
+</div>
+<div id="ogMes" class="hide">
+<section class="card" id="dtRegCard">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>Mes dossiers techniques</h2>
+<p class="sub">Chaque dossier reçoit un numéro national (OGECI-DT-2026-00001) et un code secret imprimé en QR code sur toutes les pièces. Le QR code mène à geoprisme.com/verif, qui confirme l’authenticité, l’expert et son cabinet (sans afficher le demandeur).</p></div>
+<button class="btn small sec" type="button" id="dtRegReload">Actualiser</button></div>
+<div class="filters"><div style="flex:2 1 280px"><label class="lbl" for="dtRegQ">Rechercher</label><input type="text" id="dtRegQ" placeholder="N°, code, lot, îlot, lotissement, demandeur…"></div></div>
+<p class="muted" id="dtRegKpi" style="font-size:13px;margin:8px 0"></p>
+<div class="tw" id="dtRegList"></div>
+</section>
+</div>
+
+<div id="ogStats" class="hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2>Dossiers techniques générés</h2><p class="sub" id="ogStatsSub">Registre national, dossiers valides (les annulés sont comptés à part).</p></div>
+<div class="row"><div><label class="lbl" for="ogAnnee">Année</label><select id="ogAnnee"></select></div><button class="btn small sec" type="button" id="ogCsv">Exporter (CSV)</button></div></div>
+<div class="kpis" id="ogKpis"></div>
+<h3 class="dt-h">Par mois</h3>
+<div class="og-bars" id="ogBars"></div>
+<h3 class="dt-h" id="ogParExpertT">Par géomètre-expert</h3>
+<div class="tw" id="ogParExpert"></div>
+</section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="tableau.js?v=1"></script>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>

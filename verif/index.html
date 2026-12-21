@@ -55,24 +55,26 @@ async function verifier(code) {
   $('c').value = c.slice(0, 4) + '-' + c.slice(4);
   res.innerHTML = '<p class="muted">Vérification en cours…</p>';
   try {
-    const r = await fetch(URL_SB + '/rest/v1/rpc/verifier_dt', { method: 'POST', headers: { apikey: CLE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: c }) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const t = (await r.json())[0];
-    if (!t) { res.innerHTML = '<div class="verdict ko"><strong>Code inconnu</strong>Aucun dossier technique de GéoPrisme Ingénierie ne correspond à ce code. Vérifiez la saisie ; si le code est correct, ce document n’a pas été établi avec notre application.</div>'; return; }
+    const appel = async rpc => { const r = await fetch(URL_SB + '/rest/v1/rpc/' + rpc, { method: 'POST', headers: { apikey: CLE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: c }) }); if (!r.ok) throw new Error('HTTP ' + r.status); return (await r.json())[0]; };
+    const ordre = OGECI ? ['verifier_dt_ogeci', 'verifier_dt'] : ['verifier_dt', 'verifier_dt_ogeci'];
+    let t = null, rpc = '';
+    for (const x of ordre) { try { t = await appel(x); } catch (e) { if (x === ordre[0]) throw e; t = null; } if (t) { rpc = x; break; } }
+    if (!t) { res.innerHTML = '<div class="verdict ko"><strong>Code inconnu</strong>Aucun dossier technique enregistré ne correspond à ce code (ni à GéoPrisme Ingénierie, ni au registre national de l’OGECI). Vérifiez la saisie ; si le code est correct, ce document n’a pas été établi avec ces applications.</div>'; return; }
+    const auteur = rpc === 'verifier_dt_ogeci' ? 'le géomètre-expert ' + esc(t.expert_nom) + (t.expert_cabinet ? ' (' + esc(t.expert_cabinet) + ')' : '') + ', au registre national des dossiers techniques de l’OGECI' : 'GéoPrisme Ingénierie';
     const d = new Date(t.genere_le);
-    const lignes = [['N° du dossier', t.numero], ['Nature', 'Dossier technique de ' + String(t.nature || '').toLowerCase()], ['Lotissement', t.lotissement], ['Îlot', t.ilot], ['Lot', t.lot], ['Centre', t.centre],
+    const lignes = [['N° du dossier', t.numero], ...(t.expert_nom ? [['Géomètre-expert', t.expert_nom], ['Cabinet', t.expert_cabinet]] : []), ['Nature', 'Dossier technique de ' + String(t.nature || '').toLowerCase()], ['Lotissement', t.lotissement], ['Îlot', t.ilot], ['Lot', t.lot], ['Centre', t.centre],
       ['Surface', t.surface_m2 != null ? Number(t.surface_m2).toLocaleString('fr-FR', { minimumFractionDigits: 3 }) + ' m²' : ''], ['Bornes', t.nb_bornes], ['Établi le', d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })]]
       .filter(([, v]) => v !== '' && v != null);
     res.innerHTML = (t.annule
-      ? '<div class="verdict ko"><strong>Dossier annulé</strong>Ce dossier a été établi par GéoPrisme Ingénierie puis annulé le ' + new Date(t.annule_le).toLocaleDateString('fr-FR') + '. Il ne doit plus être utilisé.</div>'
-      : '<div class="verdict ok"><strong>Dossier authentique</strong>Ce dossier technique a bien été établi avec l’application de GéoPrisme Ingénierie. Comparez les informations ci-dessous avec le document présenté.</div>') +
+      ? '<div class="verdict ko"><strong>Dossier annulé</strong>Ce dossier a été établi par ' + auteur + ' puis annulé le ' + new Date(t.annule_le).toLocaleDateString('fr-FR') + '. Il ne doit plus être utilisé.</div>'
+      : '<div class="verdict ok"><strong>Dossier authentique</strong>Ce dossier technique a bien été établi par ' + auteur + '. Comparez les informations ci-dessous avec le document présenté.</div>') +
       '<dl>' + lignes.map(([a, b]) => '<dt>' + esc(a) + '</dt><dd>' + esc(b) + '</dd>').join('') + '</dl>';
   } catch (e) {
     res.innerHTML = '<div class="verdict warn"><strong>Vérification impossible pour le moment</strong>Vérifiez votre connexion Internet puis réessayez.</div>';
   }
 }
 $('f').addEventListener('submit', e => { e.preventDefault(); verifier($('c').value); });
-const p = new URLSearchParams(location.search).get('c');
+const Q = new URLSearchParams(location.search), OGECI = Q.has('o'), p = Q.get('o') || Q.get('c');
 if (p) verifier(p); else $('c').focus();
 </script>
 </body>

@@ -4,5 +4,6 @@ Disallow: /signature.html
 Disallow: /controle/
 Disallow: /ogeci/
 Disallow: /verif/
+Disallow: /ogeci-dt/
 
 Sitemap: https://geoprisme.com/sitemap.xml

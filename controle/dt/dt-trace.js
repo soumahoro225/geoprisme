@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const URL_VERIF = 'https://geoprisme.com/verif/?c=';
 const sb = () => window.gpSB;
+// Cible du registre : GéoPrisme par défaut ; la plateforme OGECI définit window.gpDTCible (registre national).
+const C = () => Object.assign({ table: 'dt_registre', verif: URL_VERIF, pied: 'Généré par l’application GéoPrisme. Authenticité : scanner le QR code ou saisir le code sur geoprisme.com/verif', admin: () => window.gpMe && window.gpMe.role === 'admin', par: l => (window.gpG && window.gpG.techName ? window.gpG.techName(l.genere_par) : '') || '—' }, window.gpDTCible || {});
 
 async function sha256(txt) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
@@ -18,17 +20,17 @@ export function empreinte(d) {
 export async function enregistrer(d) {
   if (!sb()) throw new Error('connexion à la base indisponible');
   const emp = await empreinte(d);
-  const deja = await sb().from('dt_registre').select('numero,code').eq('empreinte', emp).is('annule_le', null).order('id', { ascending: false }).limit(1);
+  const deja = await sb().from(C().table).select('numero,code').eq('empreinte', emp).is('annule_le', null).order('id', { ascending: false }).limit(1);
   if (deja.error) throw new Error(/does not exist|relation/i.test(deja.error.message) ? 'registre absent : exécutez le script « gestion étape 12 » dans Supabase' : deja.error.message);
-  if (deja.data && deja.data.length) return { ...deja.data[0], url: URL_VERIF + deja.data[0].code, nouveau: false };
+  if (deja.data && deja.data.length) return { ...deja.data[0], url: C().verif + deja.data[0].code, nouveau: false };
   const n = d.bornes.length, cx = d.bornes.reduce((a, b) => a + b.x, 0) / n, cy = d.bornes.reduce((a, b) => a + b.y, 0) / n;
-  const r = await sb().from('dt_registre').insert({
+  const r = await sb().from(C().table).insert({
     nature: d.nature || 'MORCELLEMENT', centre: d.centre || '', lotissement: d.lotissement || '', ilot: d.ilot || '', lot: d.lot || '',
     surface_m2: Math.round(d.calc.surface * 1000) / 1000, nb_bornes: n, systeme: d.systeme || '', x: Math.round(cx * 1000) / 1000, y: Math.round(cy * 1000) / 1000,
     demandeurs: (d.demandeurs || []).join(' ; '), empreinte: emp
   }).select('numero,code').single();
   if (r.error) throw new Error(r.error.message);
-  return { ...r.data, url: URL_VERIF + r.data.code, nouveau: true };
+  return { ...r.data, url: C().verif + r.data.code, nouveau: true };
 }
 
 // ------------------------------------------------------------ QR code
@@ -61,7 +63,7 @@ export function piedRTF(img, trace) {
   const cote = 1020; // 1,8 cm
   return '{\\footer\\pard\\plain\\ql\\f1\\fs14\\tx1300 {\\pict\\pngblip\\picw' + img.taille + '\\pich' + img.taille + '\\picwgoal' + cote + '\\pichgoal' + cote + '\n' + hex + '}\\tab ' +
     rtfTxt('Dossier technique n° ' + trace.numero + ' · code de vérification ' + trace.code) + '\\line\\tab ' +
-    rtfTxt('Généré par l’application GéoPrisme. Authenticité : scanner le QR code ou saisir le code sur geoprisme.com/verif') + '\\par}\n';
+    rtfTxt(C().pied) + '\\par}\n';
 }
 export function avecPied(rtf, pied) {
   const k = rtf.indexOf('\\widowctrl\\f1\\fs20\n');
@@ -90,18 +92,17 @@ let lignes = [];
 const dfr = d => d ? new Date(d).toLocaleDateString('fr-FR') + ' ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
 export async function chargerRegistre() {
   const box = $('dtRegList'); if (!box || !sb()) return;
-  const r = await sb().from('dt_registre').select('*').order('id', { ascending: false }).limit(500);
+  const r = await sb().from(C().table).select('*').order('id', { ascending: false }).limit(500);
   if (r.error) { box.innerHTML = '<p class="msg">Registre indisponible : exécutez le script « gestion étape 12 » dans Supabase.</p>'; return; }
   lignes = r.data || []; rendre();
 }
 function rendre() {
   const box = $('dtRegList'), q = ($('dtRegQ').value || '').trim().toLowerCase();
-  const admin = window.gpMe && window.gpMe.role === 'admin';
-  const nom = id => (window.gpG && window.gpG.techName ? window.gpG.techName(id) : '') || '—';
+  const admin = C().admin();
   const rows = lignes.filter(l => !q || [l.numero, l.code, l.lot, l.ilot, l.lotissement, l.centre, l.demandeurs].join(' ').toLowerCase().includes(q));
   $('dtRegKpi').textContent = lignes.length + ' dossier' + (lignes.length > 1 ? 's' : '') + ' enregistré' + (lignes.length > 1 ? 's' : '') + ' · ' + lignes.filter(l => l.annule_le).length + ' annulé(s) · ' + lignes.reduce((a, l) => a + (l.nb_verifications || 0), 0) + ' vérification(s) par QR code';
   box.innerHTML = rows.length ? '<table class="stack"><thead><tr><th>N°</th><th>Code</th><th>Généré le</th><th>Parcelle</th><th>Demandeur</th><th>Surface</th><th>Par</th><th>Vérifié</th><th>État</th>' + (admin ? '<th></th>' : '') + '</tr></thead><tbody>' + rows.map(l =>
-    '<tr><td><strong>' + esc(l.numero) + '</strong></td><td><code>' + esc(l.code) + '</code></td><td>' + dfr(l.genere_le) + '</td><td>' + esc([l.lotissement, l.ilot && 'îlot ' + l.ilot, l.lot && 'lot ' + l.lot].filter(Boolean).join(' · ')) + '<br><span class="muted">' + esc(l.nature) + (l.centre ? ' · ' + esc(l.centre) : '') + '</span></td><td>' + esc(l.demandeurs) + '</td><td>' + (l.surface_m2 != null ? Number(l.surface_m2).toLocaleString('fr-FR', { minimumFractionDigits: 3 }) + ' m²' : '—') + '</td><td>' + esc(nom(l.genere_par)) + '</td><td>' + (l.nb_verifications ? l.nb_verifications + ' fois<br><span class="muted">' + dfr(l.derniere_verification) + '</span>' : '—') + '</td><td>' +
+    '<tr><td><strong>' + esc(l.numero) + '</strong></td><td><code>' + esc(l.code) + '</code></td><td>' + dfr(l.genere_le) + '</td><td>' + esc([l.lotissement, l.ilot && 'îlot ' + l.ilot, l.lot && 'lot ' + l.lot].filter(Boolean).join(' · ')) + '<br><span class="muted">' + esc(l.nature) + (l.centre ? ' · ' + esc(l.centre) : '') + '</span></td><td>' + esc(l.demandeurs) + '</td><td>' + (l.surface_m2 != null ? Number(l.surface_m2).toLocaleString('fr-FR', { minimumFractionDigits: 3 }) + ' m²' : '—') + '</td><td>' + esc(C().par(l)) + '</td><td>' + (l.nb_verifications ? l.nb_verifications + ' fois<br><span class="muted">' + dfr(l.derniere_verification) + '</span>' : '—') + '</td><td>' +
     (l.annule_le ? '<span class="pill ko">Annulé</span><br><span class="muted">' + esc(l.motif_annulation || '') + '</span>' : '<span class="pill ok">Valide</span>') + '</td>' +
     (admin ? '<td>' + (l.annule_le ? '<button class="btn small sec" type="button" data-retablir="' + l.id + '">Rétablir</button>' : '<button class="btn small sec" type="button" data-annuler="' + l.id + '">Annuler</button>') + '</td>' : '') + '</tr>').join('') + '</tbody></table>'
     : '<p class="muted">' + (lignes.length ? 'Aucun dossier ne correspond.' : 'Aucun dossier technique généré pour l’instant.') + '</p>';
@@ -110,12 +111,12 @@ function rendre() {
     const inp = tr.querySelector('input'); inp.focus();
     tr.querySelector('button').addEventListener('click', async () => {
       if (!inp.value.trim()) { inp.focus(); return; }
-      const r = await sb().from('dt_registre').update({ annule_le: new Date().toISOString(), motif_annulation: inp.value.trim() }).eq('id', +b.dataset.annuler);
+      const r = await sb().from(C().table).update({ annule_le: new Date().toISOString(), motif_annulation: inp.value.trim() }).eq('id', +b.dataset.annuler);
       if (r.error) alertMsg(r.error.message); chargerRegistre();
     });
   }));
   box.querySelectorAll('[data-retablir]').forEach(b => b.addEventListener('click', async () => {
-    const r = await sb().from('dt_registre').update({ annule_le: null }).eq('id', +b.dataset.retablir);
+    const r = await sb().from(C().table).update({ annule_le: null }).eq('id', +b.dataset.retablir);
     if (r.error) alertMsg(r.error.message); chargerRegistre();
   }));
 }
