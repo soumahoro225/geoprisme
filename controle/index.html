@@ -432,12 +432,13 @@ body.is-admin .tech-only{display:none!important}
 <div id="maSik" class="hide">
 <section class="card">
 <div class="row" style="justify-content:space-between;align-items:flex-start">
-<div><h2>Logistique SIKANY</h2><p class="sub">Matériel de l’école SIKANY géré par GéoPrisme : inventaire, sorties (étudiants, formateurs, classes) et retours. Inventaire distinct de celui du cabinet.</p></div>
-<div class="row"><button class="btn sec" type="button" id="skNewSortie">+ Sortie de matériel</button><button class="btn admin-only" type="button" id="skNew">+ Nouvel article</button></div>
+<div><h2>Logistique SIKANY</h2><p class="sub">Matériel de l’école SIKANY (maternelle, primaire, secondaire) géré par GéoPrisme : inventaire, sorties (élèves, enseignants, classes) et retours. Inventaire distinct de celui du cabinet.</p></div>
+<div class="row"><button class="btn sec" type="button" id="skNewSortie">+ Sortie de matériel</button><button class="btn sec admin-only" type="button" id="skCatalogue">Catalogue type d’une école</button><button class="btn admin-only" type="button" id="skNew">+ Nouvel article</button></div>
 </div>
+<div class="msg hide" id="skCatPanel" style="margin:0 0 12px"><strong>Ajouter les articles types d’une école</strong><div class="row" id="skCatNiv" style="margin:8px 0;gap:16px"><label><input type="checkbox" value="maternelle" checked> Maternelle</label><label><input type="checkbox" value="primaire" checked> Primaire</label><label><input type="checkbox" value="secondaire" checked> Secondaire</label><label><input type="checkbox" value="commun" checked> Tous niveaux (mobilier, informatique, cantine, sport…)</label></div><span id="skCatInfo"></span> <button class="btn small" type="button" id="skCatGo">Ajouter à l’inventaire</button></div>
 <div class="kpis" id="skKpi"></div>
 <div class="subtabs" id="skVues" style="margin-top:4px"><button type="button" data-v="inv" aria-selected="true">Inventaire</button><button type="button" data-v="cours" aria-selected="false">Sorties en cours</button><button type="button" data-v="hist" aria-selected="false">Historique</button></div>
-<div class="filters"><div><label class="lbl" for="skQ">Rechercher</label><input type="text" id="skQ" placeholder="Code, désignation, bénéficiaire, n° de bon…"></div><div id="skCatBox"><label class="lbl" for="skC">Catégorie</label><select id="skC"></select></div><div><button class="btn small sec" type="button" id="skCsv" style="margin-top:28px">Exporter (CSV)</button></div></div>
+<div class="filters"><div><label class="lbl" for="skQ">Rechercher</label><input type="text" id="skQ" placeholder="Code, désignation, bénéficiaire, n° de bon…"></div><div id="skCatBox"><label class="lbl" for="skC">Catégorie</label><select id="skC"></select></div><div id="skNivBox"><label class="lbl" for="skN">Niveau</label><select id="skN"></select></div><div><button class="btn small sec" type="button" id="skCsv" style="margin-top:28px">Exporter (CSV)</button></div></div>
 <div class="tw" id="skList" style="margin-top:12px"></div>
 </section>
 
@@ -446,13 +447,14 @@ body.is-admin .tech-only{display:none!important}
 <form id="skForm">
 <input type="hidden" id="skId">
 <div class="params">
-<div><label class="lbl" for="skDes">Désignation *</label><input type="text" id="skDes" required placeholder="Station totale Leica TS06"></div>
 <div><label class="lbl" for="skCat">Catégorie</label><select id="skCat"></select></div>
+<div><label class="lbl" for="skDes">Désignation *</label><input type="text" id="skDes" required list="skSugg" placeholder="Table-banc élève, vidéoprojecteur…"><datalist id="skSugg"></datalist></div>
+<div><label class="lbl" for="skNiv">Niveau</label><select id="skNiv"></select></div>
 <div><label class="lbl" for="skQte">Quantité</label><input type="number" id="skQte" min="0" step="1" value="1"></div>
 <div><label class="lbl" for="skMarque">Marque</label><input type="text" id="skMarque"></div>
 <div><label class="lbl" for="skModele">Modèle</label><input type="text" id="skModele"></div>
 <div><label class="lbl" for="skSerie">N° de série</label><input type="text" id="skSerie"></div>
-<div><label class="lbl" for="skLieu">Emplacement</label><input type="text" id="skLieu" placeholder="Magasin, salle TP…"></div>
+<div><label class="lbl" for="skLieu">Emplacement</label><input type="text" id="skLieu" placeholder="Magasin, salle de classe, cantine…"></div>
 <div><label class="lbl" for="skEtat">État</label><select id="skEtat"></select></div>
 <div><label class="lbl" for="skAcq">Date d’acquisition</label><input type="date" id="skAcq"></div>
 <div><label class="lbl" for="skVal">Valeur (FCFA)</label><input type="number" id="skVal" min="0" step="1000"></div>
@@ -471,11 +473,11 @@ body.is-admin .tech-only{display:none!important}
 <div class="params">
 <div style="grid-column:1/-1"><label class="lbl" for="sksMat">Article *</label><select id="sksMat" required></select></div>
 <div><label class="lbl" for="skssQte">Quantité *</label><input type="number" id="skssQte" min="1" step="1" value="1" required></div>
-<div><label class="lbl" for="skssType">Bénéficiaire</label><select id="skssType"><option value="etudiant">Étudiant</option><option value="formateur">Formateur</option><option value="classe">Classe / promotion</option><option value="personnel">Personnel</option><option value="externe">Externe</option></select></div>
+<div><label class="lbl" for="skssType">Bénéficiaire</label><select id="skssType"><option value="etudiant">Élève / étudiant</option><option value="formateur">Enseignant / formateur</option><option value="classe">Classe / promotion</option><option value="personnel">Personnel</option><option value="externe">Externe</option></select></div>
 <div><label class="lbl" for="skssNom">Nom du bénéficiaire *</label><input type="text" id="skssNom" required></div>
-<div><label class="lbl" for="skssPromo">Classe / promotion</label><input type="text" id="skssPromo" placeholder="Licence 2 Topographie"></div>
+<div><label class="lbl" for="skssPromo">Classe / promotion</label><input type="text" id="skssPromo" placeholder="CM2 A, 3e B, moyenne section…"></div>
 <div><label class="lbl" for="skssTel">Téléphone</label><input type="text" id="skssTel"></div>
-<div><label class="lbl" for="skssMotif">Motif</label><input type="text" id="skssMotif" placeholder="TP, stage, examen…"></div>
+<div><label class="lbl" for="skssMotif">Motif</label><input type="text" id="skssMotif" placeholder="Cours, sortie scolaire, examen, fête de l’école…"></div>
 <div><label class="lbl" for="skssDate">Date de sortie</label><input type="date" id="skssDate"></div>
 <div><label class="lbl" for="skssRetour">Retour prévu</label><input type="date" id="skssRetour"></div>
 </div>
@@ -1640,7 +1642,7 @@ $('btnDemo').addEventListener('click', function () {
 <script src="gestion.js?v=15"></script>
 <script type="module" src="gestion/planning.js?v=2"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
-<script type="module" src="gestion/sikany.js?v=1"></script>
+<script type="module" src="gestion/sikany.js?v=2"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
 <script type="module" src="gestion/securite.js?v=5"></script>
 <script type="module" src="gestion/location.js?v=5"></script>

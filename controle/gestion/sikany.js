@@ -1,9 +1,9 @@
 /* GéoPrisme · Logistique SIKANY : matériel de l'école SIKANY (inventaire, sorties, retours) */
 import { $, esc, dfr, today, fcfa, imprimer } from './comptoir.js?v=4';
+import { CAT, NIVEAU, CATALOGUE } from './sikany-catalogue.js?v=1';
 
-const CAT = { gnss: 'GNSS', station_totale: 'Station totale', niveau: 'Niveau', theodolite: 'Théodolite', drone: 'Drone', accessoire: 'Accessoire (trépied, canne, mire, prisme…)', informatique: 'Informatique', pedagogique: 'Matériel pédagogique', mobilier: 'Mobilier', securite: 'Sécurité (gilets, casques…)', autre: 'Autre' };
 const ETAT = { bon: ['Bon état', 'ok'], a_reparer: ['À réparer', 'warn'], maintenance: ['En maintenance', 'warn'], hors_service: ['Hors service', 'ko'], perdu: ['Perdu', 'ko'] };
-const TYPE = { etudiant: 'Étudiant', formateur: 'Formateur', classe: 'Classe / promotion', personnel: 'Personnel', externe: 'Externe' };
+const TYPE = { etudiant: 'Élève / étudiant', formateur: 'Enseignant / formateur', classe: 'Classe / promotion', personnel: 'Personnel', externe: 'Externe' };
 const RET = { bon: 'Bon état', a_reparer: 'À réparer', hors_service: 'Hors service', perdu: 'Perdu' };
 const sb = () => window.gpSB;
 const admin = () => window.gpG && window.gpG.isAdmin && window.gpG.isAdmin();
@@ -13,6 +13,8 @@ const msgErr = e => String(e && e.message || e);
 let mat = [], mvt = [], vue = 'inv', curId = null, charge = false;
 $('skC').innerHTML = '<option value="">Toutes</option>' + Object.keys(CAT).map(k => '<option value="' + k + '">' + CAT[k] + '</option>').join('');
 $('skCat').innerHTML = Object.keys(CAT).map(k => '<option value="' + k + '">' + CAT[k] + '</option>').join('');
+$('skNiv').innerHTML = Object.keys(NIVEAU).map(k => '<option value="' + k + '">' + NIVEAU[k] + '</option>').join('');
+$('skN').innerHTML = '<option value="">Tous</option>' + Object.keys(NIVEAU).map(k => '<option value="' + k + '">' + NIVEAU[k] + '</option>').join('');
 $('skEtat').innerHTML = Object.keys(ETAT).map(k => '<option value="' + k + '">' + ETAT[k][0] + '</option>').join('');
 
 // ------------------------------------------------------------ onglets Matériel GéoPrisme / Logistique SIKANY
@@ -36,18 +38,18 @@ const enRetard = m => !m.retour_le && m.retour_prevu && m.retour_prevu < today()
 const article = id => mat.find(x => x.id === id) || { code: '?', designation: '?' };
 
 function render() {
-  const q = $('skQ').value.trim().toLowerCase(), c = $('skC').value;
+  const q = $('skQ').value.trim().toLowerCase(), c = $('skC').value, nv = $('skN').value;
   const totalQ = mat.reduce((s, m) => s + m.quantite, 0), sortis = mvt.filter(m => !m.retour_le).reduce((s, m) => s + m.quantite, 0);
   const valeur = mat.reduce((s, m) => s + (+m.valeur || 0) * (m.quantite || 0), 0);
   $('skKpi').innerHTML = [[mat.length, 'articles (' + totalQ + ' unités)'], [totalQ - sortis, 'unités au magasin'], [sortis, 'unités sorties'], [mvt.filter(enRetard).length, 'sorties en retard'], [mat.filter(m => m.etat !== 'bon').length, 'articles à réparer / indisponibles'], [valeur ? fcfa(valeur) : '—', 'valeur de l’inventaire']]
     .map(k => '<div class="kpi"><strong>' + k[0] + '</strong><span>' + k[1] + '</span></div>').join('');
-  $('skCatBox').classList.toggle('hide', vue !== 'inv');
+  $('skCatBox').classList.toggle('hide', vue !== 'inv'); $('skNivBox').classList.toggle('hide', vue !== 'inv');
   if (vue === 'inv') {
-    const rows = mat.filter(m => (!c || m.categorie === c) && (!q || [m.code, m.designation, m.marque, m.modele, m.numero_serie, m.emplacement].join(' ').toLowerCase().includes(q)));
-    $('skList').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>Code</th><th>Article</th><th>Catégorie</th><th>Emplacement</th><th>Quantité</th><th>Disponible</th><th>État</th></tr></thead><tbody>' + rows.map(m => {
+    const rows = mat.filter(m => (!c || m.categorie === c) && (!nv || m.niveau === nv) && (!q || [m.code, m.designation, m.marque, m.modele, m.numero_serie, m.emplacement].join(' ').toLowerCase().includes(q)));
+    $('skList').innerHTML = rows.length ? '<table class="stack"><thead><tr><th>Code</th><th>Article</th><th>Catégorie</th><th>Niveau</th><th>Emplacement</th><th>Quantité</th><th>Disponible</th><th>État</th></tr></thead><tbody>' + rows.map(m => {
       const d = m.quantite - dehors(m.id);
-      return '<tr class="skRow" data-m="' + m.id + '" tabindex="0"><td><strong>' + esc(m.code) + '</strong></td><td>' + esc(m.designation) + '<br><span class="muted">' + esc([m.marque, m.modele, m.numero_serie && 'n° ' + m.numero_serie].filter(Boolean).join(' · ')) + '</span></td><td>' + esc(CAT[m.categorie] || m.categorie) + '</td><td>' + esc(m.emplacement || '—') + '</td><td>' + m.quantite + '</td><td>' + (m.etat !== 'bon' && m.quantite <= 1 ? '—' : '<span class="pill ' + (d > 0 ? 'ok' : 'warn') + '">' + d + ' / ' + m.quantite + '</span>') + '</td><td><span class="pill ' + ETAT[m.etat][1] + '">' + ETAT[m.etat][0] + '</span></td></tr>';
-    }).join('') + '</tbody></table>' : '<p class="muted">' + (mat.length ? 'Aucun article ne correspond.' : 'Inventaire SIKANY vide. ' + (admin() ? 'Ajoutez les articles avec « Nouvel article ».' : 'Un administrateur doit saisir l’inventaire.')) + '</p>';
+      return '<tr class="skRow" data-m="' + m.id + '" tabindex="0"><td><strong>' + esc(m.code) + '</strong></td><td>' + esc(m.designation) + '<br><span class="muted">' + esc([m.marque, m.modele, m.numero_serie && 'n° ' + m.numero_serie].filter(Boolean).join(' · ')) + '</span></td><td>' + esc(CAT[m.categorie] || m.categorie) + '</td><td>' + esc(NIVEAU[m.niveau] || '') + '</td><td>' + esc(m.emplacement || '—') + '</td><td>' + (m.quantite || '<span class="muted">à compter</span>') + '</td><td>' + (!m.quantite || (m.etat !== 'bon' && m.quantite <= 1) ? '—' : '<span class="pill ' + (d > 0 ? 'ok' : 'warn') + '">' + d + ' / ' + m.quantite + '</span>') + '</td><td><span class="pill ' + ETAT[m.etat][1] + '">' + ETAT[m.etat][0] + '</span></td></tr>';
+    }).join('') + '</tbody></table>' : '<p class="muted">' + (mat.length ? 'Aucun article ne correspond.' : 'Inventaire SIKANY vide. ' + (admin() ? 'Ajoutez les articles avec « Nouvel article » ou « Catalogue type d’une école ».' : 'Un administrateur doit saisir l’inventaire.')) + '</p>';
     $('skList').querySelectorAll('.skRow').forEach(tr => { tr.addEventListener('click', () => ouvrir(+tr.dataset.m)); tr.addEventListener('keydown', e => { if (e.key === 'Enter') ouvrir(+tr.dataset.m); }); });
   } else {
     const rows = mvt.filter(m => (vue === 'cours' ? !m.retour_le : true) && (!q || [m.numero, m.beneficiaire, m.promotion, m.motif, article(m.materiel_id).code, article(m.materiel_id).designation].join(' ').toLowerCase().includes(q)));
@@ -86,7 +88,7 @@ function ouvrir(id, quiet) {
   const m = id ? mat.find(x => x.id === id) : null; curId = m ? m.id : null;
   $('skTitle').textContent = m ? m.code + ' · ' + m.designation : 'Nouvel article';
   $('skId').value = m ? m.id : '';
-  $('skDes').value = m ? m.designation : ''; $('skCat').value = m ? m.categorie : 'station_totale'; $('skQte').value = m ? m.quantite : 1;
+  $('skDes').value = m ? m.designation : ''; $('skCat').value = m ? m.categorie : 'mobilier'; $('skNiv').value = m ? (m.niveau || 'commun') : 'commun'; suggestions(); $('skQte').value = m ? m.quantite : 1;
   $('skMarque').value = m ? m.marque : ''; $('skModele').value = m ? m.modele : ''; $('skSerie').value = m ? m.numero_serie : ''; $('skLieu').value = m ? m.emplacement : '';
   $('skEtat').value = m ? m.etat : 'bon'; $('skAcq').value = m && m.date_acquisition || ''; $('skVal').value = m && m.valeur != null ? m.valeur : ''; $('skNotes').value = m ? m.notes : '';
   $('skForm').querySelectorAll('input,select,textarea').forEach(el => { el.disabled = !admin(); });
@@ -98,10 +100,32 @@ function ouvrir(id, quiet) {
   if (!quiet) $('skPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 $('skNew').addEventListener('click', () => ouvrir(null));
+function suggestions() { $('skSugg').innerHTML = CATALOGUE.filter(x => x.categorie === $('skCat').value).map(x => '<option value="' + esc(x.designation) + '">').join(''); }
+$('skCat').addEventListener('change', suggestions);
+$('skDes').addEventListener('change', () => { const x = CATALOGUE.find(i => i.designation === $('skDes').value); if (x) { $('skCat').value = x.categorie; $('skNiv').value = x.niveau; } });
+
+// ------------------------------------------------------------ catalogue type d'une école
+$('skCatalogue').addEventListener('click', () => { $('skCatPanel').classList.toggle('hide'); majCatalogue(); });
+function majCatalogue() {
+  const niv = [...document.querySelectorAll('#skCatNiv input:checked')].map(i => i.value);
+  const deja = new Set(mat.map(m => m.designation.toLowerCase()));
+  const a = CATALOGUE.filter(x => niv.includes(x.niveau) && !deja.has(x.designation.toLowerCase()));
+  $('skCatInfo').textContent = a.length + ' article' + (a.length > 1 ? 's' : '') + ' à ajouter (quantité 0, à compter ensuite), ' + CATALOGUE.filter(x => niv.includes(x.niveau)).length + ' dans le catalogue pour ces niveaux.';
+  return a;
+}
+document.querySelectorAll('#skCatNiv input').forEach(i => i.addEventListener('change', majCatalogue));
+$('skCatGo').addEventListener('click', async () => {
+  const a = majCatalogue(); if (!a.length) { toast('Rien à ajouter : ces articles sont déjà dans l’inventaire.'); return; }
+  $('skCatGo').disabled = true;
+  const r = await sb().from('sik_materiel').insert(a.map(x => ({ designation: x.designation, categorie: x.categorie, niveau: x.niveau, quantite: 0 })));
+  $('skCatGo').disabled = false;
+  if (r.error) { toast(msgErr(r.error)); return; }
+  $('skCatPanel').classList.add('hide'); toast(a.length + ' articles ajoutés à l’inventaire SIKANY : saisissez les quantités en ouvrant chaque article.'); await charger();
+});
 $('skCancel').addEventListener('click', () => { curId = null; $('skPanel').classList.add('hide'); });
 $('skForm').addEventListener('submit', async ev => {
   ev.preventDefault();
-  const v = { designation: $('skDes').value.trim(), categorie: $('skCat').value, quantite: Math.max(0, parseInt($('skQte').value, 10) || 0), marque: $('skMarque').value.trim(), modele: $('skModele').value.trim(), numero_serie: $('skSerie').value.trim(), emplacement: $('skLieu').value.trim(), etat: $('skEtat').value, date_acquisition: $('skAcq').value || null, valeur: $('skVal').value === '' ? null : +$('skVal').value, notes: $('skNotes').value.trim() };
+  const v = { designation: $('skDes').value.trim(), categorie: $('skCat').value, niveau: $('skNiv').value, quantite: Math.max(0, parseInt($('skQte').value, 10) || 0), marque: $('skMarque').value.trim(), modele: $('skModele').value.trim(), numero_serie: $('skSerie').value.trim(), emplacement: $('skLieu').value.trim(), etat: $('skEtat').value, date_acquisition: $('skAcq').value || null, valeur: $('skVal').value === '' ? null : +$('skVal').value, notes: $('skNotes').value.trim() };
   if (!v.designation) { $('skErr').textContent = 'Indiquez la désignation.'; return; }
   const id = +$('skId').value;
   if (id && v.quantite < dehors(id)) { $('skErr').textContent = 'La quantité ne peut pas être inférieure aux unités actuellement sorties (' + dehors(id) + ').'; return; }
@@ -160,7 +184,7 @@ $('skCsv').addEventListener('click', () => {
   const t = '\ufeff' + lignes.map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'SIKANY_' + (vue === 'inv' ? 'inventaire' : 'sorties') + '_' + today() + '.csv'; a.click();
 });
-$('skQ').addEventListener('input', render); $('skC').addEventListener('change', render);
+$('skQ').addEventListener('input', render); $('skC').addEventListener('change', render); $('skN').addEventListener('change', render);
 addEventListener('gp-data', () => { if (charge) charger(); });
 let o = 'gp'; try { o = localStorage.getItem('gp_mat_onglet') || 'gp'; } catch (e) { /* rien */ }
 onglet(o === 'sik' ? 'sik' : 'gp');
