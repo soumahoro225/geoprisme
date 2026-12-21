@@ -163,3 +163,7 @@
 .dx-map-wrap{position:relative}.dx-map{height:68vh;border-radius:9px;border:1px solid var(--line);background:#f4f6f5}
 .dx-map-etat{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:13px;color:var(--green);font-weight:700;z-index:500;pointer-events:none}
 @media(max-width:900px){.dx-body{grid-template-columns:1fr;padding:12px}.dx-onglets{margin-left:8px}}
+.import-overlay .dx-carte header span,.import-overlay .dx-dialog>header span{font-size:11px;letter-spacing:0;text-transform:none;color:#6b7b72;font-weight:400}
+.import-overlay .dx-dialog>header .dx-btn{width:auto;height:auto;border-radius:7px;font-size:11px;background:var(--green);color:#fff;padding:7px 11px;margin-left:auto}
+.import-overlay .dx-dialog>header .dx-btn+button{margin-left:0}
+.dx-txt{font:600 10px Arial;color:#17211c;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff;transform:translate(-50%,-50%);display:inline-block}

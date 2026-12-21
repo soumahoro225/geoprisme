@@ -167,9 +167,12 @@ function Visionneuse({ d, onClose }: { d: X.Donnee; onClose: () => void }) {
         const MAX = 80000; let n = 0;
         for (const p of M.polys) { if (n++ > MAX) break; L.polyline(p.pts.map(conv), { color: couleur(p.l), weight: 1.2, interactive: false }).addTo(grp(p.l)); }
         for (const c of M.circles.slice(0, 20000)) { if (geo) L.circle(conv([c.x, c.y]), { radius: c.r, color: couleur(c.l), weight: 1, fill: false, interactive: false }).addTo(grp(c.l)); else L.circleMarker(conv([c.x, c.y]), { radius: 2, color: couleur(c.l), weight: 1, interactive: false }).addTo(grp(c.l)); }
+        const textes = L.layerGroup();
+        for (const t of M.texts.slice(0, 15000)) L.marker(conv([t.x, t.y]), { interactive: false, keyboard: false, icon: L.divIcon({ className: "", html: `<span class="dx-txt">${t.s.replace(/[<>&]/g, "")}</span>`, iconSize: [0, 0] }) }).addTo(textes);
+        if (M.texts.length && M.texts.length <= 2500) textes.addTo(m);
         const tous = L.featureGroup([...groupes.values()]);
         const b = tous.getBounds(); if (b.isValid()) m.fitBounds(b, { padding: [20, 20] });
-        const ctl = L.control.layers({}, Object.fromEntries([...groupes].map(([l, g]) => [`<span style="color:${couleur(l)}">■</span> ${l}`, g])), { position: "topleft", collapsed: true }); ctl.addTo(m);
+        const ctl = L.control.layers({}, { ...(M.texts.length ? { "Textes (numéros, cotes…)": textes } : {}), ...Object.fromEntries([...groupes].map(([l, g]) => [`<span style="color:${couleur(l)}">■</span> ${l}`, g])) }, { position: "topleft", collapsed: true }); ctl.addTo(m);
         setCalques([...groupes.keys()]);
         setInfo(`${M.polys.length.toLocaleString("fr-FR")} traits, ${M.circles.length.toLocaleString("fr-FR")} cercles, ${M.texts.length.toLocaleString("fr-FR")} textes${n > MAX ? " (affichage limité aux 80 000 premiers traits)" : ""}${geo ? "" : " · dessin non géoréférencé : affiché sans fond de carte"}`);
         setEtat("");
