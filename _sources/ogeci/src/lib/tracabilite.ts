@@ -6,6 +6,7 @@ import proj4 from "proj4";
 import qrcode from "qrcode-generator";
 import { supabase } from "./supabase";
 import type { MapLot } from "./domain";
+import { TABLEAU_ORDRE } from "./tableauOrdre";
 
 export type Cabinet = { id: number; numero_ordre: string; nom: string; geometre: string; ville: string; statut: "inscrit" | "suspendu" | "radie"; cle_publique: JsonWebKey; cle_privee: JsonWebKey; certificat: string; cree_le: string };
 export type Dossier = { id: number; numero: string; cabinet_id: number; reference: string; lotissement: string; ilot: string; lot: string; surface: number; demandeur: string; bornes: { nom: string; x: number; y: number }[]; charge_qr: string; pdf_sha256: string; pdf_b64: string; statut: "valide" | "annule"; motif: string | null; recu_le: string | null; recu_par: string | null; emis_le: string };
@@ -59,12 +60,11 @@ export async function pdfDuDossier(id: number) {
   return fromB64(r.data.pdf_b64 as string);
 }
 
+// Cabinets fictifs : seuls émetteurs des dossiers de démonstration, et seul cas de suspension (aucun statut inventé pour un géomètre-expert réel).
 const CABINETS_FICTIFS: [string, string, string, string, Cabinet["statut"]][] = [
-  ["GE-012", "Cabinet Lagune Topographie", "M. Yao KONAN (fictif)", "Abidjan – Cocody", "inscrit"],
-  ["GE-027", "GéoPrisme Ingénierie", "Géomètre-expert (démo)", "Abidjan – Cocody", "inscrit"],
-  ["GE-031", "Cabinet Savane Géomètres", "Mme Aïcha TRAORÉ (fictif)", "Korhogo", "inscrit"],
-  ["GE-044", "Cabinet Horizon Géo", "M. Serge N'GUESSAN (fictif)", "Bouaké", "suspendu"],
-  ["GE-058", "Cabinet Côtier Foncier", "Mme Mariam OUATTARA (fictif)", "San-Pédro", "inscrit"],
+  ["DEMO-01", "Cabinet de démonstration Lagune", "Géomètre-expert fictif A", "Abidjan", "inscrit"],
+  ["DEMO-02", "Cabinet de démonstration Savane", "Géomètre-expert fictif B", "Korhogo-Ferkessédougou-Boundiali", "inscrit"],
+  ["DEMO-03", "Cabinet de démonstration Horizon", "Géomètre-expert fictif C", "Bouaké-Katiola", "suspendu"],
 ];
 const DEMANDEURS = ["KOUASSI Jean", "TRAORÉ Fatou", "N'DRI Ange", "BAMBA Moussa", "KONÉ Awa", "YAPI Christian", "DIALLO Ibrahim", "ASSI Florence"];
 
@@ -78,18 +78,22 @@ export async function initialiser(lots: MapLot[], prog?: (m: string) => void) {
   const r0 = await supabase.from("demo_dt_params").upsert({ cle: "ordre", valeur: ordre });
   if (r0.error) throw new Error(r0.error.message);
   const cabs: Cabinet[] = [];
-  for (const [numero_ordre, nom, geometre, ville, statut] of CABINETS_FICTIFS) {
-    prog?.(`Inscription du cabinet ${numero_ordre}…`);
+  const reels = TABLEAU_ORDRE.map(([region, geometre, cabinet], k) => [`GE-${String(k + 1).padStart(3, "0")}`, cabinet, geometre, region, "inscrit"] as [string, string, string, string, Cabinet["statut"]]);
+  const lignes = [];
+  for (const [numero_ordre, nom, geometre, ville, statut] of [...CABINETS_FICTIFS, ...reels]) {
+    prog?.(`Certificat du cabinet ${numero_ordre}…`);
     const k = await nouvellesCles();
     const base = { numero_ordre, nom, geometre, ville, statut: "inscrit" as Cabinet["statut"], cle_publique: k.pub, cle_privee: k.priv };
-    const certificat = await signer(ordre.priv, texteCertificat(base));
-    const r = await supabase.from("demo_dt_cabinets").insert({ ...base, certificat }).select().single();
-    if (r.error) throw new Error(r.error.message);
-    cabs.push({ ...(r.data as Cabinet), statut });
+    lignes.push({ ...base, certificat: await signer(ordre.priv, texteCertificat(base)), _statut: statut });
   }
+  prog?.("Inscription au tableau…");
+  const r = await supabase.from("demo_dt_cabinets").insert(lignes.map(({ _statut, ...l }) => (void _statut, l))).select();
+  if (r.error) throw new Error(r.error.message);
+  for (const c of r.data as Cabinet[]) cabs.push({ ...c, statut: lignes.find(l => l.numero_ordre === c.numero_ordre)!._statut });
+  const demo = cabs.filter(c => c.numero_ordre.startsWith("DEMO-")).sort((x, y) => x.numero_ordre.localeCompare(y.numero_ordre));
   const choix = lots.filter(l => /^[1-9]\d*$/.test(String(l.ilot)) && /^[1-9]\d*$/.test(String(l.lot)) && l.area > 100 && l.area < 5000).slice(0, 400);
   for (let k = 0; k < 8 && choix.length; k++) {
-    const lot = choix[(k * 47) % choix.length], cab = { ...cabs[k % 5], statut: "inscrit" as Cabinet["statut"] };
+    const lot = choix[(k * 47) % choix.length], cab = { ...demo[k % 3], statut: "inscrit" as Cabinet["statut"] };
     prog?.(`Émission du dossier ${k + 1}/8…`);
     try { await emettre(cab, lot, DEMANDEURS[k], new Date(Date.now() - (30 - k * 3) * 86400000)); } catch (e) { console.error("[traçabilité] dossier", k + 1, lot, e); throw new Error(`Dossier ${k + 1} (îlot ${lot.ilot}, lot ${lot.lot}) : ${(e as Error).message}`); }
   }

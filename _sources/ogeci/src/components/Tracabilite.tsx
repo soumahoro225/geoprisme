@@ -28,11 +28,11 @@ export default function Tracabilite({ lots, selected, profile, onClose }: { lots
       <nav>{([["ministere", "Espace Ministère"], ["registre", "Registre national"], ["emettre", "Émettre (cabinet)"], ["ordre", "Tableau de l'Ordre"]] as [Onglet, string][]).map(([k, l]) => <button key={k} className={onglet === k ? "on" : ""} onClick={() => setOnglet(k)}>{l}</button>)}</nav>
       <button className="trace-close" onClick={onClose} aria-label="Fermer">×</button>
     </header>
-    <div className="trace-banner">Données fictives, séparées du registre réel. Les cabinets, géomètres et demandeurs sont inventés ; les lots proviennent de la carte.</div>
+    <div className="trace-banner">Démonstration. Tableau de l'Ordre : liste officielle des géomètres-experts agréés (édition de janvier 2024). Dossiers, demandeurs, clés et cabinets « DEMO » : fictifs. Les lots proviennent de la carte.</div>
     {erreur && <p className="trace-err">{erreur}</p>}
     {occupe && <p className="trace-busy">{occupe}</p>}
     {msg && <div className="toast">{msg}</div>}
-    {vide && !occupe && <section className="trace-card trace-empty"><h2>La démonstration n'est pas encore initialisée</h2><p>Création de la clé de l'Ordre, de 5 cabinets fictifs (dont un suspendu) et de 8 dossiers techniques sur des lots de la carte.</p>{admin ? <button className="btn" disabled={!lots.length} onClick={() => run("Initialisation…", () => T.initialiser(lots, setOccupe))}>{lots.length ? "Initialiser la démonstration" : "Chargement des lots de la carte…"}</button> : <p className="muted">Un administrateur doit initialiser la démonstration.</p>}</section>}
+    {vide && !occupe && <section className="trace-card trace-empty"><h2>La démonstration n'est pas encore initialisée</h2><p>Création de la clé de l'Ordre, inscription des 63 géomètres-experts du tableau (édition de janvier 2024) et de 3 cabinets fictifs (dont un suspendu), puis émission de 8 dossiers techniques fictifs sur des lots de la carte.</p>{admin ? <button className="btn" disabled={!lots.length} onClick={() => run("Initialisation…", () => T.initialiser(lots, setOccupe))}>{lots.length ? "Initialiser la démonstration" : "Chargement des lots de la carte…"}</button> : <p className="muted">Un administrateur doit initialiser la démonstration.</p>}</section>}
     {data && !vide && <main className="trace-main">
       {onglet === "ministere" && <Ministere data={data} agent={profile.full_name || profile.email} run={run} />}
       {onglet === "registre" && <Registre cabs={cabs} doss={doss} admin={admin} run={run} />}
@@ -113,7 +113,7 @@ function Registre({ cabs, doss, admin, run }: { cabs: T.Cabinet[]; doss: T.Dossi
 
 // ------------------------------------------------------------ Émission par un cabinet
 function Emettre({ cabs, lots, selected, run, flash }: { cabs: T.Cabinet[]; lots: MapLot[]; selected: MapLot | null; run: (l: string, f: () => Promise<unknown>) => Promise<void>; flash: (m: string) => void }) {
-  const [cabId, setCabId] = useState(String(cabs.find(c => c.numero_ordre === "GE-027")?.id || cabs[0]?.id || "")), [ref, setRef] = useState(selected ? `${selected.ilot}/${selected.lot}` : ""), [dem, setDem] = useState("");
+  const [cabId, setCabId] = useState(String(cabs.find(c => c.numero_ordre === "DEMO-01")?.id || cabs[0]?.id || "")), [ref, setRef] = useState(selected ? `${selected.ilot}/${selected.lot}` : ""), [dem, setDem] = useState("");
   const [fait, setFait] = useState<{ numero: string; pdf: Uint8Array } | null>(null);
   const lot = useMemo(() => { const [i, l] = ref.split("/").map(s => s.trim()); return lots.find(x => x.ilot === i && x.lot === l) || null; }, [ref, lots]);
   const cab = cabs.find(c => String(c.id) === cabId);
@@ -121,7 +121,7 @@ function Emettre({ cabs, lots, selected, run, flash }: { cabs: T.Cabinet[]; lots
     <section className="trace-card">
       <h2>Émettre un dossier technique certifié</h2>
       <p className="muted">Vue du cabinet : le dossier est enregistré au registre national, signé avec la clé du cabinet et porte un QR code vérifiable par le ministère.</p>
-      <label className="trace-field">Cabinet émetteur<select className="select" value={cabId} onChange={e => setCabId(e.target.value)}>{cabs.map(c => <option key={c.id} value={c.id}>{c.numero_ordre} · {c.nom}{c.statut !== "inscrit" ? ` (${STATUT[c.statut].toLowerCase()})` : ""}</option>)}</select></label>
+      <label className="trace-field">Cabinet émetteur<select className="select" value={cabId} onChange={e => setCabId(e.target.value)}>{cabs.map(c => <option key={c.id} value={c.id}>{c.numero_ordre} · {c.geometre} · {c.nom}{c.statut !== "inscrit" ? ` (${STATUT[c.statut].toLowerCase()})` : ""}</option>)}</select></label>
       <label className="trace-field">Îlot / lot (ou sélectionnez un lot sur la carte)<input className="select" value={ref} onChange={e => setRef(e.target.value)} placeholder="ex. 153/1247" /></label>
       {lot ? <p className="trace-ok">Lot trouvé : îlot {lot.ilot}, lot {lot.lot}, {lot.area.toLocaleString("fr-FR")} m², {T.bornesDuLot(lot).length} bornes.</p> : ref && <p className="trace-err">Lot introuvable sur la carte.</p>}
       <label className="trace-field">Demandeur<input className="select" value={dem} onChange={e => setDem(e.target.value)} placeholder="Nom et prénoms" /></label>
@@ -134,11 +134,15 @@ function Emettre({ cabs, lots, selected, run, flash }: { cabs: T.Cabinet[]; lots
 
 // ------------------------------------------------------------ Tableau de l'Ordre
 function Ordre({ cabs, doss, admin, run, lots }: { cabs: T.Cabinet[]; doss: T.Dossier[]; admin: boolean; run: (l: string, f: () => Promise<unknown>) => Promise<void>; lots: MapLot[] }) {
+  const [q, setQ] = useState(""), [reg, setReg] = useState("");
+  const regions = [...new Set(cabs.map(c => c.ville))].sort();
+  const liste = cabs.filter(c => (!reg || c.ville === reg) && (!q || `${c.numero_ordre} ${c.nom} ${c.geometre}`.toLowerCase().includes(q.toLowerCase())));
   return <section className="trace-card">
-    <h2>Tableau de l'Ordre (cabinets fictifs)</h2>
-    <p className="muted">Seuls les cabinets inscrits peuvent émettre. Une suspension ou une radiation est immédiatement visible du ministère, y compris sur les dossiers déjà émis.</p>
-    <div className="table-wrap trace-table"><table><thead><tr><th>N° d'ordre</th><th>Cabinet</th><th>Géomètre-expert</th><th>Ville</th><th>Dossiers</th><th>Statut</th>{admin && <th></th>}</tr></thead><tbody>
-      {cabs.map(c => <tr key={c.id}><td className="mono">{c.numero_ordre}</td><td>{c.nom}</td><td>{c.geometre}</td><td>{c.ville}</td><td className="num">{doss.filter(d => d.cabinet_id === c.id).length}</td><td><span className={"tag " + (c.statut === "inscrit" ? "ok" : "ko")}>{STATUT[c.statut]}</span></td>
+    <h2>Tableau de l'Ordre des géomètres-experts</h2>
+    <p className="muted">63 géomètres-experts agréés (tableau de l'Ordre, édition de janvier 2024) et 3 cabinets fictifs « DEMO ». Seuls les cabinets inscrits peuvent émettre. Une suspension ou une radiation est immédiatement visible du ministère, y compris sur les dossiers déjà émis.</p>
+    <div className="trace-row"><input className="select" placeholder="Rechercher : nom, cabinet, n°…" value={q} onChange={e => setQ(e.target.value)} /><select className="select" value={reg} onChange={e => setReg(e.target.value)}><option value="">Toutes les régions</option>{regions.map(r => <option key={r}>{r}</option>)}</select></div>
+    <div className="table-wrap trace-table"><table><thead><tr><th>N°</th><th>Géomètre-expert</th><th>Cabinet</th><th>Région</th><th>Dossiers</th><th>Statut</th>{admin && <th></th>}</tr></thead><tbody>
+      {liste.map(c => <tr key={c.id}><td className="mono">{c.numero_ordre}</td><td>{c.geometre}</td><td>{c.nom}</td><td>{c.ville}</td><td className="num">{doss.filter(d => d.cabinet_id === c.id).length}</td><td><span className={"tag " + (c.statut === "inscrit" ? "ok" : "ko")}>{STATUT[c.statut]}</span></td>
         {admin && <td><select className="select" value={c.statut} onChange={e => run("Mise à jour du tableau…", () => T.changerStatutCabinet(c.id, e.target.value as T.Cabinet["statut"]))}>{Object.entries(STATUT).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>}</tr>)}
     </tbody></table></div>
     {admin && <div className="trace-row"><button className="btn ghost" disabled={!lots.length} onClick={() => { if (confirm("Recréer toute la démonstration ? Les dossiers fictifs actuels seront effacés.")) run("Réinitialisation…", () => T.initialiser(lots)); }}>Réinitialiser la démonstration</button></div>}
