@@ -393,6 +393,8 @@ body.is-admin .tech-only{display:none!important}
 </div>
 
 <div id="sub-mat" class="subpanel gest hide">
+<div class="subtabs" id="maTabs" style="margin:0 0 14px"><button type="button" data-v="gp" aria-selected="true">Matériel GéoPrisme</button><button type="button" data-v="sik" aria-selected="false">Logistique SIKANY</button></div>
+<div id="maGp">
 <section class="card">
 <div class="row" style="justify-content:space-between;align-items:flex-start">
 <div><h2>Matériel</h2><p class="sub">Inventaire du cabinet. Le matériel s’affecte aux interventions ; un appareil ne peut pas être pris deux fois le même jour, ni s’il est en maintenance.</p></div>
@@ -426,6 +428,63 @@ body.is-admin .tech-only{display:none!important}
 <h3 style="margin:18px 0 8px;font-size:16px;color:var(--navy)">Sorties prévues et passées</h3>
 <div class="tw" id="maUse"></div>
 </section>
+</div>
+<div id="maSik" class="hide">
+<section class="card">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div><h2>Logistique SIKANY</h2><p class="sub">Matériel de l’école SIKANY géré par GéoPrisme : inventaire, sorties (étudiants, formateurs, classes) et retours. Inventaire distinct de celui du cabinet.</p></div>
+<div class="row"><button class="btn sec" type="button" id="skNewSortie">+ Sortie de matériel</button><button class="btn admin-only" type="button" id="skNew">+ Nouvel article</button></div>
+</div>
+<div class="kpis" id="skKpi"></div>
+<div class="subtabs" id="skVues" style="margin-top:4px"><button type="button" data-v="inv" aria-selected="true">Inventaire</button><button type="button" data-v="cours" aria-selected="false">Sorties en cours</button><button type="button" data-v="hist" aria-selected="false">Historique</button></div>
+<div class="filters"><div><label class="lbl" for="skQ">Rechercher</label><input type="text" id="skQ" placeholder="Code, désignation, bénéficiaire, n° de bon…"></div><div id="skCatBox"><label class="lbl" for="skC">Catégorie</label><select id="skC"></select></div><div><button class="btn small sec" type="button" id="skCsv" style="margin-top:28px">Exporter (CSV)</button></div></div>
+<div class="tw" id="skList" style="margin-top:12px"></div>
+</section>
+
+<section class="card hide" id="skPanel">
+<h2 id="skTitle">Nouvel article</h2>
+<form id="skForm">
+<input type="hidden" id="skId">
+<div class="params">
+<div><label class="lbl" for="skDes">Désignation *</label><input type="text" id="skDes" required placeholder="Station totale Leica TS06"></div>
+<div><label class="lbl" for="skCat">Catégorie</label><select id="skCat"></select></div>
+<div><label class="lbl" for="skQte">Quantité</label><input type="number" id="skQte" min="0" step="1" value="1"></div>
+<div><label class="lbl" for="skMarque">Marque</label><input type="text" id="skMarque"></div>
+<div><label class="lbl" for="skModele">Modèle</label><input type="text" id="skModele"></div>
+<div><label class="lbl" for="skSerie">N° de série</label><input type="text" id="skSerie"></div>
+<div><label class="lbl" for="skLieu">Emplacement</label><input type="text" id="skLieu" placeholder="Magasin, salle TP…"></div>
+<div><label class="lbl" for="skEtat">État</label><select id="skEtat"></select></div>
+<div><label class="lbl" for="skAcq">Date d’acquisition</label><input type="date" id="skAcq"></div>
+<div><label class="lbl" for="skVal">Valeur (FCFA)</label><input type="number" id="skVal" min="0" step="1000"></div>
+</div>
+<label class="lbl" for="skNotes">Notes</label><textarea id="skNotes" style="min-height:60px;font-family:inherit"></textarea>
+<p id="skErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>
+<div class="row"><button class="btn admin-only" type="submit">Enregistrer</button><button class="btn sec" type="button" id="skSortieDe">Sortir cet article</button><button class="btn sec" type="button" id="skCancel">Fermer</button><button class="btn sec admin-only hide" type="button" id="skDel" style="border-color:#b3261e;color:#b3261e">Supprimer</button></div>
+</form>
+<h3 style="margin:18px 0 8px;font-size:16px;color:var(--navy)">Mouvements de cet article</h3>
+<div class="tw" id="skUse"></div>
+</section>
+
+<section class="card hide" id="skSortiePanel">
+<h2>Sortie de matériel</h2>
+<form id="skSortieForm" autocomplete="off">
+<div class="params">
+<div style="grid-column:1/-1"><label class="lbl" for="sksMat">Article *</label><select id="sksMat" required></select></div>
+<div><label class="lbl" for="skssQte">Quantité *</label><input type="number" id="skssQte" min="1" step="1" value="1" required></div>
+<div><label class="lbl" for="skssType">Bénéficiaire</label><select id="skssType"><option value="etudiant">Étudiant</option><option value="formateur">Formateur</option><option value="classe">Classe / promotion</option><option value="personnel">Personnel</option><option value="externe">Externe</option></select></div>
+<div><label class="lbl" for="skssNom">Nom du bénéficiaire *</label><input type="text" id="skssNom" required></div>
+<div><label class="lbl" for="skssPromo">Classe / promotion</label><input type="text" id="skssPromo" placeholder="Licence 2 Topographie"></div>
+<div><label class="lbl" for="skssTel">Téléphone</label><input type="text" id="skssTel"></div>
+<div><label class="lbl" for="skssMotif">Motif</label><input type="text" id="skssMotif" placeholder="TP, stage, examen…"></div>
+<div><label class="lbl" for="skssDate">Date de sortie</label><input type="date" id="skssDate"></div>
+<div><label class="lbl" for="skssRetour">Retour prévu</label><input type="date" id="skssRetour"></div>
+</div>
+<label class="lbl" for="skssObs">Observation</label><input type="text" id="skssObs" placeholder="Accessoires remis, état constaté…">
+<p id="skssErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p>
+<div class="row"><button class="btn" type="submit">Enregistrer la sortie</button><button class="btn sec" type="button" id="skssCancel">Annuler</button></div>
+</form>
+</section>
+</div>
 </div>
 
 <div id="sub-fac" class="subpanel gest hide">
@@ -1581,6 +1640,7 @@ $('btnDemo').addEventListener('click', function () {
 <script src="gestion.js?v=15"></script>
 <script type="module" src="gestion/planning.js?v=2"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
+<script type="module" src="gestion/sikany.js?v=1"></script>
 <script type="module" src="gestion/activite.js?v=1"></script>
 <script type="module" src="gestion/securite.js?v=5"></script>
 <script type="module" src="gestion/location.js?v=5"></script>
