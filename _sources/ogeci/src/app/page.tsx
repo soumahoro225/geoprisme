@@ -10,6 +10,7 @@ import CabinetModule from "../components/CabinetModule";
 import DataImport from "../components/DataImport";
 import AuthGate, { useAuth } from "../components/AuthGate";
 import UserManagement from "../components/UserManagement";
+import Tracabilite from "../components/Tracabilite";
 import { envoyerVersFoncier } from "../lib/versFoncier";
 import { exportParcels, type ParcelExportFormat } from "../lib/parcelExports";
 
@@ -38,6 +39,7 @@ function Dashboard(){
   const [importOpen,setImportOpen]=useState(false);
   const [visibleLotIds,setVisibleLotIds]=useState<string[]|null>(null);
   const [usersOpen,setUsersOpen]=useState(false);
+  const [traceOpen,setTraceOpen]=useState(false);
   const [refreshKey,setRefreshKey]=useState(0);
   const deferredQuery=useDeferredValue(query);
 
@@ -63,6 +65,7 @@ function Dashboard(){
         <div className="header-spacer"/>
         <span className="user-role">{profile.full_name||profile.email}<b>{profile.role}</b></span>
         {(profile.role==="administrateur"||profile.role==="geometre")&&<button className="btn ghost" onClick={()=>setImportOpen(true)}>Importer des données</button>}
+        <button className="btn trace-btn" onClick={()=>setTraceOpen(true)}>Traçabilité des dossiers</button>
         <a className="btn module-btn" href="/controle/#dossiers" target="_top" style={{textDecoration:"none"}}>Gestion de cabinet</a>
         <select className="select" aria-label="Lotissement"><option>Aucune couche publiée</option></select>
         <button className="btn" onClick={()=>setDrawer(true)}>Filtres &amp; exports</button>
@@ -96,6 +99,7 @@ function Dashboard(){
     {dossierOpen&&selected&&<TechnicalDossier lot={selected} onClose={()=>setDossierOpen(false)}/>} 
     {reportOpen&&selected&&<LandReport kind={reportOpen} lot={selected} onClose={()=>setReportOpen(null)}/>} 
     {importOpen&&<DataImport onClose={()=>setImportOpen(false)} onImported={()=>{setRefreshKey(value=>value+1);notify("La carte PostGIS a été actualisée.")}}/>} 
+    {traceOpen&&<Tracabilite lots={mapData?.lots||[]} selected={selected} profile={profile} onClose={()=>setTraceOpen(false)}/>}
     {usersOpen&&<UserManagement onClose={()=>setUsersOpen(false)}/>}
   </main>;
 }
