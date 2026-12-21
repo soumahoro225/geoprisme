@@ -81,18 +81,19 @@ export async function initialiser(lots: MapLot[], prog?: (m: string) => void) {
   for (const [numero_ordre, nom, geometre, ville, statut] of CABINETS_FICTIFS) {
     prog?.(`Inscription du cabinet ${numero_ordre}…`);
     const k = await nouvellesCles();
-    const base = { numero_ordre, nom, geometre, ville, statut, cle_publique: k.pub, cle_privee: k.priv };
+    const base = { numero_ordre, nom, geometre, ville, statut: "inscrit" as Cabinet["statut"], cle_publique: k.pub, cle_privee: k.priv };
     const certificat = await signer(ordre.priv, texteCertificat(base));
     const r = await supabase.from("demo_dt_cabinets").insert({ ...base, certificat }).select().single();
     if (r.error) throw new Error(r.error.message);
-    cabs.push(r.data as Cabinet);
+    cabs.push({ ...(r.data as Cabinet), statut });
   }
   const choix = lots.filter(l => /^[1-9]\d*$/.test(String(l.ilot)) && /^[1-9]\d*$/.test(String(l.lot)) && l.area > 100 && l.area < 5000).slice(0, 400);
   for (let k = 0; k < 8 && choix.length; k++) {
-    const lot = choix[(k * 47) % choix.length], cab = cabs[k % 5 === 3 ? 0 : k % 5];
+    const lot = choix[(k * 47) % choix.length], cab = { ...cabs[k % 5], statut: "inscrit" as Cabinet["statut"] };
     prog?.(`Émission du dossier ${k + 1}/8…`);
     try { await emettre(cab, lot, DEMANDEURS[k], new Date(Date.now() - (30 - k * 3) * 86400000)); } catch (e) { console.error("[traçabilité] dossier", k + 1, lot, e); throw new Error(`Dossier ${k + 1} (îlot ${lot.ilot}, lot ${lot.lot}) : ${(e as Error).message}`); }
   }
+  for (const c of cabs.filter(c => c.statut !== "inscrit")) await changerStatutCabinet(c.id, c.statut);
   const tous = await supabase.from("demo_dt_dossiers").select("id").order("id");
   if (tous.data && tous.data.length > 2) await supabase.from("demo_dt_dossiers").update({ statut: "annule", motif: "Erreur sur le demandeur (démonstration)" }).eq("id", tous.data[1].id);
 }
@@ -153,7 +154,7 @@ export async function fabriquerPdf(o: { cab: Pick<Cabinet, "nom" | "geometre" | 
   L("Contenance", `${o.charge.s.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} m²`, 586); L("Demandeur", o.demandeur, 570); L("Date d'émission", o.date.toLocaleDateString("fr-FR"), 554);
   // plan du lot
   const xs = o.bornes.map(b => b.x), ys = o.bornes.map(b => b.y), minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
-  const box = { x: 330, y: 520, w: 230, h: 180 }, k = Math.min(box.w / (maxx - minx || 1), box.h / (maxy - miny || 1)) * 0.8;
+  const box = { x: 330, y: 505, w: 230, h: 150 }, k = Math.min(box.w / (maxx - minx || 1), box.h / (maxy - miny || 1)) * 0.8;
   const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2, P = (b: { x: number; y: number }) => ({ x: box.x + box.w / 2 + (b.x - cx) * k, y: box.y + box.h / 2 + (b.y - cy) * k });
   p.drawRectangle({ x: box.x, y: box.y, width: box.w, height: box.h, borderColor: rgb(0.85, 0.88, 0.86), borderWidth: 1 });
   o.bornes.forEach((b, i) => { const a = P(b), c = P(o.bornes[(i + 1) % o.bornes.length]); p.drawLine({ start: a, end: c, thickness: 1.4, color: vert }); p.drawCircle({ x: a.x, y: a.y, size: 2.2, color: noir }); T(b.nom, a.x + 3, a.y + 3, 7, FB); });
@@ -217,6 +218,7 @@ export async function verifier(src: { qr?: string; pdf?: Uint8Array; nom?: strin
     const coherent = dos.lot === charge.l && dos.ilot === charge.i && Math.abs(Number(dos.surface) - charge.s) < 0.01 && (await empreinteDemandeur(dos.demandeur)) === charge.d;
     points.push({ ok: coherent, libelle: "Données signées conformes au registre", detail: coherent ? "lot, îlot, contenance et demandeur concordent" : "écart entre le QR code et le registre" });
   }
+  if (!src.pdf && dos) points.push({ ok: null, libelle: "Comparer avec le document présenté", detail: `le document doit porter : demandeur ${dos.demandeur}, îlot ${dos.ilot}, lot ${dos.lot}, ${Number(dos.surface).toLocaleString("fr-FR")} m²` });
   // 7. réception
   if (dos?.recu_le) points.push({ ok: null, libelle: "Déjà reçu par le ministère", detail: `le ${new Date(dos.recu_le).toLocaleString("fr-FR")} par ${dos.recu_par || "—"} : attention à une double présentation` });
   const bloquant = points.filter(x => x.ok === false).length;
