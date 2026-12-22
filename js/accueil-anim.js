@@ -420,6 +420,10 @@ quandProche('viewer', function instruments() {
   const modeles = { gnss, station: st, drone: dro }; let actuel = gnss; scene.add(gnss);
   document.querySelectorAll('.ax-eqtab').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.ax-eqtab').forEach(x => x.classList.toggle('on', x === b));
+    // station totale : la vraie Leica TS06 plus en vidéo
+    const vid = $('eqVideo'), hint = box.querySelector('.ax-hint');
+    if (b.dataset.m === 'station' && vid) { box.classList.add('video'); vid.play().catch(() => {}); if (hint) hint.textContent = 'Notre Leica TS06 plus, sous tous les angles'; return; }
+    box.classList.remove('video'); if (vid) vid.pause(); if (hint) hint.textContent = '↻ Glisser pour faire tourner à 360°';
     const suiv = modeles[b.dataset.m]; if (suiv === actuel) return;
     const ancien = actuel; actuel = suiv;
     gsap.to(ancien.scale, { x: .01, y: .01, z: .01, duration: .35, ease: 'power2.in', onComplete: () => scene.remove(ancien) });

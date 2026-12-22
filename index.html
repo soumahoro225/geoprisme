@@ -144,6 +144,8 @@ section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 .ax-viewer{position:relative;height:480px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#2a3f80,#0b1430 70%);overflow:hidden;cursor:grab}
 .ax-viewer:active{cursor:grabbing}
 #eqCanvas{width:100%;height:100%;display:block}
+#eqVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1430;opacity:0;pointer-events:none;transition:opacity .45s}
+.ax-viewer.video #eqVideo{opacity:1}.ax-viewer.video #eqCanvas{opacity:0}#eqCanvas{transition:opacity .45s}
 .ax-viewer .ax-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;color:#9fb0e6}
 .ax-eqtabs{display:flex;flex-direction:column;gap:12px}
 .ax-eqtab{text-align:left;background:#ffffff0d;border:1px solid #ffffff1a;color:#fff;border-radius:16px;padding:18px 20px;cursor:pointer;transition:all .3s;font:inherit}
@@ -365,8 +367,8 @@ section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 <div style="padding: 20px; display: flex; flex-direction: column; gap: 6px;"><h3 style="margin: 0; font-size: 18px; font-weight: 700;">Traceur grand format A0</h3><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #dde2ef;">HP DesignJet : plans nets, noir ou couleur, le jour même.</p></div>
 </div>
 <div style="background: #2a3d78; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
-<img src="images/station.svg" alt="Station totale visant un prisme" style="display: block; width: 100%; height: 150px; object-fit: cover;">
-<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px;"><h3 style="margin: 0; font-size: 18px; font-weight: 700;">Station totale</h3><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #dde2ef;">Pour les zones denses, sous couvert et l'implantation précise des axes.</p></div>
+<img src="images/station-ts06.jpg" alt="Notre station totale Leica TS06 plus" style="display: block; width: 100%; height: 150px; object-fit: cover;">
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px;"><h3 style="margin: 0; font-size: 18px; font-weight: 700;">Station totale Leica TS06 plus</h3><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #dde2ef;">Pour les zones denses, sous couvert et l'implantation précise des axes.</p></div>
 </div>
 <div style="background: #2a3d78; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;">
 <img src="images/drone.svg" alt="Drone de cartographie" style="display: block; width: 100%; height: 150px; object-fit: cover;">
@@ -374,10 +376,10 @@ section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 </div>
 </div>
 <div class="ax-eqgrid">
-<div class="ax-viewer" id="viewer"><canvas id="eqCanvas" aria-label="Instrument en 3D, à faire tourner"></canvas><div class="ax-hint">↻ Glisser pour faire tourner à 360°</div></div>
+<div class="ax-viewer" id="viewer"><canvas id="eqCanvas" aria-label="Instrument en 3D, à faire tourner"></canvas><video id="eqVideo" muted loop playsinline preload="none" poster="assets/anim/ts06-poster.jpg" aria-label="Notre station totale Leica TS06 plus, vue sous tous les angles"><source src="assets/anim/ts06.mp4" type="video/mp4"></video><div class="ax-hint">↻ Glisser pour faire tourner à 360°</div></div>
 <div class="ax-eqtabs" id="eqtabs">
 <button type="button" class="ax-eqtab on" data-m="gnss"><b>GNSS RTK base et mobile</b><span>Précision centimétrique pour les levés et implantations en zone dégagée.</span></button>
-<button type="button" class="ax-eqtab" data-m="station"><b>Station totale</b><span>Pour les zones denses, sous couvert, et l'implantation précise des axes.</span></button>
+<button type="button" class="ax-eqtab" data-m="station"><b>Station totale Leica TS06 plus</b><span>Pour les zones denses, sous couvert, et l'implantation précise des axes.</span></button>
 <button type="button" class="ax-eqtab" data-m="drone"><b>Drone de cartographie</b><span>Photogrammétrie, orthophotos et modèles 3D de grands terrains en quelques heures de vol.</span></button>
 </div></div>
 </div>
@@ -586,7 +588,7 @@ document.getElementById('nav-video').addEventListener('click', function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script type="module" src="js/accueil-anim.js?v=4"></script>
+<script type="module" src="js/accueil-anim.js?v=5"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc5d27a64bcf4ca48c4815567005878e"}'></script><!-- End Cloudflare Web Analytics -->
