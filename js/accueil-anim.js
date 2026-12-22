@@ -1,5 +1,5 @@
 // GéoPrisme · aperçu de la page d'accueil animée
-// Three.js (scènes 3D), GSAP + ScrollTrigger (défilement), Lenis (défilement fluide)
+// Three.js (scènes 3D), GSAP + ScrollTrigger (défilement), défilement natif
 import * as THREE from 'three';
 
 window.__axOK = true;
@@ -8,16 +8,11 @@ gsap.registerPlugin(ScrollTrigger);
 const $ = id => document.getElementById(id);
 const REDUIT = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBILE = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-const DPR = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2);
+const DPR = Math.min(devicePixelRatio || 1, MOBILE ? 1.25 : 1.5);
 const W = 200, D = 150, EXAG = 1.35; // emprise du terrain (unités) et exagération verticale
 
 // ------------------------------------------------------------ défilement fluide
-let lenis = null;
-if (!REDUIT && window.Lenis) {
-  lenis = new window.Lenis({ duration: 1.1, smoothWheel: true, prevent: n => !!(n.closest && n.closest('#gp-map, .leaflet-container, #gp-panel, .gp-panel, iframe, .main-nav.open')) });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-}
+const lenis = null; // défilement natif : plus réactif
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const t = document.querySelector(a.getAttribute('href')); if (!t) return;
   e.preventDefault(); lenis ? lenis.scrollTo(t, { offset: -10 }) : t.scrollIntoView({ behavior: 'smooth' });
@@ -128,9 +123,10 @@ function drone(echelle = 1) {
   return g;
 }
 
+function quandProche(id, f) { const el = $(id); if (!el) return; const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); f(); } }, { rootMargin: '900px 0px' }); io.observe(el); }
 function renduVisible(el, cb) { let vis = true; new IntersectionObserver(e => { vis = e[0].isIntersecting; cb && cb(vis); }, { rootMargin: '120px' }).observe(el); return () => vis; }
 function moteur(canvas) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: true, powerPreference: 'high-performance' });
+  const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
   r.setPixelRatio(DPR); r.outputColorSpace = THREE.SRGBColorSpace; return r;
 }
 function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -141,7 +137,7 @@ function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b1430, 140, 330);
   const cam = new THREE.PerspectiveCamera(42, 1, .5, 800);
   scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x1a2340, 1.1)); const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(-60, 120, 80); scene.add(sol);
-  const t = await terrain(MOBILE ? 140 : 240);
+  const t = await terrain(MOBILE ? 100 : 160);
   const mesh = new THREE.Mesh(t.g, t.mat); scene.add(mesh);
   t.mat.uniforms.uScanK.value = 1; t.mat.uniforms.uScanR.value = 16;
   // grille cartographique sous le terrain
@@ -162,8 +158,10 @@ function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.
   const horloge = new THREE.Clock(); let u = 0;
   // défilement : le terrain bascule et s'éloigne
   let sortie = 0; ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom top', scrub: true, onUpdate: s => sortie = s.progress });
+  let saut = 0;
   r.setAnimationLoop(() => {
-    if (!vis()) return;
+    if (!vis() || document.hidden) return;
+    if (MOBILE && (saut ^= 1)) return;
     const dt = Math.min(horloge.getDelta(), .05), tt = horloge.elapsedTime;
     u = (u + dt * (REDUIT ? .004 : .012)) % 1;
     const p = courbe.getPointAt(u), q = courbe.getPointAt((u + .004) % 1);
@@ -188,28 +186,28 @@ function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.
   const h = $('heroTitle'), mots = [];
   h.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent.split(/\s+/).filter(Boolean).forEach(m => mots.push([m, false])); else n.textContent.split(/\s+/).filter(Boolean).forEach(m => mots.push([m, true])); });
   h.innerHTML = mots.map(([m, em]) => '<span class="ax-w"><span>' + (em ? '<em>' + m + '</em>' : m) + '</span></span>').join(' ');
-  const tl = gsap.timeline({ delay: .15 });
-  tl.to('#axCurtain', { scaleY: 0, transformOrigin: 'top', duration: .9, ease: 'power4.inOut' })
-    .to('#heroTitle .ax-w>span', { y: 0, duration: 1, ease: 'power4.out', stagger: .09 }, '-=.35')
-    .to('#heroLead', { opacity: 1, y: 0, duration: .8, ease: 'power2.out' }, '-=.6')
-    .to('#heroCtas', { opacity: 1, duration: .8 }, '-=.5')
+  gsap.set('#axCurtain', { scaleY: 0 });
+  const tl = gsap.timeline();
+  tl.to('#heroTitle .ax-w>span', { y: 0, duration: .7, ease: 'power3.out', stagger: .05 })
+    .to('#heroLead', { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, '-=.45')
+    .to('#heroCtas', { opacity: 1, duration: .5 }, '-=.35')
     .from('.ax-hud', { opacity: 0, x: 20, duration: .8 }, '-=.6');
   gsap.set('#heroLead', { y: 20 });
 })();
 
 // ------------------------------------------------------------ 2. SCROLLYTELLING : photo → nuage de points → MNT → plan
-(async function recit() {
+quandProche('stage', async function recit() {
   const canvas = $('storyCanvas'), stage = $('stage'), r = moteur(canvas);
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b1430, 180, 420);
   const cam = new THREE.PerspectiveCamera(40, 1, .5, 900);
   scene.add(new THREE.HemisphereLight(0xe6eeff, 0x26304d, 1.2)); const sol = new THREE.DirectionalLight(0xffffff, 1.5); sol.position.set(-80, 140, 60); scene.add(sol);
-  const t = await terrain(MOBILE ? 150 : 260), dn = t.dn;
+  const t = await terrain(MOBILE ? 100 : 170), dn = t.dn;
   const mesh = new THREE.Mesh(t.g, t.mat); scene.add(mesh);
   const fil = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.PlaneGeometry(W, D, 80, 60).rotateX(-Math.PI / 2)), new THREE.LineBasicMaterial({ color: 0x9fb4ff, transparent: true, opacity: 0 }));
   { const p = fil.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hauteurMonde(dn, p.getX(i), p.getZ(i)) + .15); }
   scene.add(fil);
   // nuage de points coloré par la photo
-  const N = MOBILE ? 30000 : 90000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), rnd = new Float32Array(N * 3);
+  const N = MOBILE ? 16000 : 40000, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), rnd = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const u = Math.random(), v = Math.random(), [x, z] = versMonde(u, v), c = dn.couleur(u, v);
     pos[i * 3] = x; pos[i * 3 + 1] = dn.hauteur(u, v) * EXAG + .2; pos[i * 3 + 2] = z;
@@ -247,6 +245,7 @@ function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.
   ScrollTrigger.create({ trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (MOBILE ? 3.2 : 4), pin: true, scrub: true, anticipatePin: 1,
     onUpdate: s => { P = s.progress; const k = Math.min(3, Math.floor(P * 4 + .05));
       etapes.forEach((e, i) => e.classList.toggle('on', i === k)); prog.forEach((e, i) => e.classList.toggle('on', i === k)); } });
+  ScrollTrigger.refresh(); // les sections suivantes se recalent après l'épinglage
   const horloge = new THREE.Clock(), U = t.mat.uniforms, cible = new THREE.Vector3(), v3 = new THREE.Vector3();
   r.setAnimationLoop(() => {
     if (!vis()) return;
@@ -275,7 +274,7 @@ function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.
     etiquette.style.left = (v3.x * .5 + .5) * stage.clientWidth + 'px'; etiquette.style.top = (-v3.y * .5 + .5) * stage.clientHeight + 'px';
     etiquette.style.opacity = lisse(.88, .95, P);
   });
-})();
+});
 
 // ------------------------------------------------------------ 3. compteurs, titres, révélations, micro-interactions
 document.querySelectorAll('[data-count]').forEach(el => {
@@ -320,9 +319,9 @@ document.querySelectorAll('a[href^="controle/"], a[href^="/controle"], a[href^="
 addEventListener('pageshow', e => { if (e.persisted) gsap.set('#axCurtain', { scaleY: 0 }); });
 
 // ------------------------------------------------------------ 4. comparateur photo aérienne / plan
-(async function comparateur() {
+quandProche('compare', async function comparateur() {
   const box = $('compare'), cP = $('cmpPhoto'), cL = $('cmpPlan'), dn = await donnees;
-  const img = await chargerImage('assets/anim/aerien.jpg');
+  const img = await chargerImage(innerWidth > 1300 ? 'assets/anim/aerien.jpg' : 'assets/anim/aerien-1200.jpg');
   let cut = .5; const poser = x => { cut = Math.min(.98, Math.max(.02, x)); box.style.setProperty('--cut', cut * 100 + '%'); };
   let drag = false;
   const deplacer = e => { const b = box.getBoundingClientRect(); poser(((e.touches ? e.touches[0].clientX : e.clientX) - b.left) / b.width); };
@@ -372,10 +371,10 @@ addEventListener('pageshow', e => { if (e.persisted) gsap.set('#axCurtain', { sc
     g.font = '500 11px Inter'; g.fillStyle = '#44505b'; g.fillText('Courbes 1 m · maîtresses 5 m · trait de côte', w - cw - 6, h - 41); g.fillText('GéoPrisme Ingénierie · démonstration', w - cw - 6, h - 25);
   }
   dessiner(); let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(dessiner, 150); });
-})();
+});
 
 // ------------------------------------------------------------ 5. instruments en 3D (rotation à 360°)
-(function instruments() {
+quandProche('viewer', function instruments() {
   const canvas = $('eqCanvas'), box = $('viewer'), r = moteur(canvas);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 100); cam.position.set(0, 1.6, 7.5);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x223366, 1.3)); const k = new THREE.DirectionalLight(0xffffff, 2); k.position.set(4, 6, 5); scene.add(k);
@@ -428,4 +427,4 @@ addEventListener('pageshow', e => { if (e.persisted) gsap.set('#axCurtain', { sc
     dro.position.y = .3 + Math.sin(performance.now() / 600) * .12;
     cam.lookAt(0, .2, 0); r.render(scene, cam);
   });
-})();
+});
