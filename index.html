@@ -79,6 +79,86 @@ img{max-width:100%}
 .tir-q{width:60px;height:44px;text-align:center;border:1px solid #c9cbd8;border-radius:12px;font:600 17px Inter,system-ui,sans-serif;color:#16202a;-moz-appearance:textfield}
 .tir-q::-webkit-outer-spin-button,.tir-q::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </style>
+<script>document.documentElement.classList.add("ax-js");setTimeout(function(){if(!window.__axOK)document.documentElement.classList.remove("ax-js")},3500)</script>
+<style id="ax-css">
+/* --- animations de la page d'accueil (préfixe ax-) --- */
+.ax-hero{position:relative;height:calc(100vh - 81px);min-height:600px;background:radial-gradient(ellipse at 70% 20%,#26407e 0,#0b1430 60%);color:#fff;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.ax-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b1430f2 0,#0b1430b3 32%,#0b143000 64%),linear-gradient(0deg,#0b1430 0,#0b143000 22%)}
+.ax-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.ax-hero .ax-wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.ax-hero .ax-wrap *{pointer-events:auto}
+.ax-kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#ffb6dc}
+.ax-kicker i{width:8px;height:8px;border-radius:50%;background:#ff6fb6;animation:axping 2s infinite}
+@keyframes axping{0%{box-shadow:0 0 0 0 #ff6fb6aa}70%{box-shadow:0 0 0 12px #ff6fb600}100%{box-shadow:0 0 0 0 #ff6fb600}}
+.ax-hero h1{font-family:Montserrat,Inter,sans-serif;font-size:clamp(40px,6.6vw,86px);font-weight:800;line-height:1.03;letter-spacing:-.02em;margin:18px 0;max-width:880px}
+.ax-hero h1 .ax-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+.ax-js .ax-hero h1 .ax-w>span{display:inline-block;transform:translateY(110%)}
+.ax-hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff8cc8,#ffd1e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ax-lead{font-size:clamp(16px,1.6vw,20px);line-height:1.6;color:#c9d3f2;max-width:590px;margin:0 0 30px}
+.ax-js .ax-lead,.ax-js .ax-ctas{opacity:0}
+.ax-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.ax-btn{--x:50%;--y:50%;position:relative;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:15px 26px;font:700 16px Inter,sans-serif;cursor:pointer;text-decoration:none;color:#fff;background:#c92a80;overflow:hidden;transition:box-shadow .25s;box-shadow:0 10px 30px #c92a8055}
+.ax-btn::before{content:"";position:absolute;inset:0;background:radial-gradient(160px circle at var(--x) var(--y),#ffffff55,transparent 60%);opacity:0;transition:opacity .3s}
+.ax-btn:hover::before{opacity:1}.ax-btn:active{transform:scale(.96)!important}
+.ax-btn.ghost{background:transparent;border:1.5px solid #ffffff66;box-shadow:none}
+.ax-btn .arr{transition:transform .3s}.ax-btn:hover .arr{transform:translateX(4px)}
+.ax-hud{position:absolute;right:24px;bottom:28px;z-index:2;font:600 12px ui-monospace,Consolas,monospace;color:#9fb0e6;text-align:right;line-height:1.7}
+.ax-hud b{color:#fff}
+.ax-scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;color:#9fb0e6;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ax-scrollhint i{width:22px;height:34px;border:2px solid #9fb0e6;border-radius:12px;position:relative}
+.ax-scrollhint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:axwheel 1.6s infinite}
+@keyframes axwheel{to{transform:translate(-50%,10px);opacity:0}}
+.ax-story{position:relative;background:#0b1430;color:#fff}
+.ax-stage{position:relative;height:100vh;overflow:hidden}
+#storyCanvas{position:absolute;inset:0;width:100%;height:100%}
+.ax-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b1430f2 0,#0b1430b3 34%,#0b143000 58%)}
+.ax-panel{position:absolute;left:max(24px,calc(50% - 576px));top:50%;transform:translateY(-50%);width:min(420px,calc(100% - 48px));min-height:300px;z-index:2}
+.ax-step{position:absolute;inset:0 auto auto 0;width:100%;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s}
+.ax-step.on{opacity:1;transform:none}
+.ax-num{font:800 14px Montserrat,sans-serif;color:#ff6fb6;letter-spacing:.12em}
+.ax-story h2{font-family:Montserrat,Inter,sans-serif;font-size:clamp(28px,3.4vw,44px);font-weight:800;line-height:1.1;margin:10px 0 14px;color:#fff}
+.ax-story p{color:#c9d3f2;line-height:1.65;font-size:16px;margin:0}
+.ax-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ax-chips span{font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff22}
+.ax-prog{position:absolute;right:max(24px,calc(50% - 576px));top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:14px}
+.ax-prog div{display:flex;align-items:center;gap:10px;justify-content:flex-end;font-size:12px;color:#8b9bd0;font-weight:600;transition:color .3s}
+.ax-prog div i{width:10px;height:10px;border-radius:50%;border:2px solid #8b9bd0;transition:all .3s}
+.ax-prog div.on{color:#fff}.ax-prog div.on i{background:#ff6fb6;border-color:#ff6fb6;transform:scale(1.3)}
+.ax-stats{background:linear-gradient(180deg,#0b1430 0,#111d42 100%);color:#fff;padding:80px 0}
+.ax-stats .ax-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.ax-stat{border-top:2px solid #ffffff22;padding-top:18px}
+.ax-stat b{display:block;font:800 clamp(40px,5vw,64px) Montserrat,sans-serif;line-height:1;background:linear-gradient(180deg,#fff,#b9c6f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ax-stat span{display:block;margin-top:10px;color:#b9c3e6;font-size:15px;line-height:1.5}
+.ax-compare{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:16/8;background:#0b1430;box-shadow:0 30px 80px #1f326633;user-select:none;touch-action:pan-y;cursor:ew-resize}
+.ax-compare canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ax-compare .ax-after{clip-path:inset(0 0 0 var(--cut,50%))}
+.ax-handle{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#fff;transform:translateX(-1px)}
+.ax-handle b{position:absolute;top:50%;left:50%;width:52px;height:52px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);display:grid;place-items:center;box-shadow:0 8px 24px #0004;color:#1f3266;font-size:20px}
+.ax-lab{position:absolute;top:16px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#0b1430cc;color:#fff}
+.ax-lab.l{left:16px}.ax-lab.r{right:16px;background:#ffffffe6;color:#1f3266}
+.ax-note{font-size:12.5px;color:#5b6670;margin:10px 0 0}
+.ax-eqgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}
+.ax-viewer{position:relative;height:480px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#2a3f80,#0b1430 70%);overflow:hidden;cursor:grab}
+.ax-viewer:active{cursor:grabbing}
+#eqCanvas{width:100%;height:100%;display:block}
+.ax-viewer .ax-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;color:#9fb0e6}
+.ax-eqtabs{display:flex;flex-direction:column;gap:12px}
+.ax-eqtab{text-align:left;background:#ffffff0d;border:1px solid #ffffff1a;color:#fff;border-radius:16px;padding:18px 20px;cursor:pointer;transition:all .3s;font:inherit}
+.ax-eqtab:hover{background:#ffffff16;transform:translateX(4px)}
+.ax-eqtab.on{background:linear-gradient(90deg,#c92a8033,#ffffff10);border-color:#ff6fb6}
+.ax-eqtab b{display:block;font:800 18px Montserrat,sans-serif;margin-bottom:6px}
+.ax-eqtab span{color:#b9c3e6;font-size:14px;line-height:1.55}
+.ax-curtain{position:fixed;inset:0;z-index:9999;background:#0b1430;display:none;place-items:center;pointer-events:none;transform-origin:top}
+.ax-js .ax-curtain{display:grid}
+.ax-curtain img{width:64px;height:64px;border-radius:14px;background:#fff;padding:6px}
+.ax-line{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}.ax-line>span{display:inline-block}
+@media(max-width:860px){.ax-eqgrid{grid-template-columns:1fr}.ax-viewer{height:380px}}
+@media(max-width:760px){.ax-hud,.ax-prog{display:none}.ax-hero::before{background:linear-gradient(0deg,#0b1430f5 0,#0b1430b8 55%,#0b143040 100%)}
+ .ax-stage::before{background:linear-gradient(0deg,#0b1430f7 0,#0b1430d9 42%,#0b143000 68%)}.ax-panel{top:auto;bottom:28px;transform:none;min-height:0}.ax-step{top:auto;bottom:0}.ax-story p{font-size:14.5px}
+ .ax-stats .ax-wrap{grid-template-columns:1fr 1fr}.ax-compare{aspect-ratio:4/3.4}.ax-hero{height:calc(100svh - 81px)}}
+@media (prefers-reduced-motion:reduce){.ax-kicker i,.ax-scrollhint i::after{animation:none}}
+</style>
 </head>
 <body>
 <div style="font-family: Inter, system-ui, sans-serif; color: #16202a; background: #f8f8fb; min-height: 100%; position: relative;">
@@ -108,15 +188,17 @@ img{max-width:100%}
 </div>
 </header>
 
-<section id="accueil" class="hero" style="color: #ffffff; position: relative;">
-<div style="max-width: 1200px; margin: 0 auto; padding: 120px 24px 130px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px;">
-<div style="flex: 0 1 680px; min-width: 0; display: flex; flex-direction: column; gap: 22px;">
-<span style="font-family: Montserrat, Inter, sans-serif; font-weight: 700; font-size: 16px; color: #ffd6ec;">Mesurer juste, construire sûr.</span>
-<h1 class="hero-title" style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 54px; line-height: 1.1; text-shadow: 0 2px 18px rgba(10,16,40,0.45);">L'ingénierie du territoire, du terrain au plan.</h1>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #eef0f7; max-width: 520px;">Topographie, géomatique, relevés par drone et impression de plans, partout en Côte d'Ivoire, pour le BTP, les promoteurs et les particuliers.</p>
-<a href="https://wa.me/2250779020540" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; background: #c92a80; color: #ffffff; text-decoration: none; padding: 16px 26px; border-radius: 999px; font-weight: 700; font-size: 17px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"></path></svg>Demander un devis sur WhatsApp</a>
+<div class="ax-curtain" id="axCurtain"><img src="images/logo.png" alt=""></div>
+<section id="accueil" class="ax-hero">
+<canvas id="heroCanvas" aria-hidden="true"></canvas>
+<div class="ax-wrap">
+<span class="ax-kicker"><i></i>Topographie · Géomatique · Photogrammétrie</span>
+<h1 id="heroTitle" class="hero-title">Mesurer juste, <em>construire sûr.</em></h1>
+<p class="ax-lead" id="heroLead">L'ingénierie du territoire, du terrain au plan : topographie, géomatique, relevés par drone et impression de plans, partout en Côte d'Ivoire, pour le BTP, les promoteurs et les particuliers.</p>
+<div class="ax-ctas" id="heroCtas"><a class="ax-btn mag" href="https://wa.me/2250779020540" target="_blank" rel="noopener">Demander un devis sur WhatsApp <span class="arr">→</span></a><a class="ax-btn ghost mag" href="#processus">Du terrain au plan</a></div>
 </div>
-</div>
+<div class="ax-hud" aria-hidden="true">ACQUISITION EN COURS<br>Altitude de vol <b id="hudAlt">120</b> m · Recouvrement <b>80 %</b><br>Clichés <b id="hudPh">0</b> · GNSS <b>RTK FIX</b></div>
+<div class="ax-scrollhint" aria-hidden="true"><i></i>Faites défiler</div>
 </section>
 
 <section aria-label="Nos engagements" style="background: #ffffff; border-bottom: 1px solid #e6e5ee;">
@@ -126,6 +208,26 @@ img{max-width:100%}
 <div style="display: flex; align-items: center; gap: 10px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a8226a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Facture en règle</div>
 </div>
 </section>
+
+<section class="ax-story" id="processus" aria-label="Du terrain au plan">
+<div class="ax-stage" id="stage">
+<canvas id="storyCanvas" aria-hidden="true"></canvas>
+<div class="ax-panel">
+<div class="ax-step on"><div class="ax-num">ÉTAPE 01</div><h2>Le drone acquiert le terrain</h2><p>Plan de vol automatique, photos avec 80 % de recouvrement et points d'appui mesurés au GNSS RTK : chaque cliché est positionné au centimètre.</p><div class="ax-chips"><span>Plan de vol</span><span>Points d'appui GNSS</span><span>Orthophoto</span></div></div>
+<div class="ax-step"><div class="ax-num">ÉTAPE 02</div><h2>Le terrain devient un nuage de points</h2><p>La photogrammétrie retrouve les points homologues entre les clichés et reconstruit des millions de points en 3D, chacun avec sa couleur et ses coordonnées.</p><div class="ax-chips"><span>Aérotriangulation</span><span>Nuage dense</span><span>Classification</span></div></div>
+<div class="ax-step"><div class="ax-num">ÉTAPE 03</div><h2>Le modèle numérique de terrain se construit</h2><p>Le sol est extrait du nuage : on obtient une surface continue, pour les profils, les cubatures et les études d'assainissement.</p><div class="ax-chips"><span>MNT · MNS</span><span>Profils</span><span>Cubatures</span></div></div>
+<div class="ax-step"><div class="ax-num">ÉTAPE 04</div><h2>Le plan apparaît</h2><p>Courbes de niveau, trait de côte et cubature des stocks : le plan topographique est prêt, contrôlé et livré en DWG, PDF et SIG.</p><div class="ax-chips"><span>Courbes de niveau</span><span>Trait de côte</span><span>Cubatures</span></div></div>
+</div>
+<div class="ax-prog" id="prog" aria-hidden="true"><div class="on">Acquisition<i></i></div><div>Nuage de points<i></i></div><div>Modèle de terrain<i></i></div><div>Plan livré<i></i></div></div>
+</div>
+</section>
+
+<section class="ax-stats" aria-label="Chiffres clés"><div class="ax-wrap">
+<div class="ax-stat"><b data-count="9">9</b><span>domaines d'intervention, de la topographie à l'adressage</span></div>
+<div class="ax-stat"><b data-count="24" data-suffix=" h">24 h</b><span>pour recevoir votre devis, sur WhatsApp ou par e-mail</span></div>
+<div class="ax-stat"><b data-count="8">8</b><span>formats livrés : PDF, DWG, SHP, GeoPackage, KML, GeoTIFF…</span></div>
+<div class="ax-stat"><b data-count="4">4</b><span>localités en cours dans le programme national e-cadastre</span></div>
+</div></section>
 
 <section id="services" style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 36px;">
 <h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 34px; color: #1f3266;">Nos domaines d'intervention</h2>
@@ -269,6 +371,13 @@ img{max-width:100%}
 <div style="padding: 20px; display: flex; flex-direction: column; gap: 6px;"><h3 style="margin: 0; font-size: 18px; font-weight: 700;">Drone de cartographie</h3><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #dde2ef;">Photogrammétrie, orthophotos et modèles 3D de grands terrains, en quelques heures de vol.</p></div>
 </div>
 </div>
+<div class="ax-eqgrid">
+<div class="ax-viewer" id="viewer"><canvas id="eqCanvas" aria-label="Instrument en 3D, à faire tourner"></canvas><div class="ax-hint">↻ Glisser pour faire tourner à 360°</div></div>
+<div class="ax-eqtabs" id="eqtabs">
+<button type="button" class="ax-eqtab on" data-m="gnss"><b>GNSS RTK base et mobile</b><span>Précision centimétrique pour les levés et implantations en zone dégagée.</span></button>
+<button type="button" class="ax-eqtab" data-m="station"><b>Station totale</b><span>Pour les zones denses, sous couvert, et l'implantation précise des axes.</span></button>
+<button type="button" class="ax-eqtab" data-m="drone"><b>Drone de cartographie</b><span>Photogrammétrie, orthophotos et modèles 3D de grands terrains en quelques heures de vol.</span></button>
+</div></div>
 </div>
 </section>
 
@@ -339,6 +448,12 @@ img{max-width:100%}
 <div style="display: flex; flex-direction: column; gap: 2px;"><span style="font-family: Montserrat, Inter, sans-serif; font-weight: 700; font-size: 17px; color: #1f3266;">Ebilassokro</span><span style="font-size: 13px; color: #44505b;">Région de l'Indénié-Djuablin</span></div>
 </div>
 </div>
+</div>
+<div>
+<h3 style="margin:0 0 6px;font-family:Montserrat,Inter,sans-serif;font-weight:800;font-size:26px;color:#16202a">De la photo aérienne au plan</h3>
+<p style="margin:0 0 18px;font-size:16px;color:#44505b">Faites glisser le curseur pour comparer l'image acquise par drone et le plan produit.</p>
+<div class="ax-compare" id="compare"><canvas id="cmpPhoto" aria-label="Photo aérienne"></canvas><canvas id="cmpPlan" class="ax-after" aria-label="Plan topographique"></canvas><div class="ax-handle"><b>⇆</b></div><span class="ax-lab l">Photo aérienne</span><span class="ax-lab r">Plan topographique</span></div>
+<p class="ax-note">Photo aérienne réelle. Le plan est une démonstration générée automatiquement à partir de la photo (relief estimé, pas un levé).</p>
 </div>
 </section>
 
@@ -466,6 +581,11 @@ document.getElementById('nav-video').addEventListener('click', function () {
 })();
 </script>
 <script src="assistant.js?v=5" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+<script type="module" src="js/accueil-anim.js?v=1"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc5d27a64bcf4ca48c4815567005878e"}'></script><!-- End Cloudflare Web Analytics -->
