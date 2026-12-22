@@ -114,6 +114,11 @@ img{max-width:100%}
 #site-header{transition:box-shadow .3s}#site-header.ombre{box-shadow:0 6px 24px #1f32661a}
 section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 #storyCanvas{position:absolute;inset:0;width:100%;height:100%}
+#resCanvas{position:absolute;inset:0;width:100%;height:100%}
+.ax-reseaux .ax-stage{background:radial-gradient(ellipse at 70% 45%,#16245a 0,#0b1430 65%)}
+.ax-badge{position:absolute;left:max(24px,calc(50% - 576px));top:28px;z-index:3;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c9d3f2;display:flex;align-items:center;gap:8px}
+.ax-badge b{background:#c92a80;color:#fff;padding:3px 9px;border-radius:999px;letter-spacing:.04em}
+@media(max-width:760px){.ax-badge{display:none}}
 .ax-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b1430f2 0,#0b1430b3 34%,#0b143000 58%)}
 .ax-panel{position:absolute;left:max(24px,calc(50% - 576px));top:50%;transform:translateY(-50%);width:min(420px,calc(100% - 48px));min-height:300px;z-index:2}
 .ax-step{position:absolute;inset:0 auto auto 0;width:100%;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s}
@@ -344,6 +349,18 @@ section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 </div>
 </section>
 
+<section class="ax-story ax-reseaux" id="reseaux" aria-label="Détection de réseaux enterrés">
+<div class="ax-stage" id="stageR">
+<canvas id="resCanvas" aria-hidden="true"></canvas>
+<div class="ax-badge">Détection de réseaux enterrés <b>Bientôt</b></div>
+<div class="ax-panel">
+<div class="ax-step on"><div class="ax-num">SOUS LA CHAUSSÉE · 01</div><h2>Le géoradar ausculte le sous-sol</h2><p>Avant de creuser, on cherche ce qui est enterré. Le géoradar et le détecteur électromagnétique repèrent canalisations et câbles sans ouvrir la chaussée.</p><div class="ax-chips"><span>Géoradar</span><span>Détection électromagnétique</span><span>Sans terrassement</span></div></div>
+<div class="ax-step"><div class="ax-num">SOUS LA CHAUSSÉE · 02</div><h2>Les réseaux apparaissent</h2><p>Chaque réseau est identifié, positionné et sa profondeur mesurée : eau potable, assainissement, électricité, télécom.</p><div class="ax-chips"><span>Profondeur</span><span>Diamètre</span><span>Code couleur</span></div></div>
+<div class="ax-step"><div class="ax-num">SOUS LA CHAUSSÉE · 03</div><h2>Le plan des réseaux est livré</h2><p>Les tracés sont marqués au sol, levés au GNSS et livrés en plan DWG et SIG géoréférencé : vous terrassez sans casse ni coupure.</p><div class="ax-chips"><span>Marquage au sol</span><span>Levé GNSS</span><span>DWG · SIG</span></div></div>
+</div>
+<div class="ax-prog" aria-hidden="true"><div class="on">Détection<i></i></div><div>Réseaux révélés<i></i></div><div>Plan livré<i></i></div></div>
+</div>
+</section>
 <section id="deroulement" style="background: #e7eaf3;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 32px;">
 <h2 style="margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 34px; color: #1f3266;">Comment ça se passe</h2>
@@ -592,7 +609,8 @@ document.getElementById('nav-video').addEventListener('click', function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script type="module" src="js/accueil-anim.js?v=6"></script>
+<script defer src="js/reseaux-anim.js?v=4"></script>
+<script type="module" src="js/accueil-anim.js?v=7"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc5d27a64bcf4ca48c4815567005878e"}'></script><!-- End Cloudflare Web Analytics -->

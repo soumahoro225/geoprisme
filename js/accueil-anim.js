@@ -250,7 +250,7 @@ async function recitGL() {
   const dr = drone(1.4); scene.add(dr);
   const vis = renduVisible(stage);
   const resize = () => ajuster(r, cam, stage); addEventListener('resize', resize); resize();
-  let P = 0; const etapes = document.querySelectorAll('.ax-step'), prog = document.querySelectorAll('#prog div');
+  let P = 0; const etapes = document.querySelectorAll('#stage .ax-step'), prog = document.querySelectorAll('#prog div');
   const lisse = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   ScrollTrigger.create({ trigger: stage, start: () => 'top ' + hauteurEntete() + 'px', end: () => '+=' + innerHeight * (MOBILE ? 3.2 : 4), pin: true, scrub: true, anticipatePin: 1,
     onToggle: s => stage.classList.toggle('ax-actif', s.isActive),
@@ -464,7 +464,7 @@ function repliRecit() {
   const stage = $('stage'); if (!stage || stage.querySelector('.ax-repli')) return;
   $('storyCanvas').style.display = 'none';
   const imgs = [1, 2, 3, 4].map(k => { const i = imageRepli(stage, 'assets/anim/repli-etape' + k + '.jpg', $('storyCanvas')); i.style.opacity = k === 1 ? 1 : 0; return i; });
-  const etapes = document.querySelectorAll('.ax-step'), prog = document.querySelectorAll('#prog div');
+  const etapes = document.querySelectorAll('#stage .ax-step'), prog = document.querySelectorAll('#prog div');
   ScrollTrigger.create({ trigger: stage, start: () => 'top ' + hauteurEntete() + 'px', end: () => '+=' + innerHeight * (MOBILE ? 3.2 : 4), pin: true, scrub: true, anticipatePin: 1,
     onUpdate: s => { const k = Math.min(3, Math.floor(s.progress * 4 + .05));
       etapes.forEach((e, i) => e.classList.toggle('on', i === k)); prog.forEach((e, i) => e.classList.toggle('on', i === k)); imgs.forEach((im, i) => im.style.opacity = i === k ? 1 : 0); } });
