@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GéoPrisme Ingénierie – Aperçu de la nouvelle page d'accueil</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f3266;--night:#0b1430;--night2:#111d42;--rose:#c92a80;--rose2:#ff6fb6;--ink:#16202a;--mute:#5b6670;--line:#e6e5ee;--paper:#f6f7fb}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.banner{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;background:#fff;color:var(--navy);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;box-shadow:0 8px 30px #0003}
+/* en-tête */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,box-shadow .4s}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.nav.solid{background:rgba(11,20,48,.82);backdrop-filter:blur(12px);box-shadow:0 1px 0 #ffffff14}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:800 18px Montserrat,sans-serif}
+.brand img{width:38px;height:38px;border-radius:9px;background:#fff;padding:3px}
+.nav nav{display:flex;gap:26px}
+.nav nav a{color:#dfe5ff;text-decoration:none;font-size:14px;font-weight:500;position:relative}
+.nav nav a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:100%;background:var(--rose2);transform:scaleX(0);transform-origin:right;transition:transform .35s}
+.nav nav a:hover::after{transform:scaleX(1);transform-origin:left}
+@media(max-width:860px){.nav nav{display:none}}
+/* boutons (micro-interactions) */
+.btn{--x:50%;--y:50%;position:relative;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:15px 26px;font:700 15px Inter,sans-serif;cursor:pointer;text-decoration:none;color:#fff;background:var(--rose);overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;box-shadow:0 10px 30px #c92a8055;will-change:transform}
+.btn::before{content:"";position:absolute;inset:0;background:radial-gradient(160px circle at var(--x) var(--y),#ffffff55,transparent 60%);opacity:0;transition:opacity .3s}
+.btn:hover::before{opacity:1}
+.btn:active{transform:scale(.96)!important}
+.btn.ghost{background:transparent;border:1.5px solid #ffffff66;box-shadow:none}
+.btn .arr{transition:transform .3s}.btn:hover .arr{transform:translateX(4px)}
+/* héros */
+.hero{position:relative;height:100vh;min-height:620px;background:radial-gradient(ellipse at 70% 20%,#26407e 0,var(--night) 60%);color:#fff;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b1430f2 0,#0b1430b3 32%,#0b143000 64%),linear-gradient(0deg,#0b1430 0,#0b143000 22%)}
+@media(max-width:760px){.hero::before{background:linear-gradient(0deg,#0b1430f5 0,#0b1430b8 55%,#0b143040 100%)}}
+.hero .wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+.hero .wrap *{pointer-events:auto}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#ffb6dc}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--rose2);box-shadow:0 0 0 0 #ff6fb6;animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 12px #ff6fb600}100%{box-shadow:0 0 0 0 #ff6fb600}}
+.hero h1{font-size:clamp(40px,7vw,88px);font-weight:900;line-height:1.02;letter-spacing:-.02em;margin:18px 0 18px;max-width:880px}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top}
+.hero h1 .w>span{display:inline-block;transform:translateY(110%)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff8cc8,#ffd1e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:clamp(16px,1.6vw,20px);line-height:1.6;color:#c9d3f2;max-width:580px;margin:0 0 30px;opacity:0}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap;opacity:0}
+.hud{position:absolute;right:24px;bottom:28px;z-index:2;font:600 12px ui-monospace,Consolas,monospace;color:#9fb0e6;text-align:right;line-height:1.7;opacity:.85}
+.hud b{color:#fff}
+.scrollhint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:2;color:#9fb0e6;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scrollhint i{width:22px;height:34px;border:2px solid #9fb0e6;border-radius:12px;position:relative}
+.scrollhint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:wheel 1.6s infinite}
+@keyframes wheel{to{transform:translate(-50%,10px);opacity:0}}
+/* scrollytelling */
+.story{position:relative;background:var(--night);color:#fff}
+.story .stage{position:relative;height:100vh;overflow:hidden}
+#storyCanvas{position:absolute;inset:0;width:100%;height:100%}
+.story .stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b1430f2 0,#0b1430b3 34%,#0b143000 58%)}
+@media(max-width:760px){.hud{display:none}.banner{font-size:11px;max-width:92%;text-align:center}.story .stage::before{background:linear-gradient(0deg,#0b1430f7 0,#0b1430d9 42%,#0b143000 68%)}}
+.story .panel{position:absolute;left:max(24px,calc(50% - 576px));top:50%;transform:translateY(-50%);width:min(420px,calc(100% - 48px));z-index:2}
+.story .step{position:absolute;inset:0 auto auto 0;width:100%;opacity:0;transform:translateY(30px)}
+.story .step.on{opacity:1;transform:none;transition:opacity .6s,transform .6s}
+.story .num{font:800 14px Montserrat;color:var(--rose2);letter-spacing:.12em}
+.story h2{font-size:clamp(28px,3.4vw,44px);font-weight:800;line-height:1.1;margin:10px 0 14px}
+.story p{color:#c9d3f2;line-height:1.65;font-size:16px;margin:0;background:linear-gradient(90deg,#0b1430cc,#0b143000);padding:2px 0}
+.story .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.story .chips span{font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff22}
+.prog{position:absolute;right:max(24px,calc(50% - 576px));top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:14px}
+.prog div{display:flex;align-items:center;gap:10px;justify-content:flex-end;font-size:12px;color:#8b9bd0;font-weight:600;transition:color .3s}
+.prog div i{width:10px;height:10px;border-radius:50%;border:2px solid #8b9bd0;transition:all .3s}
+.prog div.on{color:#fff}.prog div.on i{background:var(--rose2);border-color:var(--rose2);transform:scale(1.3)}
+@media(max-width:760px){.prog{display:none}.story .panel{top:auto;bottom:28px;transform:none}.story .step{position:absolute;bottom:0;top:auto}.story p{font-size:14.5px}}
+/* compteurs */
+.stats{background:linear-gradient(180deg,var(--night) 0,var(--night2) 100%);color:#fff;padding:90px 0}
+.stats .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.stat{border-top:2px solid #ffffff22;padding-top:18px}
+.stat b{display:block;font:900 clamp(40px,5vw,64px) Montserrat;line-height:1;background:linear-gradient(180deg,#fff,#b9c6f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;margin-top:10px;color:#b9c3e6;font-size:15px;line-height:1.5}
+@media(max-width:760px){.stats .grid{grid-template-columns:1fr 1fr}}
+/* sections claires */
+.sec{padding:110px 0}
+.sec .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:44px}
+.sec h2{font-size:clamp(30px,4vw,48px);font-weight:900;color:var(--navy);letter-spacing:-.01em;line-height:1.05}
+.sec .head p{max-width:460px;color:var(--mute);line-height:1.6;margin:0}
+.eyebrow{font:700 13px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--rose);margin-bottom:12px}
+.reveal-line{display:block;overflow:hidden}.reveal-line>span{display:inline-block}
+/* domaines */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;transform-style:preserve-3d;transition:box-shadow .3s,border-color .3s;will-change:transform}
+.card:hover{box-shadow:0 24px 60px #1f326622;border-color:#c92a8044}
+.card .n{font:900 30px Montserrat;color:var(--rose);line-height:1}
+.card h3{font-size:20px;margin:14px 0 8px;color:var(--ink)}
+.card p{margin:0;color:#44505b;line-height:1.6;font-size:15px}
+.card .ico{position:absolute;right:22px;top:22px;width:44px;height:44px;border-radius:12px;background:#f3f0fa;display:grid;place-items:center;transition:transform .4s cubic-bezier(.2,.8,.2,1),background .3s}
+.card:hover .ico{transform:rotate(-12deg) scale(1.1);background:#fde7f2}
+.card .ico svg{width:24px;height:24px;stroke:var(--navy);fill:none;stroke-width:1.8}
+.tag{font-size:11px;font-weight:700;background:#fbe4f0;color:#a8226a;padding:3px 8px;border-radius:999px;vertical-align:middle;margin-left:6px}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}}@media(max-width:600px){.cards{grid-template-columns:1fr}}
+/* avant / après */
+.compare{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:16/8;background:#ddd;box-shadow:0 30px 80px #1f326633;user-select:none;touch-action:pan-y;cursor:ew-resize}
+.compare canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.compare .after{clip-path:inset(0 0 0 var(--cut,50%))}
+.compare .handle{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#fff;box-shadow:0 0 0 1px #0002;transform:translateX(-1px)}
+.compare .handle b{position:absolute;top:50%;left:50%;width:52px;height:52px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);display:grid;place-items:center;box-shadow:0 8px 24px #0004;color:var(--navy);font-size:20px;transition:transform .2s}
+.compare:hover .handle b{transform:translate(-50%,-50%) scale(1.08)}
+.compare .lab{position:absolute;top:16px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#0b1430cc;color:#fff}
+.compare .lab.l{left:16px}.compare .lab.r{right:16px;background:#ffffffe6;color:var(--navy)}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+@media(max-width:700px){.compare{aspect-ratio:4/3.4}}
+/* équipements 3D */
+.equip{background:#0f1a3d;color:#fff}
+.equip h2{color:#fff}.equip .head p{color:#b9c3e6}
+.eqgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}
+.viewer{position:relative;height:520px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#2a3f80,#0b1430 70%);overflow:hidden;cursor:grab}
+.viewer:active{cursor:grabbing}
+#eqCanvas{width:100%;height:100%;display:block}
+.viewer .hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;color:#9fb0e6;display:flex;gap:6px;align-items:center}
+.eqtabs{display:flex;flex-direction:column;gap:12px}
+.eqtab{text-align:left;background:#ffffff0d;border:1px solid #ffffff1a;color:#fff;border-radius:16px;padding:18px 20px;cursor:pointer;transition:all .3s;font:inherit}
+.eqtab:hover{background:#ffffff16;transform:translateX(4px)}
+.eqtab.on{background:linear-gradient(90deg,#c92a8033,#ffffff10);border-color:#ff6fb6}
+.eqtab b{display:block;font:800 18px Montserrat;margin-bottom:6px}
+.eqtab span{color:#b9c3e6;font-size:14px;line-height:1.55}
+@media(max-width:860px){.eqgrid{grid-template-columns:1fr}}
+/* révélation d'images */
+.imgs{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px}
+.imgs figure{margin:0;border-radius:16px;overflow:hidden;background:#2a3d78;clip-path:inset(100% 0 0 0)}
+.imgs img{width:100%;display:block;transform:scale(1.25)}
+.imgs figcaption{font-size:12px;color:#b9c3e6;padding:8px 10px;background:#0b1430}
+@media(max-width:860px){.imgs{grid-template-columns:repeat(3,1fr)}}
+/* fin */
+.cta{padding:120px 0;text-align:center;background:radial-gradient(ellipse at 50% 0,#26407e,var(--night) 70%);color:#fff}
+.cta h2{color:#fff;font-size:clamp(34px,5vw,64px);font-weight:900;margin-bottom:18px}
+.cta p{color:#c9d3f2;margin:0 auto 30px;max-width:520px;line-height:1.6}
+footer{background:#070d22;color:#8b9bd0;font-size:13px;padding:24px 0;text-align:center}
+/* transition de page */
+.curtain{position:fixed;inset:0;z-index:100;background:var(--night);display:grid;place-items:center;pointer-events:none;transform-origin:top}
+.curtain img{width:64px;height:64px;border-radius:14px;background:#fff;padding:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="curtain" id="curtain"><img src="../images/logo.png" alt=""></div>
+<div class="banner">Aperçu · nouvelle page d'accueil animée (non publiée)</div>
+
+<header class="nav" id="nav"><div class="wrap">
+<a class="brand" href="#accueil"><img src="../images/logo.png" alt="">GéoPrisme</a>
+<nav><a href="#processus">Du terrain au plan</a><a href="#domaines">Domaines</a><a href="#realisations">Réalisations</a><a href="#materiel">Matériel</a><a href="#contact">Contact</a></nav>
+<a class="btn" href="https://wa.me/2250779020540" target="_blank" rel="noopener" style="padding:11px 18px;font-size:14px">Devis sur WhatsApp</a>
+</div></header>
+
+<section class="hero" id="accueil">
+<canvas id="heroCanvas"></canvas>
+<div class="wrap">
+<span class="kicker"><i></i>Topographie · Géomatique · Photogrammétrie</span>
+<h1 id="heroTitle">Mesurer juste, <em>construire sûr.</em></h1>
+<p class="lead" id="heroLead">L'ingénierie du territoire, du terrain au plan. Levés GNSS, drone et station totale, partout en Côte d'Ivoire, pour le BTP, les promoteurs et les particuliers.</p>
+<div class="ctas" id="heroCtas"><a class="btn mag" href="https://wa.me/2250779020540" target="_blank" rel="noopener">Demander un devis <span class="arr">→</span></a><a class="btn ghost mag" href="#processus">Voir comment on travaille</a></div>
+</div>
+<div class="hud" id="hud">ACQUISITION EN COURS<br>Altitude de vol <b id="hudAlt">120</b> m · Recouvrement <b>80 %</b><br>Clichés <b id="hudPh">0</b> · GNSS <b>RTK FIX</b></div>
+<div class="scrollhint"><i></i>Faites défiler</div>
+</section>
+
+<section class="story" id="processus">
+<div class="stage" id="stage">
+<canvas id="storyCanvas"></canvas>
+<div class="panel">
+<div class="step on" data-s="0"><div class="num">ÉTAPE 01</div><h2>Le drone acquiert le terrain</h2><p>Plan de vol automatique, photos avec 80 % de recouvrement et points d'appui mesurés au GNSS RTK : chaque cliché est positionné au centimètre.</p><div class="chips"><span>Plan de vol</span><span>Points d'appui GNSS</span><span>Orthophoto</span></div></div>
+<div class="step" data-s="1"><div class="num">ÉTAPE 02</div><h2>Le terrain devient un nuage de points</h2><p>La photogrammétrie retrouve les points homologues entre les clichés et reconstruit des millions de points en 3D, chacun avec sa couleur et ses coordonnées.</p><div class="chips"><span>Aérotriangulation</span><span>Nuage dense</span><span>Classification</span></div></div>
+<div class="step" data-s="2"><div class="num">ÉTAPE 03</div><h2>Le modèle numérique de terrain se construit</h2><p>Le sol est extrait du nuage : on obtient une surface continue, pour les profils, les cubatures et les études d'assainissement.</p><div class="chips"><span>MNT · MNS</span><span>Profils</span><span>Cubatures</span></div></div>
+<div class="step" data-s="3"><div class="num">ÉTAPE 04</div><h2>Le plan apparaît</h2><p>Courbes de niveau, trait de côte et cubature des stocks : le plan topographique est prêt, contrôlé et livré en DWG, PDF et SIG.</p><div class="chips"><span>Courbes de niveau</span><span>Trait de côte</span><span>Cubatures</span></div></div>
+</div>
+<div class="prog" id="prog"><div class="on">Acquisition<i></i></div><div>Nuage de points<i></i></div><div>Modèle de terrain<i></i></div><div>Plan livré<i></i></div></div>
+</div>
+</section>
+
+<section class="stats"><div class="wrap grid">
+<div class="stat"><b data-count="9">0</b><span>domaines d'intervention, de la topographie à l'adressage</span></div>
+<div class="stat"><b data-count="24" data-suffix=" h">0</b><span>pour recevoir votre devis, sur WhatsApp ou par e-mail</span></div>
+<div class="stat"><b data-count="8">0</b><span>formats livrés : PDF, DWG, SHP, GeoPackage, KML, GeoTIFF…</span></div>
+<div class="stat"><b data-count="4">0</b><span>localités en cours dans le programme national e-cadastre</span></div>
+</div></section>
+
+<section class="sec" id="domaines"><div class="wrap">
+<div class="head"><div><div class="eyebrow">Nos domaines d'intervention</div><h2 class="split">Du premier point mesuré au livrable signé.</h2></div><p>Une équipe équipée et des contrôles systématiques, pour des chantiers à Abidjan comme à l'intérieur du pays.</p></div>
+<div class="cards" id="cards">
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 20l6-12 4 7 3-4 5 9z"/></svg></div><div class="n">01</div><h3>Topographie</h3><p>Levés de terrain, implantations, nivellement, cubatures et plans de récolement.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 12h16M12 4v16"/></svg></div><div class="n">02</div><h3>Foncier</h3><p>Bornages, lotissements et dossiers d'ACD, en partenariat avec un géomètre-expert agréé.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/></svg></div><div class="n">03</div><h3>Géomatique</h3><p>Cartographie, SIG, modèles numériques de terrain et livrables DWG, PDF ou SHP.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 9L5 5M15 9l4-4M9 15l-4 4M15 15l4 4"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg></div><div class="n">04</div><h3>Photogrammétrie</h3><p>Orthophotos, nuages de points, modèles 3D et MNT par drone, calés sur des points GNSS.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg></div><div class="n">05</div><h3>Plans intérieurs</h3><p>Relevés d'intérieur et plans d'état des lieux pour rénover, aménager ou louer.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9h4v11M14 20V4h4v16"/></svg></div><div class="n">06</div><h3>Urbanisme <span class="tag">Bientôt</span></h3><p>Études de lotissement et accompagnement de vos dossiers d'urbanisme.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg></div><div class="n">07</div><h3>Gestion de projets <span class="tag">Bientôt</span></h3><p>Suivi technique de vos chantiers, du premier levé jusqu'à la réception.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 15c3-4 6 4 9 0s6 4 9 0"/><path d="M12 3v8"/></svg></div><div class="n">08</div><h3>Réseaux enterrés <span class="tag">Bientôt</span></h3><p>Détection électromagnétique et géoradar avant vos terrassements.</p></article>
+<article class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 11h4M8 14h8"/></svg></div><div class="n">09</div><h3>Adressage de rue</h3><p>Dénomination et numérotation des voies, cartographie d'adressage.</p></article>
+</div></div></section>
+
+<section class="sec" id="realisations" style="padding-top:20px"><div class="wrap">
+<div class="head"><div><div class="eyebrow">Nos réalisations</div><h2 class="split">De la photo aérienne au plan.</h2></div><p>Faites glisser le curseur pour comparer l'image acquise par drone et le plan topographique produit.</p></div>
+<div class="compare" id="compare"><canvas id="cmpPhoto"></canvas><canvas id="cmpPlan" class="after"></canvas><div class="handle"><b>⇆</b></div><span class="lab l">Photo aérienne</span><span class="lab r">Plan topographique</span></div>
+<p class="note">Photo aérienne réelle. Le plan est une démonstration générée automatiquement à partir de la photo (relief estimé, pas un levé) : il sera remplacé par le vrai plan de la mission.</p>
+</div></section>
+
+<section class="sec equip" id="materiel"><div class="wrap">
+<div class="head"><div><div class="eyebrow" style="color:#ff8cc8">Notre matériel</div><h2 class="split">Des instruments récents, étalonnés.</h2></div><p>Faites tourner chaque instrument à la souris ou au doigt.</p></div>
+<div class="eqgrid">
+<div class="viewer" id="viewer"><canvas id="eqCanvas"></canvas><div class="hint">↻ Glisser pour faire tourner à 360°</div></div>
+<div class="eqtabs" id="eqtabs">
+<button class="eqtab on" data-m="gnss"><b>GNSS RTK base et mobile</b><span>Précision centimétrique pour les levés et implantations en zone dégagée.</span></button>
+<button class="eqtab" data-m="station"><b>Station totale</b><span>Pour les zones denses, sous couvert, et l'implantation précise des axes.</span></button>
+<button class="eqtab" data-m="drone"><b>Drone de cartographie</b><span>Photogrammétrie, orthophotos et modèles 3D de grands terrains en quelques heures de vol.</span></button>
+</div></div>
+<div class="imgs" id="imgs">
+<figure><img src="../images/gnss.svg" alt=""><figcaption>GNSS RTK</figcaption></figure>
+<figure><img src="../images/station.svg" alt=""><figcaption>Station totale</figcaption></figure>
+<figure><img src="../images/niveau.svg" alt=""><figcaption>Niveau de chantier</figcaption></figure>
+<figure><img src="../images/drone.svg" alt=""><figcaption>Drone</figcaption></figure>
+<figure><img src="../images/traceur.svg" alt=""><figcaption>Traceur A0</figcaption></figure>
+</div>
+</div></section>
+
+<section class="cta" id="contact"><div class="wrap">
+<h2 class="split">Un terrain à mesurer ?</h2>
+<p>Envoyez la localisation et le type de travaux : votre devis arrive sous 24 heures.</p>
+<a class="btn mag" href="https://wa.me/2250779020540" target="_blank" rel="noopener">Écrire sur WhatsApp <span class="arr">→</span></a>
+&nbsp; <a class="btn ghost mag page-link" href="../">Revenir au site actuel</a>
+</div></section>
+<footer>GéoPrisme Ingénierie · Abidjan, Côte d'Ivoire · contact@geoprisme.com</footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module" src="app.js?v=2"></script>
+</body>
+</html>
