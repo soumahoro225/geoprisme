@@ -249,6 +249,7 @@ quandProche('stage', async function recit() {
   let P = 0; const etapes = document.querySelectorAll('.ax-step'), prog = document.querySelectorAll('#prog div');
   const lisse = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   ScrollTrigger.create({ trigger: stage, start: () => 'top ' + hauteurEntete() + 'px', end: () => '+=' + innerHeight * (MOBILE ? 3.2 : 4), pin: true, scrub: true, anticipatePin: 1,
+    onToggle: s => stage.classList.toggle('ax-actif', s.isActive),
     onUpdate: s => { P = s.progress; const k = Math.min(3, Math.floor(P * 4 + .05));
       etapes.forEach((e, i) => e.classList.toggle('on', i === k)); prog.forEach((e, i) => e.classList.toggle('on', i === k)); } });
   ScrollTrigger.refresh(); // les sections suivantes se recalent après l'épinglage
@@ -322,7 +323,12 @@ document.querySelectorAll('a[href^="controle/"], a[href^="/controle"], a[href^="
   e.preventDefault(); const href = a.href;
   gsap.fromTo('#axCurtain', { scaleY: 0, transformOrigin: 'bottom' }, { scaleY: 1, duration: .6, ease: 'power4.inOut', onComplete: () => location.href = href });
 }));
-addEventListener('pageshow', e => { if (e.persisted) gsap.set('#axCurtain', { scaleY: 0 }); });
+addEventListener('pageshow', e => { if (e.persisted) { gsap.set('#axCurtain', { scaleY: 0 }); ScrollTrigger.refresh(); } });
+// recalage des déclencheurs quand la mise en page bouge (polices, images, retour arrière, onglet réactivé)
+addEventListener('load', () => ScrollTrigger.refresh());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ScrollTrigger.refresh(); });
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 // ------------------------------------------------------------ 4. comparateur photo aérienne / plan
 quandProche('compare', async function comparateur() {
