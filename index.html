@@ -82,7 +82,7 @@ img{max-width:100%}
 <script>document.documentElement.classList.add("ax-js");setTimeout(function(){if(!window.__axOK)document.documentElement.classList.remove("ax-js")},3500)</script>
 <style id="ax-css">
 /* --- animations de la page d'accueil (préfixe ax-) --- */
-.ax-hero{position:relative;height:calc(100vh - 81px);min-height:600px;background:radial-gradient(ellipse at 70% 20%,#26407e 0,#0b1430 60%);color:#fff;overflow:hidden}
+.ax-hero{position:relative;height:calc(100vh - var(--hh,81px));min-height:600px;background:radial-gradient(ellipse at 70% 20%,#26407e 0,#0b1430 60%);color:#fff;overflow:hidden}
 #heroCanvas{position:absolute;inset:0;width:100%;height:100%}
 .ax-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b1430f2 0,#0b1430b3 32%,#0b143000 64%),linear-gradient(0deg,#0b1430 0,#0b143000 22%)}
 .ax-wrap{max-width:1200px;margin:0 auto;padding:0 24px}
@@ -110,7 +110,9 @@ img{max-width:100%}
 .ax-scrollhint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:axwheel 1.6s infinite}
 @keyframes axwheel{to{transform:translate(-50%,10px);opacity:0}}
 .ax-story{position:relative;background:#0b1430;color:#fff}
-.ax-stage{position:relative;height:100vh;overflow:hidden}
+.ax-stage{position:relative;height:calc(100vh - var(--hh,81px));overflow:hidden}
+#site-header{transition:box-shadow .3s}#site-header.ombre{box-shadow:0 6px 24px #1f32661a}
+section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 #storyCanvas{position:absolute;inset:0;width:100%;height:100%}
 .ax-stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0b1430f2 0,#0b1430b3 34%,#0b143000 58%)}
 .ax-panel{position:absolute;left:max(24px,calc(50% - 576px));top:50%;transform:translateY(-50%);width:min(420px,calc(100% - 48px));min-height:300px;z-index:2}
@@ -156,14 +158,14 @@ img{max-width:100%}
 @media(max-width:860px){.ax-eqgrid{grid-template-columns:1fr}.ax-viewer{height:380px}}
 @media(max-width:760px){.ax-hud,.ax-prog{display:none}.ax-hero::before{background:linear-gradient(0deg,#0b1430f5 0,#0b1430b8 55%,#0b143040 100%)}
  .ax-stage::before{background:linear-gradient(0deg,#0b1430f7 0,#0b1430d9 42%,#0b143000 68%)}.ax-panel{top:auto;bottom:28px;transform:none;min-height:0}.ax-step{top:auto;bottom:0}.ax-story p{font-size:14.5px}
- .ax-stats .ax-wrap{grid-template-columns:1fr 1fr}.ax-compare{aspect-ratio:4/3.4}.ax-hero{height:calc(100svh - 81px)}}
+ .ax-stats .ax-wrap{grid-template-columns:1fr 1fr}.ax-compare{aspect-ratio:4/3.4}.ax-hero{height:calc(100svh - var(--hh,81px))}}
 @media (prefers-reduced-motion:reduce){.ax-kicker i,.ax-scrollhint i::after{animation:none}}
 </style>
 </head>
 <body>
 <div style="font-family: Inter, system-ui, sans-serif; color: #16202a; background: #f8f8fb; min-height: 100%; position: relative;">
 
-<header style="background: #ffffff; border-bottom: 1px solid #e6e5ee;">
+<header id="site-header" style="background: #ffffff; border-bottom: 1px solid #e6e5ee; position: sticky; top: 0; z-index: 1000;">
 <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
 <a href="#accueil" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
 <img src="images/logo.png" alt="Logo GéoPrisme Ingénierie" style="height: 52px; width: auto;">
@@ -584,7 +586,7 @@ document.getElementById('nav-video').addEventListener('click', function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script type="module" src="js/accueil-anim.js?v=2"></script>
+<script type="module" src="js/accueil-anim.js?v=3"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc5d27a64bcf4ca48c4815567005878e"}'></script><!-- End Cloudflare Web Analytics -->

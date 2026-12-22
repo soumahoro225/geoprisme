@@ -13,6 +13,12 @@ const W = 200, D = 150, EXAG = 1.35; // emprise du terrain (unités) et exagéra
 
 // ------------------------------------------------------------ défilement fluide
 const lenis = null; // défilement natif : plus réactif
+// barre de navigation fixe : sa hauteur sert au calage des sections et de l'épinglage
+const entete = document.getElementById('site-header');
+const hauteurEntete = () => entete ? entete.offsetHeight : 0;
+const majEntete = () => document.documentElement.style.setProperty('--hh', hauteurEntete() + 'px');
+majEntete(); addEventListener('resize', majEntete);
+addEventListener('scroll', () => entete && entete.classList.toggle('ombre', scrollY > 10), { passive: true });
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const t = document.querySelector(a.getAttribute('href')); if (!t) return;
   e.preventDefault(); lenis ? lenis.scrollTo(t, { offset: -10 }) : t.scrollIntoView({ behavior: 'smooth' });
@@ -242,7 +248,7 @@ quandProche('stage', async function recit() {
   const resize = () => ajuster(r, cam, stage); addEventListener('resize', resize); resize();
   let P = 0; const etapes = document.querySelectorAll('.ax-step'), prog = document.querySelectorAll('#prog div');
   const lisse = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  ScrollTrigger.create({ trigger: stage, start: 'top top', end: () => '+=' + innerHeight * (MOBILE ? 3.2 : 4), pin: true, scrub: true, anticipatePin: 1,
+  ScrollTrigger.create({ trigger: stage, start: () => 'top ' + hauteurEntete() + 'px', end: () => '+=' + innerHeight * (MOBILE ? 3.2 : 4), pin: true, scrub: true, anticipatePin: 1,
     onUpdate: s => { P = s.progress; const k = Math.min(3, Math.floor(P * 4 + .05));
       etapes.forEach((e, i) => e.classList.toggle('on', i === k)); prog.forEach((e, i) => e.classList.toggle('on', i === k)); } });
   ScrollTrigger.refresh(); // les sections suivantes se recalent après l'épinglage
