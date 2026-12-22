@@ -144,6 +144,10 @@ section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 .ax-viewer{position:relative;height:480px;border-radius:24px;background:radial-gradient(circle at 50% 40%,#2a3f80,#0b1430 70%);overflow:hidden;cursor:grab}
 .ax-viewer:active{cursor:grabbing}
 #eqCanvas{width:100%;height:100%;display:block}
+.ax-repli{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.ax-viewer .ax-repli{object-fit:contain}
+.ax-repli.zoom{animation:axzoom 24s ease-in-out infinite alternate}
+@keyframes axzoom{from{transform:scale(1)}to{transform:scale(1.08) translateX(-1.5%)}}
 #eqVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b1430;opacity:0;pointer-events:none;transition:opacity .45s}
 .ax-viewer.video #eqVideo{opacity:1}.ax-viewer.video #eqCanvas{opacity:0}#eqCanvas{transition:opacity .45s}
 .ax-viewer .ax-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;color:#9fb0e6}
@@ -161,7 +165,7 @@ section[id]{scroll-margin-top:calc(var(--hh,81px) + 8px)}
 @media(max-width:760px){.ax-hud,.ax-prog{display:none}.ax-hero::before{background:linear-gradient(0deg,#0b1430f5 0,#0b1430b8 55%,#0b143040 100%)}
  .ax-stage::before{background:linear-gradient(0deg,#0b1430f7 0,#0b1430d9 42%,#0b143000 68%)}.ax-panel{top:auto;bottom:28px;transform:none;min-height:0}.ax-step{top:auto;bottom:0}.ax-story p{font-size:14.5px}
  .ax-stats .ax-wrap{grid-template-columns:1fr 1fr}.ax-compare{aspect-ratio:4/3.4}.ax-hero{height:calc(100svh - var(--hh,81px))}}
-@media (prefers-reduced-motion:reduce){.ax-kicker i,.ax-scrollhint i::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.ax-kicker i,.ax-scrollhint i::after,.ax-repli.zoom{animation:none}}
 </style>
 </head>
 <body>
@@ -588,7 +592,7 @@ document.getElementById('nav-video').addEventListener('click', function () {
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script type="module" src="js/accueil-anim.js?v=5"></script>
+<script type="module" src="js/accueil-anim.js?v=6"></script>
 
 </div>
 <!-- Cloudflare Web Analytics --><script defer type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc5d27a64bcf4ca48c4815567005878e"}'></script><!-- End Cloudflare Web Analytics -->

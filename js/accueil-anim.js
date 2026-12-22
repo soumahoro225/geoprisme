@@ -9,6 +9,9 @@ const $ = id => document.getElementById(id);
 const REDUIT = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBILE = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const DPR = Math.min(devicePixelRatio || 1, MOBILE ? 1.25 : 1.5);
+// WebGL disponible ? Sinon : images de secours (accueil, parcours, matériel)
+const WEBGL = (() => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+if (!WEBGL) document.documentElement.classList.add('ax-nogl');
 const W = 200, D = 150, EXAG = 1.35; // emprise du terrain (unités) et exagération verticale
 
 // ------------------------------------------------------------ défilement fluide
@@ -138,7 +141,7 @@ function moteur(canvas) {
 function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
 
 // ------------------------------------------------------------ 1. HÉROS : le drone survole le terrain réel
-(async function heros() {
+async function herosGL() {
   const canvas = $('heroCanvas'), sec = $('accueil'), r = moteur(canvas);
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b1430, 140, 330);
   const cam = new THREE.PerspectiveCamera(42, 1, .5, 800);
@@ -185,7 +188,8 @@ function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.
     cam.lookAt(MOBILE ? 0 : 35, 0, 0);
     r.render(scene, cam);
   });
-})();
+}
+(async () => { if (!WEBGL) return repliAccueil(); try { await herosGL(); } catch (e) { console.warn(e); repliAccueil(); } })();
 
 // intro du héros : rideau, titre mot à mot, texte, boutons
 (function intro() {
@@ -202,7 +206,7 @@ function ajuster(r, cam, el) { const w = el.clientWidth, h = el.clientHeight; r.
 })();
 
 // ------------------------------------------------------------ 2. SCROLLYTELLING : photo → nuage de points → MNT → plan
-quandProche('stage', async function recit() {
+async function recitGL() {
   const canvas = $('storyCanvas'), stage = $('stage'), r = moteur(canvas);
   const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0b1430, 180, 420);
   const cam = new THREE.PerspectiveCamera(40, 1, .5, 900);
@@ -281,7 +285,8 @@ quandProche('stage', async function recit() {
     etiquette.style.left = (v3.x * .5 + .5) * stage.clientWidth + 'px'; etiquette.style.top = (-v3.y * .5 + .5) * stage.clientHeight + 'px';
     etiquette.style.opacity = lisse(.88, .95, P);
   });
-});
+}
+quandProche('stage', async () => { if (!WEBGL) return repliRecit(); try { await recitGL(); } catch (e) { console.warn(e); repliRecit(); } });
 
 // ------------------------------------------------------------ 3. compteurs, titres, révélations, micro-interactions
 document.querySelectorAll('[data-count]').forEach(el => {
@@ -386,7 +391,7 @@ quandProche('compare', async function comparateur() {
 });
 
 // ------------------------------------------------------------ 5. instruments en 3D (rotation à 360°)
-quandProche('viewer', function instruments() {
+function instrumentsGL() {
   const canvas = $('eqCanvas'), box = $('viewer'), r = moteur(canvas);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 100); cam.position.set(0, 1.6, 7.5);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x223366, 1.3)); const k = new THREE.DirectionalLight(0xffffff, 2); k.position.set(4, 6, 5); scene.add(k);
@@ -443,4 +448,36 @@ quandProche('viewer', function instruments() {
     dro.position.y = .3 + Math.sin(performance.now() / 600) * .12;
     cam.lookAt(0, .2, 0); r.render(scene, cam);
   });
-});
+}
+quandProche('viewer', () => { if (!WEBGL) return repliMateriel(); try { instrumentsGL(); } catch (e) { console.warn(e); repliMateriel(); } });
+
+
+// ------------------------------------------------------------ solutions de secours sans WebGL
+function imageRepli(parent, src, avant) { const i = document.createElement('img'); i.className = 'ax-repli'; i.alt = ''; i.decoding = 'async'; i.src = src; parent.insertBefore(i, avant || parent.firstChild); return i; }
+function repliAccueil() {
+  const sec = $('accueil'); if (!sec || sec.querySelector('.ax-repli')) return;
+  $('heroCanvas').style.display = 'none';
+  imageRepli(sec, 'assets/anim/repli-accueil.jpg', $('heroCanvas')).classList.add('zoom');
+  let n = 0; setInterval(() => { if (!document.hidden) $('hudPh').textContent = ++n; }, 1100);
+}
+function repliRecit() {
+  const stage = $('stage'); if (!stage || stage.querySelector('.ax-repli')) return;
+  $('storyCanvas').style.display = 'none';
+  const imgs = [1, 2, 3, 4].map(k => { const i = imageRepli(stage, 'assets/anim/repli-etape' + k + '.jpg', $('storyCanvas')); i.style.opacity = k === 1 ? 1 : 0; return i; });
+  const etapes = document.querySelectorAll('.ax-step'), prog = document.querySelectorAll('#prog div');
+  ScrollTrigger.create({ trigger: stage, start: () => 'top ' + hauteurEntete() + 'px', end: () => '+=' + innerHeight * (MOBILE ? 3.2 : 4), pin: true, scrub: true, anticipatePin: 1,
+    onUpdate: s => { const k = Math.min(3, Math.floor(s.progress * 4 + .05));
+      etapes.forEach((e, i) => e.classList.toggle('on', i === k)); prog.forEach((e, i) => e.classList.toggle('on', i === k)); imgs.forEach((im, i) => im.style.opacity = i === k ? 1 : 0); } });
+  ScrollTrigger.refresh();
+}
+function repliMateriel() {
+  const box = $('viewer'); if (!box || box.querySelector('.ax-repli')) return;
+  $('eqCanvas').style.display = 'none';
+  const img = imageRepli(box, 'assets/anim/repli-gnss.jpg', $('eqCanvas')), vid = $('eqVideo'), hint = box.querySelector('.ax-hint');
+  if (hint) hint.textContent = 'Cliquez sur un instrument';
+  document.querySelectorAll('.ax-eqtab').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.ax-eqtab').forEach(x => x.classList.toggle('on', x === b));
+    if (b.dataset.m === 'station' && vid) { box.classList.add('video'); img.style.opacity = 0; vid.play().catch(() => {}); return; }
+    box.classList.remove('video'); if (vid) vid.pause(); img.style.opacity = 1; img.src = 'assets/anim/repli-' + b.dataset.m + '.jpg';
+  }));
+}
