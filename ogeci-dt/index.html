@@ -2,13 +2,16 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OGECI Géofoncier – Dossiers techniques</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="/ogeci/logo-ogeci.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="../vendor/leaflet-1.9.4/leaflet.css">
+<link rel="stylesheet" href="../vendor/markercluster-1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/markercluster-1.5.3/MarkerCluster.Default.css">
 <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
@@ -179,12 +182,12 @@
 <section class="card"><h3 class="dt-h" style="margin-top:0" id="ogParExpertT">Par géomètre-expert</h3><div class="tw" id="ogParExpert"></div></section>
 </div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../vendor/supabase-2.45.4.js"></script>
 <script src="tableau.js?v=1"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+<script src="../vendor/leaflet-1.9.4/leaflet.js"></script>
+<script src="../vendor/markercluster-1.5.3/leaflet.markercluster.js"></script>
+<script src="../vendor/chart-4.4.1.umd.js"></script>
+<script src="../vendor/proj4-2.11.0.js"></script>
 <script type="module" src="app.js?v=5"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ async function charger() {
   const r = await Promise.all([sb().from('fournisseurs').select('*').order('nom'), sb().from('achats').select('*').order('id', { ascending: false }).limit(5000), sb().from('achat_paiements').select('*').order('id'), sb().from('categories_achat').select('*').order('ordre'), sb().from('parametres').select('*')]);
   if (r[0].error) { $('achList').innerHTML = '<p class="msg">Module indisponible : exécutez le script « gestion étape 10 » dans Supabase.</p>'; return; }
   [FO, AC, RG, CA] = r.slice(0, 4).map(x => x.data || []); P = Object.fromEntries((r[4].data || []).map(x => [x.cle, x.valeur])); pret = true;
-  const v = $('achC').value; $('achC').innerHTML = '<option value="">Toutes</option>' + CA.map(c => '<option value="' + c.code + '">' + esc(c.libelle) + '</option>').join(''); $('achC').value = v;
+  const v = $('achC').value; $('achC').innerHTML = '<option value="">Toutes</option>' + CA.map(c => '<option value="' + esc(c.code) + '">' + esc(c.libelle) + '</option>').join(''); $('achC').value = v;
   kpi(); liste();
   if (cur) ouvrir(cur, true);
 }
@@ -49,7 +49,7 @@ function fiche(id) {
   const f = id ? FO.find(x => x.id === id) : null; foCur = f ? f.id : null; cur = null;
   $('achTitle').textContent = f ? f.numero + ' · ' + f.nom : 'Nouveau fournisseur';
   const champ = (k, l, t) => '<div><label class="lbl" for="fo_' + k + '">' + l + '</label><input type="' + (t || 'text') + '" id="fo_' + k + '" value="' + esc(f ? f[k] : '') + '"></div>';
-  $('achBody').innerHTML = '<form id="foForm"><div class="params">' + champ('nom', 'Nom ou raison sociale *') + champ('contact', 'Personne à contacter') + champ('telephone', 'Téléphone') + champ('email', 'E-mail') + champ('adresse', 'Adresse') + champ('ncc', 'N° contribuable (NCC)') + '<div><label class="lbl" for="fo_categorie">Catégorie habituelle</label><select id="fo_categorie"><option value="">—</option>' + CA.map(c => '<option value="' + c.code + '"' + (f && f.categorie === c.code ? ' selected' : '') + '>' + esc(c.libelle) + '</option>').join('') + '</select></div></div><label class="lbl" for="fo_notes">Notes</label><input type="text" id="fo_notes" value="' + esc(f ? f.notes : '') + '"><p id="foErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p><div class="row"><button class="btn" type="submit">Enregistrer</button>' + (f ? '<button class="btn sec" type="button" id="foAch">+ Achat chez ce fournisseur</button>' : '') + '</div></form>';
+  $('achBody').innerHTML = '<form id="foForm"><div class="params">' + champ('nom', 'Nom ou raison sociale *') + champ('contact', 'Personne à contacter') + champ('telephone', 'Téléphone') + champ('email', 'E-mail') + champ('adresse', 'Adresse') + champ('ncc', 'N° contribuable (NCC)') + '<div><label class="lbl" for="fo_categorie">Catégorie habituelle</label><select id="fo_categorie"><option value="">—</option>' + CA.map(c => '<option value="' + esc(c.code) + '"' + (f && f.categorie === c.code ? ' selected' : '') + '>' + esc(c.libelle) + '</option>').join('') + '</select></div></div><label class="lbl" for="fo_notes">Notes</label><input type="text" id="fo_notes" value="' + esc(f ? f.notes : '') + '"><p id="foErr" role="alert" style="color:#b3261e;font-size:14px;min-height:20px"></p><div class="row"><button class="btn" type="submit">Enregistrer</button>' + (f ? '<button class="btn sec" type="button" id="foAch">+ Achat chez ce fournisseur</button>' : '') + '</div></form>';
   $('foForm').addEventListener('submit', async e => {
     e.preventDefault(); const v = {}; ['nom', 'contact', 'telephone', 'email', 'adresse', 'ncc', 'notes'].forEach(k => { v[k] = $('fo_' + k).value.trim(); }); v.categorie = $('fo_categorie').value || null;
     if (!v.nom) { $('foErr').textContent = 'Indiquez le nom.'; return; }
@@ -72,7 +72,7 @@ function nouvel(foId) {
     + '<div><label class="lbl" for="aRef">N° de la facture du fournisseur</label><input type="text" id="aRef"></div>'
     + '<div><label class="lbl" for="aDate">Date</label><input type="date" id="aDate" value="' + today() + '"></div>'
     + '<div><label class="lbl" for="aEch">Échéance de paiement</label><input type="date" id="aEch" value="' + today() + '"></div>'
-    + '<div><label class="lbl" for="aCat">Catégorie *</label><select id="aCat">' + CA.map(c => '<option value="' + c.code + '"' + (fx && fx.categorie === c.code ? ' selected' : '') + '>' + esc(c.libelle) + '</option>').join('') + '</select></div>'
+    + '<div><label class="lbl" for="aCat">Catégorie *</label><select id="aCat">' + CA.map(c => '<option value="' + esc(c.code) + '"' + (fx && fx.categorie === c.code ? ' selected' : '') + '>' + esc(c.libelle) + '</option>').join('') + '</select></div>'
     + '<div><label class="lbl" for="aAff">Affaire concernée (facultatif)</label><select id="aAff"><option value="">—</option>' + G().dossiers.filter(d => d.statut !== 'annule').map(d => '<option value="' + d.id + '">' + esc(G().refTxt(d) + ' · ' + d.client_nom) + '</option>').join('') + '</select></div>'
     + '<div style="grid-column:1/-1"><label class="lbl" for="aObj">Objet</label><input type="text" id="aObj" placeholder="Gasoil Hilux, 50 bornes, loyer de décembre…"></div>'
     + '<div><label class="lbl" for="aSaisie">Montant saisi</label><select id="aSaisie"><option value="ttc">TTC (montant payé)</option><option value="ht">Hors taxes</option></select></div>'

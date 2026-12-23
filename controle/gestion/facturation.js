@@ -219,7 +219,7 @@ function ouvrir(k, id, quiet) {
     if ((x.statut === 'emise' || x.statut === 'partielle') && x.type !== 'avoir') h += '<form id="faPay" class="ivf"><div><label class="lbl" for="fpM">Montant encaissé</label><input type="number" id="fpM" min="1" value="' + reste(x) + '"></div><div><label class="lbl" for="fpMode">Mode</label><select id="fpMode">' + opts(MODES_P, 'especes') + '</select></div><div><label class="lbl" for="fpD">Date</label><input type="date" id="fpD" value="' + today() + '"></div><div style="flex:2 1 200px"><label class="lbl" for="fpRef">Référence (n° de transaction, chèque…)</label><input type="text" id="fpRef"></div><div style="align-self:flex-end"><button class="btn small" type="submit">Enregistrer l’encaissement</button></div></form>';
     const ps = PA.filter(p => p.facture_id === x.id), rs = RE.filter(r => r.facture_id === x.id);
     if (ps.length) h += '<h3 style="margin:14px 0 6px;color:var(--navy);font-size:15px">Encaissements</h3><table class="stack"><tbody>' + ps.map(p => '<tr><td>' + dfr(p.date_paiement) + '</td><td>' + MODES[p.mode] + '</td><td>' + esc(p.reference) + '</td><td><strong>' + fcfa(p.montant) + '</strong></td><td class="muted">' + esc(G().techName(p.cree_par)) + '</td></tr>').join('') + '</tbody></table>';
-    if (rs.length) h += '<p class="muted" style="margin-top:8px">Relances : ' + rs.map(r => dfr(r.cree_le) + ' (' + r.canal + ')').join(', ') + '</p>';
+    if (rs.length) h += '<p class="muted" style="margin-top:8px">Relances : ' + rs.map(r => dfr(r.cree_le) + ' (' + esc(r.canal) + ')').join(', ') + '</p>';
     $('faBody').innerHTML = h;
     if (x.statut === 'brouillon') brancherEditeur('facture', x);
   }

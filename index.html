@@ -606,9 +606,9 @@ document.getElementById('nav-video').addEventListener('click', function () {
 })();
 </script>
 <script src="assistant.js?v=5" defer></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js":"sha384-61S/Nu32S3E5+n+KpCOTb2eRYps6fVKm+9Gz1QBvSePFthb46f063Aa/qe/lykFZ"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" defer></script>
 <script defer src="js/reseaux-anim.js?v=4"></script>
 <script type="module" src="js/accueil-anim.js?v=7"></script>
 
@@ -628,8 +628,8 @@ document.getElementById('nav-video').addEventListener('click', function () {
   var villes = [['Yamoussoukro', 6.8276, -5.2893], ['Bouaké', 7.6906, -5.0303], ['San-Pédro', 4.7485, -6.6363], ['Daloa', 6.8774, -6.4502], ['Korhogo', 9.4580, -5.6296]];
   function devis(lieu) { return '<a class="btn" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Bonjour GéoPrisme, je souhaite un devis pour une intervention à ' + lieu + '.') + '">Demander un devis</a>'; }
   function load(cb) {
-    var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
-    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = cb;
+    var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; c.integrity = 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H'; c.crossOrigin = 'anonymous'; document.head.appendChild(c);
+    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.integrity = 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH'; s.crossOrigin = 'anonymous'; s.onload = cb;
     s.onerror = function () { el.innerHTML = '<p class="gp-map-wait">La carte n\u2019a pas pu se charger. Rechargez la page.</p>'; };
     document.head.appendChild(s);
   }

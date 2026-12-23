@@ -2,6 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GéoPrisme Contrôle – Levé GNSS et cohérence du plan</title>
 <meta name="robots" content="noindex, nofollow">
@@ -1520,7 +1523,7 @@ function run() {
         if (!isFinite(qz) || Math.abs(qz) < 1e-9) { z0.push(p); defect(p.name, 'Altitude nulle dans le plan', 'terrain ' + fr(p.z, 3) + ' m · plan 0'); }
         else if (Math.abs(qz - p.z) * 1000 > T.dxf + 1e-9) { zdiff.push(p); defect(p.name, 'Altitude modifiée dans le plan', 'Δz ' + fr((qz - p.z) * 1000, 1) + ' mm'); }
       }
-      var want = cl[p.code.toUpperCase()]; if (want && q.layer.toUpperCase() !== want) { layerBad.push(p); defect(p.name, 'Calque incohérent avec le code', p.code + ' → ' + esc(q.layer) + ' (attendu ' + want + ')'); }
+      var want = cl[p.code.toUpperCase()]; if (want && q.layer.toUpperCase() !== want) { layerBad.push(p); defect(p.name, 'Calque incohérent avec le code', esc(p.code) + ' → ' + esc(q.layer) + ' (attendu ' + esc(want) + ')'); }
     });
     var added = [];
     var gRaw = new Grid(P.map(function (p) { return { x: p.e, y: p.n }; }), Math.max(T.search, 0.5));
@@ -1549,7 +1552,7 @@ function render(C, D, ctl, P, detail, refs, unitP) {
   var now = new Date();
   $('repSub').textContent = 'Contrôle du ' + now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' · GéoPrisme Contrôle v1';
   var e = P.map(function (p) { return p.e; }), n = P.map(function (p) { return p.n; });
-  var meta = [['Dossier', $('dDossier').value || '—'], ['Client', $('dClient').value || '—'], ['Chantier', $('dChantier').value || '—'], ['Technicien', $('dTech').value || '—'], ['Contrôleur', $('dCtrl').value || '—'], ['Système de coordonnées', $('dEpsg').selectedOptions[0].text], ['Levé', esc(state.csvName) + ' · ' + P.length + ' points (' + detail.length + ' de détail, ' + (P.length - detail.length) + ' de contrôle)'], ['Emprise du levé', 'X ' + fr(Math.min.apply(null, e), 2) + ' à ' + fr(Math.max.apply(null, e), 2) + ' · Y ' + fr(Math.min.apply(null, n), 2) + ' à ' + fr(Math.max.apply(null, n), 2)], ['Plan', state.dxf ? esc(state.dxfName) : 'non fourni'], ['Unité des précisions', unitP === 100 ? 'mètres dans le fichier, converties en cm' : 'centimètres dans le fichier']];
+  var meta = [['Dossier', esc($('dDossier').value || '—')], ['Client', esc($('dClient').value || '—')], ['Chantier', esc($('dChantier').value || '—')], ['Technicien', esc($('dTech').value || '—')], ['Contrôleur', esc($('dCtrl').value || '—')], ['Système de coordonnées', $('dEpsg').selectedOptions[0].text], ['Levé', esc(state.csvName) + ' · ' + P.length + ' points (' + detail.length + ' de détail, ' + (P.length - detail.length) + ' de contrôle)'], ['Emprise du levé', 'X ' + fr(Math.min.apply(null, e), 2) + ' à ' + fr(Math.max.apply(null, e), 2) + ' · Y ' + fr(Math.min.apply(null, n), 2) + ' à ' + fr(Math.max.apply(null, n), 2)], ['Plan', state.dxf ? esc(state.dxfName) : 'non fourni'], ['Unité des précisions', unitP === 100 ? 'mètres dans le fichier, converties en cm' : 'centimètres dans le fichier']];
   $('repMeta').innerHTML = meta.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
   $('tblChecks').innerHTML = '<tr><th>Contrôle</th><th>Élément · sous-élément</th><th>Mesure</th><th>Méthode</th><th>Résultat</th><th>Niveau accepté</th><th>Verdict</th></tr>' + C.map(function (c) { return '<tr><td><strong>' + c.nom + '</strong><br><span class="muted">' + c.id + (c.blq ? ' · bloquant' : '') + '</span></td><td>' + c.el + '</td><td>' + c.mes + '</td><td>' + c.meth + '</td><td>' + c.res + '</td><td>' + c.seuil + '</td><td>' + pill(c.v) + '</td></tr>'; }).join('');
   $('defSub').textContent = D.length ? D.length + ' défaut(s) à reprendre ou à justifier.' : 'Aucun défaut détecté.';
@@ -1623,7 +1626,7 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="cl/cl-ui.js?v=4"></script>
 <script type="module" src="foncier-ogeci.js?v=1"></script>
 <script type="module" src="photo/photo-ui.js?v=1"></script>
-<script type="module" src="sig/ecad-ui.js?v=3"></script>
+<script type="module" src="sig/ecad-ui.js?v=4"></script>
 <script type="module" src="sig/adr-ui.js?v=2"></script>
 <script>
 (function () {
@@ -1638,7 +1641,7 @@ $('btnDemo').addEventListener('click', function () {
   Object.keys(def).forEach(function (g) { var k = def[g]; try { k = localStorage.getItem('gp_sub_' + g) || k; } catch (e) {} if (!document.getElementById('sub-' + k)) k = def[g]; show(g, k); });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../vendor/supabase-2.45.4.js"></script>
 <script src="gestion.js?v=15"></script>
 <script type="module" src="gestion/planning.js?v=2"></script>
 <script type="module" src="gestion/materiel.js?v=2"></script>
@@ -1646,11 +1649,11 @@ $('btnDemo').addEventListener('click', function () {
 <script type="module" src="gestion/activite.js?v=1"></script>
 <script type="module" src="gestion/securite.js?v=5"></script>
 <script type="module" src="gestion/location.js?v=5"></script>
-<script type="module" src="gestion/impression.js?v=4"></script>
-<script type="module" src="gestion/facturation.js?v=3"></script>
+<script type="module" src="gestion/impression.js?v=5"></script>
+<script type="module" src="gestion/facturation.js?v=4"></script>
 <script type="module" src="gestion/procedures.js?v=3"></script>
 <script type="module" src="gestion/comptabilite.js?v=2"></script>
-<script type="module" src="gestion/achats.js?v=1"></script>
+<script type="module" src="gestion/achats.js?v=2"></script>
 <script type="module" src="ged/ged-ui.js?v=2"></script>
 </body>
 </html>

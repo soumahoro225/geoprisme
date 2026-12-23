@@ -15,8 +15,8 @@ let LL = null;
 function leaflet() {
   if (LL) return LL;
   LL = new Promise((ok, ko) => {
-    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(c);
-    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'; s.onload = () => ok(window.L); s.onerror = () => ko(new Error('carte indisponible (pas de réseau ?)')); document.head.appendChild(s);
+    const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = new URL('../../vendor/leaflet-1.9.4/leaflet.css', import.meta.url).href; document.head.appendChild(c);
+    const s = document.createElement('script'); s.src = new URL('../../vendor/leaflet-1.9.4/leaflet.js', import.meta.url).href; s.onload = () => ok(window.L); s.onerror = () => ko(new Error('carte indisponible (pas de réseau ?)')); document.head.appendChild(s);
   });
   return LL;
 }
@@ -32,7 +32,7 @@ function renderCards() {
   $('ecCards').innerHTML = E.locs.map(l => {
     const C = E.couches.filter(c => c.localite_id === l.id), parc = C.filter(c => c.genre === 'parcelles'), np = parc.reduce((s, c) => s + (c.nb_objets || 0), 0);
     const last = C.length ? new Date(C[C.length - 1].cree_le).toLocaleDateString('fr-FR') : '';
-    return `<button type="button" class="mod ec-card" data-id="${l.id}"><span class="${np ? 'live' : 'soon'}">${np ? nf(np) + ' parcelles' : 'Aucune donnée'}</span><h3>${esc(l.nom)}</h3><p>${esc(l.region ? 'Région ' + l.region : '')} · UTM ${l.zone_utm}N<br>${C.length} couche(s)${last ? ' · mise à jour le ' + last : ''}</p></button>`;
+    return `<button type="button" class="mod ec-card" data-id="${l.id}"><span class="${np ? 'live' : 'soon'}">${np ? nf(np) + ' parcelles' : 'Aucune donnée'}</span><h3>${esc(l.nom)}</h3><p>${esc(l.region ? 'Région ' + l.region : '')} · UTM ${esc(l.zone_utm)}N<br>${C.length} couche(s)${last ? ' · mise à jour le ' + last : ''}</p></button>`;
   }).join('') || '<p class="muted">Aucune localité.</p>';
   $('ecCards').querySelectorAll('.ec-card').forEach(b => b.addEventListener('click', () => open(b.dataset.id)));
 }
